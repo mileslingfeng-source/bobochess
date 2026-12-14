@@ -1,0 +1,57 @@
+{
+	email admin@bobochess.top
+}
+
+www.bobochess.top {
+	redir https://bobochess.top{uri} permanent
+}
+
+bobochess.top {
+	# Security headers
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Zero-buffering SSE push stream & JSON API
+	@api path /api/* /matchmake/*
+	handle @api {
+		reverse_proxy app:2567 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Colyseus WebSocket connections
+	@ws {
+		header Connection *Upgrade*
+		header Upgrade websocket
+	}
+	handle @ws {
+		reverse_proxy app:2567 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Static frontend (Vite SPA + 3D models / audio / images)
+	handle {
+		root * /srv/dist
+		encode zstd gzip
+
+		@immutable path /assets/* /models/* /images/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+		@nocache path / /index.html /sw.js /manifest.webmanifest
+		header @nocache Cache-Control "no-cache, no-store, must-revalidate"
+
+		try_files {path} /index.html
+		file_server
+	}
+}

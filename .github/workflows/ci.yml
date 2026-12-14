@@ -1,0 +1,40 @@
+name: BoboChess QA & Security Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  qa-gate:
+    name: TypeCheck, Unit Tests & Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Security & Secret Leak Guard
+        run: |
+          if [ -d "_MIGRATION_KEYS" ] || [ -f ".env" ] || [ -f "server/data/accounts.json" ]; then
+            echo "::error::Sensitive keys, .env, or live player database detected in repository!"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript Strict Check
+        run: npx tsc --noEmit
+
+      - name: Full Vitest & QA Regression Gate
+        run: npm test
+
+      - name: Production Vite Build Verification
+        run: npm run build

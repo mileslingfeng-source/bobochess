@@ -1,0 +1,65 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bobochess-app
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=production
+      - PORT=2567
+      - TZ=Asia/Shanghai
+    ports:
+      # Localhost-only bind so host Nginx can proxy safely alongside other sites
+      - "127.0.0.1:2567:2567"
+    volumes:
+      # Live player accounts, matches, analytics, liveops & telemetry persist outside container
+      - ./server/data:/app/server/data
+      # Hot-mounted server & shared code for ultra-fast incremental deploys
+      - ./server:/app/server
+      - ./src/shared:/app/src/shared
+      - ./src/game/units.ts:/app/src/game/units.ts:ro
+      - ./src/game/types.ts:/app/src/game/types.ts:ro
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:2567/api/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - bobochess-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: bobochess-caddy
+    profiles: ["standalone"]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist:/srv/dist:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - bobochess-net
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  bobochess-net:
+    driver: bridge

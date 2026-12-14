@@ -1,0 +1,46 @@
+                    GNU AFFERO GENERAL PUBLIC LICENSE
+                       Version 3, 19 November 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+========================================================================
+BoboChess (《星穹弈境》) Dual-Licensing Notice
+========================================================================
+
+Copyright (c) 2026 BoboChess Founder & Contributors (https://bobochess.top)
+
+This program is dual-licensed:
+
+1. OPEN-SOURCE LICENSE (GNU AGPL-3.0):
+   You may redistribute it and/or modify it under the terms of the GNU
+   Affero General Public License as published by the Free Software
+   Foundation, either version 3 of the License, or (at your option) any
+   later version.
+
+   KEY NETWORK REQUIREMENT (Section 13 of AGPL-3.0):
+   If you modify this software and run a modified version on a server
+   accessible to players over a network, you MUST make the complete
+   corresponding source code of your modified server and client
+   available to all users interacting with it remotely under AGPL-3.0.
+
+2. COMMERCIAL LICENSE:
+   If you wish to use this software in a closed-source commercial
+   product, operate a proprietary game server without disclosing your
+   modifications, remove attribution, or publish to commercial stores
+   (WeChat Mini-Games, Steam, App Store, Google Play, CrazyGames, Poki,
+   etc.), you MUST obtain a separate Commercial License from the
+   copyright holder. See COMMERCIAL_LICENSE.md for details.
+
+3. TRADEMARK EXCLUSION:
+   This license does NOT grant any rights to use the trademarks, brand
+   names, logos, or domain names of BoboChess (see TRADEMARK.md).
+
+Full text of the GNU Affero General Public License v3.0:
+https://www.gnu.org/licenses/agpl-3.0.txt
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.

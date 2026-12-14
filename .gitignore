@@ -1,0 +1,29 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+*.log
+*.zip
+.vite/
+.tmp-art-progress/
+
+# Private keys, secrets, local deploy config & local env (NEVER commit to GitHub!)
+_MIGRATION_KEYS/
+scripts/deploy-prod.ps1
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Live production player database & telemetry (NEVER commit!)
+server/data/
+
+# IDE & OS metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.workbuddy/
+.agents/

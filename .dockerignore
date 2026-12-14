@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.gitignore
+_MIGRATION_KEYS
+server/data
+docs
+tests
+scripts
+*.log
+*.zip
+.env
+.env.*
+!.env.example

@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+const HOST='http://localhost:9334';
+const list=await (await fetch(HOST+'/json/list')).json();
+const page=list.find(t=>t.type==='page');
+const ws=new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((r,s)=>{ws.onopen=r;ws.onerror=s;});
+let id=0;const pend=new Map();
+ws.onmessage=(e)=>{const m=JSON.parse(e.data);if(m.id&&pend.has(m.id)){const p=pend.get(m.id);pend.delete(m.id);m.error?p.reject(new Error(JSON.stringify(m.error))):p.resolve(m.result);}};
+const send=(m,p={})=>new Promise((res,rej)=>{const i=++id;pend.set(i,{resolve:res,reject:rej});ws.send(JSON.stringify({id:i,method:m,params:p}));});
+const ev=async(x)=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});return r.result.value;};
+await send('Page.enable');await send('Runtime.enable');
+await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:2,mobile:true,screenWidth:844,screenHeight:390});
+await new Promise(r=>setTimeout(r,1200));
+console.log(JSON.stringify(await ev(`(()=>{const g=(s)=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height),mid:Math.round(b.y+b.height/2),disp:getComputedStyle(e).display};};return {ping:g('.net-ping-pill.hud-top-ping'),planner:g('.hud-utility-btn.formation-btn'),battery:g('.hud-battery'),menu:g('.top-hud-menu-wrap'),sw:g('.tft-dual-toggle-pill.right-dual-pill'),left:g('.top-hud-left'),timer:g('.tft-center-timer-arch')};})()`),null,1));
+const r=await send('Page.captureScreenshot',{format:'png',clip:{x:470,y:0,width:374,height:44,scale:3}});
+fs.writeFileSync('C:/aicodex/supperzizouqi/.workbuddy/verify_r7/14_topright_ping.png',Buffer.from(r.data,'base64'));
+console.log('shot ok');
+ws.close();
