@@ -689,58 +689,128 @@ function buildRiftHerald(
   mats: (PBRMaterial | StandardMaterial)[],
   meshes: Mesh[],
 ): SummonRig {
-  const armor = makePbr(scene, `rhArm_${uid}`, '#241245', 0.64, 0.34, '#6e2ed8', 0.24);
-  const ridge = makePbr(scene, `rhRdg_${uid}`, '#5e24b5', 0.55, 0.28, '#be52ff', 0.34);
-  const eyeGold = makeGlow(scene, `rhEye_${uid}`, '#ffe052');
-  const voidGlow = makeGlow(scene, `rhVg_${uid}`, '#da5cff');
-  mats.push(armor, ridge, eyeGold, voidGlow);
+  // 4-Void Summon: Soaring Winged Rift Elemental Drake (有双翼的峡谷元素小龙!)
+  const drakeScale = makePbr(scene, `rdSc_${uid}`, '#311b63', 0.52, 0.34, '#7a3cff', 0.24);
+  const bellyGold = makePbr(scene, `rdBl_${uid}`, '#946133', 0.42, 0.44, '#ffae42', 0.26);
+  const wingMembrane = makePbr(scene, `rdWm_${uid}`, '#5e24b5', 0.25, 0.5, '#c45cff', 0.38);
+  const eyeFire = makeGlow(scene, `rdEy_${uid}`, '#ffd54f');
+  const coreGlow = makeGlow(scene, `rdCg_${uid}`, '#ff8c38');
+  mats.push(drakeScale, bellyGold, wingMembrane, eyeFire, coreGlow);
 
-  const bodyGroup = new TransformNode(`rhBody_${uid}`, scene);
+  const bodyGroup = new TransformNode(`rdBody_${uid}`, scene);
   bodyGroup.parent = parent;
 
-  // Layered hunched beetle-crab carapace
-  const shell = addMesh(MeshBuilder.CreateSphere(`rhSh_${uid}`, { diameterX: 1.68, diameterY: 1.32, diameterZ: 1.76, segments: 12 }, scene), bodyGroup, armor, meshes);
-  shell.position.set(0, 1.12, -0.06);
+  // Sleek muscular dragon torso + glowing elemental chest core
+  const torso = addMesh(
+    MeshBuilder.CreateSphere(`rdTor_${uid}`, { diameterX: 1.05, diameterY: 0.88, diameterZ: 1.68, segments: 12 }, scene),
+    bodyGroup,
+    drakeScale,
+    meshes,
+  );
+  torso.position.set(0, 1.35, 0);
+  const chestCore = addMesh(
+    MeshBuilder.CreateSphere(`rdCore_${uid}`, { diameterX: 0.62, diameterY: 0.56, diameterZ: 0.72, segments: 10 }, scene),
+    bodyGroup,
+    coreGlow,
+    meshes,
+  );
+  chestCore.position.set(0, 1.24, 0.48);
 
-  // Iconic Glowing Golden-Violet Eye of the Herald recessed on back!
-  const backEye = addMesh(MeshBuilder.CreateSphere(`rhBE_${uid}`, { diameter: 0.64, segments: 12 }, scene), bodyGroup, eyeGold, meshes);
-  backEye.position.set(0, 1.72, -0.34);
-  const backRing = addMesh(MeshBuilder.CreateTorus(`rhBR_${uid}`, { diameter: 0.82, thickness: 0.1, tessellation: 18 }, scene), bodyGroup, voidGlow, meshes);
-  backRing.position.set(0, 1.72, -0.34);
-  backRing.rotation.x = 0.62;
-
-  // Armored charging head + ramming horn
-  const headNode = new TransformNode(`rhHead_${uid}`, scene);
+  // Arched dragon neck + horned snout + glowing eyes
+  const headNode = new TransformNode(`rdHead_${uid}`, scene);
   headNode.parent = bodyGroup;
-  headNode.position.set(0, 1.02, 0.86);
-  addMesh(MeshBuilder.CreateSphere(`rhHd_${uid}`, { diameterX: 0.78, diameterY: 0.58, diameterZ: 0.72, segments: 10 }, scene), headNode, ridge, meshes);
-  const chargeHorn = addMesh(MeshBuilder.CreateCylinder(`rhHrn_${uid}`, { diameterTop: 0.025, diameterBottom: 0.28, height: 0.92, tessellation: 6 }, scene), headNode, voidGlow, meshes);
-  chargeHorn.position.set(0, 0.24, 0.5);
-  chargeHorn.rotation.x = Math.PI * 0.38;
+  headNode.position.set(0, 1.85, 0.92);
+  const neck = addMesh(
+    MeshBuilder.CreateCylinder(`rdNk_${uid}`, { diameterTop: 0.34, diameterBottom: 0.52, height: 0.88, tessellation: 8 }, scene),
+    bodyGroup,
+    drakeScale,
+    meshes,
+  );
+  neck.position.set(0, 1.62, 0.64);
+  neck.rotation.x = 0.52;
+  addMesh(MeshBuilder.CreateBox(`rdSnout_${uid}`, { width: 0.48, height: 0.38, depth: 0.82 }, scene), headNode, drakeScale, meshes).position.set(0, 0, 0.24);
+  addMesh(MeshBuilder.CreateBox(`rdJaw_${uid}`, { width: 0.36, height: 0.16, depth: 0.64 }, scene), headNode, bellyGold, meshes).position.set(0, -0.2, 0.22);
   for (const s of [-1, 1]) {
-    addMesh(MeshBuilder.CreateSphere(`rhFE_${uid}_${s}`, { diameter: 0.14, segments: 6 }, scene), headNode, eyeGold, meshes).position.set(s * 0.22, 0.06, 0.34);
+    const horn = addMesh(
+      MeshBuilder.CreateCylinder(`rdHrn_${uid}_${s}`, { diameterTop: 0.02, diameterBottom: 0.14, height: 0.68, tessellation: 6 }, scene),
+      headNode,
+      bellyGold,
+      meshes,
+    );
+    horn.position.set(s * 0.22, 0.28, -0.18);
+    horn.rotation.x = -0.82;
+    horn.rotation.z = -s * 0.24;
+    addMesh(MeshBuilder.CreateSphere(`rdEye_${uid}_${s}`, { diameter: 0.13, segments: 6 }, scene), headNode, eyeFire, meshes).position.set(s * 0.2, 0.08, 0.42);
   }
 
-  // Twin colossal asymmetrical crushing war-claws
-  const leftLimb = new TransformNode(`rhClawL_${uid}`, scene);
+  // Twin Wide-Spread Articulated Dragon Wings (animated via leftLimb / rightLimb!)
+  const leftLimb = new TransformNode(`rdWingL_${uid}`, scene);
   leftLimb.parent = bodyGroup;
-  leftLimb.position.set(-1.08, 1.02, 0.36);
-  addMesh(MeshBuilder.CreateBox(`rhLC_${uid}`, { width: 0.58, height: 0.64, depth: 1.18 }, scene), leftLimb, ridge, meshes).position.set(0, -0.18, 0.44);
-  addMesh(MeshBuilder.CreateCylinder(`rhLCT_${uid}`, { diameterTop: 0.02, diameterBottom: 0.34, height: 0.52, tessellation: 5 }, scene), leftLimb, voidGlow, meshes).position.set(0, -0.18, 1.18);
-
-  const rightLimb = new TransformNode(`rhClawR_${uid}`, scene);
+  leftLimb.position.set(-0.46, 1.56, 0.12);
+  const rightLimb = new TransformNode(`rdWingR_${uid}`, scene);
   rightLimb.parent = bodyGroup;
-  rightLimb.position.set(1.08, 1.02, 0.36);
-  addMesh(MeshBuilder.CreateBox(`rhRC_${uid}`, { width: 0.58, height: 0.64, depth: 1.18 }, scene), rightLimb, ridge, meshes).position.set(0, -0.18, 0.44);
-  addMesh(MeshBuilder.CreateCylinder(`rhRCT_${uid}`, { diameterTop: 0.02, diameterBottom: 0.34, height: 0.52, tessellation: 5 }, scene), rightLimb, voidGlow, meshes).position.set(0, -0.18, 1.18);
+  rightLimb.position.set(0.46, 1.56, 0.12);
+  for (const [side, pivot] of [
+    [-1, leftLimb],
+    [1, rightLimb],
+  ] as const) {
+    // Wing bone spar
+    const spar = addMesh(
+      MeshBuilder.CreateCylinder(`rdSp_${uid}_${side}`, { diameterTop: 0.07, diameterBottom: 0.14, height: 1.95, tessellation: 6 }, scene),
+      pivot,
+      bellyGold,
+      meshes,
+    );
+    spar.position.set(side * 0.92, 0.36, -0.12);
+    spar.rotation.z = -side * 1.18;
+    // Inner & outer translucent glowing dragon wing membranes
+    const memInner = addMesh(
+      MeshBuilder.CreateBox(`rdMi_${uid}_${side}`, { width: 1.35, height: 0.05, depth: 1.15 }, scene),
+      pivot,
+      wingMembrane,
+      meshes,
+    );
+    memInner.position.set(side * 0.72, 0.22, -0.26);
+    memInner.rotation.z = side * 0.26;
+    const memOuter = addMesh(
+      MeshBuilder.CreateBox(`rdMo_${uid}_${side}`, { width: 1.18, height: 0.04, depth: 0.88 }, scene),
+      pivot,
+      wingMembrane,
+      meshes,
+    );
+    memOuter.position.set(side * 1.62, 0.42, -0.34);
+    memOuter.rotation.z = side * 0.14;
+    memOuter.rotation.y = -side * 0.22;
+  }
 
-  // 4 thick armored crab legs
+  // Sweeping dragon tail + glowing dorsal fins
+  const tailSeg1 = addMesh(
+    MeshBuilder.CreateCylinder(`rdTl1_${uid}`, { diameterTop: 0.2, diameterBottom: 0.44, height: 1.15, tessellation: 8 }, scene),
+    bodyGroup,
+    drakeScale,
+    meshes,
+  );
+  tailSeg1.position.set(0, 1.18, -1.16);
+  tailSeg1.rotation.x = -1.25;
+  const tailTip = addMesh(
+    MeshBuilder.CreateCylinder(`rdTl2_${uid}`, { diameterTop: 0.03, diameterBottom: 0.22, height: 0.92, tessellation: 6 }, scene),
+    bodyGroup,
+    coreGlow,
+    meshes,
+  );
+  tailTip.position.set(0, 1.02, -1.96);
+  tailTip.rotation.x = -1.42;
+
+  // Tucked airborne dragon talons
   for (const s of [-1, 1]) {
-    for (const zOff of [-0.56, 0.16]) {
-      const leg = addMesh(MeshBuilder.CreateCylinder(`rhLg_${uid}_${s}_${zOff}`, { diameterTop: 0.28, diameterBottom: 0.14, height: 0.86, tessellation: 6 }, scene), bodyGroup, armor, meshes);
-      leg.position.set(s * 0.92, 0.42, zOff);
-      leg.rotation.z = s * 0.38;
-    }
+    const leg = addMesh(
+      MeshBuilder.CreateCylinder(`rdLg_${uid}_${s}`, { diameterTop: 0.22, diameterBottom: 0.12, height: 0.65, tessellation: 6 }, scene),
+      bodyGroup,
+      bellyGold,
+      meshes,
+    );
+    leg.position.set(s * 0.48, 0.82, -0.22);
+    leg.rotation.x = -0.35;
   }
 
   return {
@@ -749,10 +819,10 @@ function buildRiftHerald(
     leftLimb,
     rightLimb,
     headHeight: 2.55,
-    muzzleOffset: new Vector3(0, 1.2, 1.38),
-    baseHoverY: 0,
-    defaultScale: 1.35,
-    label: '虚空魔王·2阶【峡谷先锋】',
+    muzzleOffset: new Vector3(0, 1.78, 1.48),
+    baseHoverY: 0.48,
+    defaultScale: 1.26,
+    label: '虚空翼龙·4虚空【裂隙元素小龙】',
   };
 }
 

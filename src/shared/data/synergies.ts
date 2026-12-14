@@ -492,36 +492,30 @@ export const TRAIT_DEFINITIONS: Record<TraitId, TraitDefinition> = {
     category: 'origin',
     icon: '🟣',
     description:
-      '【经典 S9 6裂隙星蚀巨兽】战斗中撕裂虚空召唤专属 3D 虚空魔王：(2) 虚空巨虫 → (3) 裂隙冲锋巨兽 → (4) 至尊星蚀巨兽（4原生虚空即可召唤！）→ 【6虚空·棱彩】（4原生+2转职）灭世超进化星蚀巨兽降临，全队 45% 真实伤害！',
+      '【虚空裂隙三阶进化】战斗中撕裂虚空召唤专属 3D 虚空巨兽：(2) 虚空巨虫 → (4) 有翼【裂隙元素小龙】远程龙息轰炸 → 【7虚空·棱彩】终极霸体【至尊星蚀大龙】降临，全队附带高额真实伤害！',
     breakpoints: [
       {
         minUnits: 2,
         style: 'bronze',
-        summary: '战斗降临 1阶【虚空巨虫】· +22法强 +18%攻速 · 14%真伤',
-        bonus: { flatAp: 22, asPercent: 0.18, voidTrueDamageRatio: 0.14, voidBossTier: 1, teamWide: false },
-      },
-      {
-        minUnits: 3,
-        style: 'silver',
-        summary: '进化降临 2阶【裂隙冲锋巨兽】(群体击飞) · +48法强 +38%攻速 · 22%真伤',
-        bonus: { flatAp: 48, asPercent: 0.38, damageAmp: 0.14, voidTrueDamageRatio: 0.22, voidBossTier: 2, teamWide: false },
+        summary: '战斗降临 1阶【虚空巨虫】· +20法强 +16%攻速 · 12%真伤',
+        bonus: { flatAp: 20, asPercent: 0.16, voidTrueDamageRatio: 0.12, voidBossTier: 1, teamWide: false },
       },
       {
         minUnits: 4,
         style: 'gold',
-        summary: '终极降临 3阶【至尊星蚀巨兽】· +82法强 +65%攻速 +26%增伤 · 32%真伤',
-        bonus: { flatAp: 82, asPercent: 0.65, damageAmp: 0.26, voidTrueDamageRatio: 0.32, voidBossTier: 3, teamWide: false },
+        summary: '进化降临 2阶翼龙【裂隙元素小龙】(远程龙息) · +52法强 +42%攻速 +16%增伤 · 24%真伤',
+        bonus: { flatAp: 52, asPercent: 0.42, damageAmp: 0.16, voidTrueDamageRatio: 0.24, voidBossTier: 2, teamWide: false },
       },
       {
-        minUnits: 6,
+        minUnits: 7,
         style: 'prismatic',
-        summary: '【棱彩·6虚空】超进化【灭世星蚀巨兽】降临！全队+120法强 +95%攻速 +46%增伤 · 45%真伤！',
+        summary: '【棱彩·7虚空】终极霸体【至尊星蚀大龙】降临！全队+105法强 +78%攻速 +36%增伤 · 38%真伤！',
         bonus: {
-          flatAp: 120,
-          asPercent: 0.95,
-          damageAmp: 0.46,
-          voidTrueDamageRatio: 0.45,
-          voidBossTier: 4,
+          flatAp: 105,
+          asPercent: 0.78,
+          damageAmp: 0.36,
+          voidTrueDamageRatio: 0.38,
+          voidBossTier: 3,
           teamWide: true,
         },
       },
@@ -533,7 +527,7 @@ export const TRAIT_DEFINITIONS: Record<TraitId, TraitDefinition> = {
     category: 'origin',
     icon: '☀️',
     description:
-      '【太阳圆盘飞升 · 5鎏金沙海棱彩】开战 6 秒触发太阳圆盘飞升回复巨额生命并增伤；3原生即可全队黄金飞升，搭配 2 枚鎏金沙海纹章达成【5鎏金沙海】终极太阳神域！',
+      '【永久成长·太阳圆盘飞升】开战 6 秒触发太阳圆盘飞升回血增伤；并且每经历 1 场 PvP 战斗，鎏金沙海弈子永久成长 +35 生命与 +3% 攻速（最高叠 12 层 = +420 生命 / +36% 攻速）！',
     breakpoints: [
       {
         minUnits: 2,

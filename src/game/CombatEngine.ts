@@ -467,6 +467,8 @@ export class CombatEngine {
   private tacticianEasterEggAnnounced = false;
   private piltoverLossStacks = 0;
   private noxusConqueredIds = new Set<string>();
+  private shurimaPvpRounds = 0;
+  private heroPermanentGrowth = new Map<string, { hp: number; ad: number; ap: number }>();
   private roundBanner: { kind: 'victory' | 'defeat' | 'streak'; title: string; subtitle: string } | null = null;
   private autoCollectOrbs = false;
   private tacticianHitFlashTimer = 0;
@@ -3818,6 +3820,24 @@ export class CombatEngine {
           ad = Math.round(ad * (1 + conqStacks * 0.1));
           ap += conqStacks * 10;
         }
+        // Permanent Shurima Round-Growth Scaling: +35 HP & +3% AS per PvP round (capped at 12 stacks = +420 HP / +36% AS)
+        const shurimaSyn = this.activeSynergies.find((s) => s.traitId === 'shurima' && s.style !== 'inactive');
+        if (
+          shurimaSyn &&
+          this.shurimaPvpRounds > 0 &&
+          getUnitEffectiveTraits(u.state.config.traits, u.state.items).includes('shurima')
+        ) {
+          const sStacks = Math.min(12, this.shurimaPvpRounds);
+          maxHp += sStacks * 35;
+          as = Math.min(5.0, Number((as * (1 + sStacks * 0.03)).toFixed(2)));
+        }
+        // Permanent Champion Kill-Growth Scaling (Nasus +18HP/+3AD, Veigar +3AP, Aatrox/Darius/Kaisa/Kayn +10HP/+2AD, strictly capped!)
+        const growth = this.heroPermanentGrowth.get(u.state.config.id);
+        if (growth) {
+          maxHp += growth.hp;
+          ad += growth.ad;
+          ap += growth.ap;
+        }
       }
 
       u.state.maxHp = maxHp;
@@ -4070,6 +4090,8 @@ export class CombatEngine {
       this.roundIndex = 0;
       this.piltoverLossStacks = 0;
       this.noxusConqueredIds.clear();
+      this.shurimaPvpRounds = 0;
+      this.heroPermanentGrowth.clear();
       this.componentBag.reset();
       this.overtimeActive = false;
       this.lastCountdownBeep = -1;
@@ -7036,7 +7058,14 @@ export class CombatEngine {
     }
     this.pendingRoundIncome = { stageIndex: this.roundIndex, won, isPvp };
 
-    // Authentic Noxus Conquest Tracking: defeating a unique PvP opponent permanently empowers Noxus (+10% HP/AD/AP)!
+    // Authentic Noxus Conquest Tracking & Shurima Permanent PvP Round Growth!
+    if (isPvp) {
+      const hasShurima = this.activeSynergies.some((s) => s.traitId === 'shurima' && s.style !== 'inactive');
+      if (hasShurima && this.shurimaPvpRounds < 12) {
+        this.shurimaPvpRounds++;
+        this.pushLog(`☀️ 【鎏金沙海·永久成长】太阳圣典第 ${this.shurimaPvpRounds}/12 层！沙海全员永久 +${this.shurimaPvpRounds * 35} 生命 / +${this.shurimaPvpRounds * 3}% 攻速！`);
+      }
+    }
     if (won && isPvp && this.currentOpponentBotId) {
       const hasNoxus = this.activeSynergies.some((s) => s.traitId === 'noxus' && s.style !== 'inactive');
       if (hasNoxus && !this.noxusConqueredIds.has(this.currentOpponentBotId)) {
@@ -9726,7 +9755,6 @@ export class CombatEngine {
           this.voidBossSummonedPlayer = true;
           const bossConfigId =
             tier >= 3 ? 'summon_void_baron' : tier === 2 ? 'summon_rift_herald' : 'summon_void_remora';
-          // Authentic TFT Set 9 Void Scaling (#6) + 8-Void Prismatic Overlord Baron (tier 4):
           const totalVoidStars = pUnits
             .filter(
               (u) =>
@@ -9734,48 +9762,37 @@ export class CombatEngine {
                 u.state.items.some((it) => ITEM_DEFINITIONS[it]?.grantsTrait === 'void'),
             )
             .reduce((sum, u) => sum + u.state.star, 0);
-          const prismaticMult = tier >= 4 ? 1.55 : 1.0;
-          const hpScale = Math.min(2.1, 1 + Math.max(0, totalVoidStars - 2) * 0.14) * prismaticMult;
-          const adScale = Math.min(1.75, 1 + Math.max(0, totalVoidStars - 2) * 0.1) * (tier >= 4 ? 1.38 : 1.0);
+          // Balanced Void summon scaling (2 Void -> Remora, 4 Void -> Winged Rift Drake, 7 Void -> Supreme Baron)
+          const hpScale = Math.min(1.55, 1 + Math.max(0, totalVoidStars - 2) * 0.07);
+          const adScale = Math.min(1.38, 1 + Math.max(0, totalVoidStars - 2) * 0.05);
           const enemiesNow = this.units.filter((u) => u.state.team === 'enemy' && u.state.alive && u.state.benchSlot === null);
           const anchorHex = enemiesNow[0]?.state.hex ?? { col: 3, row: 3 };
           this.sound.playMalphiteSlam();
-          this.callbacks.onSkillBanner(
-            tier >= 4
-              ? '👑 【棱彩·8虚空】灭世超进化【至尊星蚀巨兽】撕裂虚空主宰战场！'
-              : tier === 3
-                ? '👑 【6虚空】终极降临！3阶魔王【至尊星蚀巨兽】撕裂星穹登场！'
-                : tier === 2
-                  ? '🟣 【4虚空】虚空进化！2阶魔王【裂隙冲锋巨兽】天降重击击飞敌军！'
-                  : '🟣 【2虚空】虚空裂隙开启！1阶魔王【虚空巨虫】降临参战！',
-          );
           this.pushLog(
-            tier >= 4
-              ? `👑 【棱彩·8虚空】超进化灭世星蚀巨兽降临（虚空总星级 ${totalVoidStars}★）！`
-              : tier === 3
-                ? `👑 【6虚空终极降临】星蚀巨兽降临（虚空总星级 ${totalVoidStars}★）！`
-                : tier === 2
-                  ? `🟣 【4虚空降临】裂隙冲锋巨兽降临并震飞周围敌军（虚空总星级 ${totalVoidStars}★）！`
-                  : '🟣 【2虚空降临】1阶魔王【虚空巨虫】降临战场！',
+            tier >= 3
+              ? `👑 【棱彩·7虚空】至尊星蚀大龙降临战场（虚空总星级 ${totalVoidStars}★）！`
+              : tier === 2
+                ? `🐉 【4虚空进化】双翼【裂隙元素小龙】振翼降临战场（虚空总星级 ${totalVoidStars}★）！`
+                : '🟣 【2虚空降临】1阶【虚空巨虫】加入战斗！',
           );
           this.spawnMidCombatSummon('player', bossConfigId, anchorHex, 1, 'trait_combat_boss', undefined, (boss) => {
             boss.state.maxHp = Math.round(boss.state.maxHp * hpScale);
             boss.state.hp = boss.state.maxHp;
             boss.state.computedAd = Math.round(boss.state.computedAd * adScale);
-            // Authentic TFT Set 9 Baron Nashor is Unstoppable (CC-immune)!
+            // 7-Void Baron is Unstoppable (CC-immune) with fair durability
             if (bossConfigId === 'summon_void_baron') {
-              boss.state.qssTimer = 45;
-              boss.state.ragnarokTimer = 45;
-              boss.state.computedDurability = Math.max(boss.state.computedDurability, 0.16);
+              boss.state.qssTimer = 35;
+              boss.state.ragnarokTimer = 35;
+              boss.state.computedDurability = Math.max(boss.state.computedDurability, 0.12);
             }
-            boss.view.setBossVisual(tier >= 4 ? 1.78 : tier === 3 ? 1.45 : tier === 2 ? 1.25 : 1.05);
+            boss.view.setBossVisual(tier >= 3 ? 1.48 : tier === 2 ? 1.24 : 1.04);
             this.vfx.spawnMalphiteSlam(boss.view.root.position);
             if (tier >= 2) {
-              const rad = tier >= 4 ? 5.6 : tier === 3 ? 4.4 : 3.0;
+              const rad = tier >= 3 ? 3.8 : 2.6;
               for (const en of this.units) {
                 if (!en.state.alive || en.state.team === 'player' || en.state.benchSlot !== null) continue;
                 if (Math.hypot(en.state.worldX - boss.state.worldX, en.state.worldZ - boss.state.worldZ) <= rad) {
-                  this.applyDamage(boss, en, tier >= 4 ? 420 : tier === 3 ? 220 : 125, 'magic', '虚空降临');
+                  this.applyDamage(boss, en, tier >= 3 ? 210 : 115, 'magic', '虚空降临');
                   if (en.state.alive) {
                     this.applyCrowdControl(en, 0, {
                       duration: 0.65,
@@ -11762,6 +11779,30 @@ export class CombatEngine {
     // Grant AP-scaled skill shield (strictly obeying Overtime -66% Shield reduction!)
     if (live.estimatedShield > 0) {
       this.applySkillShield(caster, live.estimatedShield);
+    }
+
+    // Dynamic Signature Skill VFX Layer: EVERY champion unleashes either a 3D sweeping Weapon Slash Arc (melee)
+    // or a layered Elemental Impact Nova (ranged/caster) colored by their faction identity — ZERO dull skills!
+    const traits = caster.state.config.traits;
+    const vfxTheme: 'frost' | 'void' | 'gold' | 'crimson' | 'arcane' | 'emerald' =
+      traits.includes('freljord')
+        ? 'frost'
+        : traits.includes('void')
+          ? 'void'
+          : traits.includes('noxus') || traits.includes('darkin') || caster.state.config.id === 'brand' || caster.state.config.id === 'annie'
+            ? 'crimson'
+            : traits.includes('shadow_isles') || traits.includes('zaun')
+              ? 'emerald'
+              : traits.includes('demacia') || traits.includes('shurima')
+                ? 'gold'
+                : 'arcane';
+    const dxVfx = primaryTarget.state.worldX - caster.state.worldX;
+    const dzVfx = primaryTarget.state.worldZ - caster.state.worldZ;
+    const vfxScale = caster.state.star === 3 ? 1.35 : caster.state.star === 2 ? 1.12 : 0.95;
+    if (caster.state.config.stats.attackRange <= 2) {
+      this.vfx.spawnWeaponSlashArc(pos, dxVfx, dzVfx, vfxTheme, vfxScale);
+    } else {
+      this.vfx.spawnElementalImpactNova(tPos, vfxTheme, vfxScale);
     }
 
     switch (skill.behavior) {
@@ -14094,6 +14135,33 @@ export class CombatEngine {
 
     if (target.state.hp <= 0) {
       attacker.state.kills += 1;
+      // Permanent Champion Kill-Growth (PvP only, strictly capped so late-game stays balanced!)
+      if (!isPveRound && attackerIsLocalOwner && !target.state.summonKind) {
+        const cid = attacker.state.config.id;
+        const cur = this.heroPermanentGrowth.get(cid) ?? { hp: 0, ad: 0, ap: 0 };
+        if (cid === 'nasus' && cur.hp < 900) {
+          cur.hp = Math.min(900, cur.hp + 18);
+          cur.ad = Math.min(150, cur.ad + 3);
+          this.heroPermanentGrowth.set(cid, cur);
+          attacker.state.maxHp += 18;
+          attacker.state.hp += 18;
+          attacker.state.computedAd += 3;
+          this.emitFloatingPopup(attacker, 18, 'heal', '☀️永久+18血/+3攻');
+        } else if (cid === 'veigar' && cur.ap < 150) {
+          cur.ap = Math.min(150, cur.ap + 3);
+          this.heroPermanentGrowth.set(cid, cur);
+          attacker.state.computedAp += 3;
+          this.emitFloatingPopup(attacker, 3, 'skill', '✨永久+3法强');
+        } else if ((cid === 'aatrox' || cid === 'darius' || cid === 'kaisa' || cid === 'kayn') && cur.ad < 60) {
+          cur.hp = Math.min(300, cur.hp + 10);
+          cur.ad = Math.min(60, cur.ad + 2);
+          this.heroPermanentGrowth.set(cid, cur);
+          attacker.state.maxHp += 10;
+          attacker.state.hp += 10;
+          attacker.state.computedAd += 2;
+          this.emitFloatingPopup(attacker, 2, 'skill', '⚔️永久+2攻');
+        }
+      }
       target.state.hp = 0;
       target.state.mana = 0;
       this.clearUnitShields(target);

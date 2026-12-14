@@ -459,9 +459,10 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
 
     // Archetype 2: Piltover (2/4/6) persistent equipable T-Hex (1★ -> 2★ -> 3★ Apex!)
     expect(TRAIT_DEFINITIONS.piltover.breakpoints.map((b) => b.bonus.piltoverThexTier)).toEqual([1, 2, 3]);
-    // Archetype 3: Void (2/4/6/8) 4-stage evolving combat boss summon (Remora -> Herald -> Baron -> 8-Void Overlord Baron!)
-    expect(TRAIT_DEFINITIONS.void.breakpoints.map((b) => b.bonus.voidBossTier)).toEqual([1, 2, 3, 4]);
-    expect(BUYABLE_CHAMPIONS.filter((c) => c.traits.includes('void')).length).toBeGreaterThanOrEqual(4);
+    // Archetype 3: Void (2/4/7) 3-stage evolving combat boss summon (Remora -> Winged Rift Drake -> 7-Void Prismatic Baron!)
+    expect(TRAIT_DEFINITIONS.void.breakpoints.map((b) => b.minUnits)).toEqual([2, 4, 7]);
+    expect(TRAIT_DEFINITIONS.void.breakpoints.map((b) => b.bonus.voidBossTier)).toEqual([1, 2, 3]);
+    expect(BUYABLE_CHAMPIONS.filter((c) => c.traits.includes('void')).length).toBeGreaterThanOrEqual(5);
   });
 
   it('computes authentic TFT / JinChanChan player round damage for PvP, PvE (stageBase=0), and trait summons', async () => {
@@ -516,11 +517,11 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
       expect(sk3.estimatedDamage).toBeLessThan(1000);
     }
 
-    // 2. Authentic TFT Set 9 Raid-Boss Void Baron & Balanced Bel'Veth
-    expect(SUMMON_VOID_BARON_CONFIG.stats.maxHp).toBeGreaterThanOrEqual(4000);
-    expect(SUMMON_VOID_BARON_CONFIG.stats.maxHp).toBeLessThanOrEqual(5200);
-    expect(SUMMON_VOID_BARON_CONFIG.stats.attackDamage).toBeGreaterThanOrEqual(190);
-    expect(SUMMON_VOID_BARON_CONFIG.stats.attackDamage).toBeLessThanOrEqual(240);
+    // 2. Balanced 7-Void Prismatic Baron (no longer overtuned!) & Balanced Bel'Veth
+    expect(SUMMON_VOID_BARON_CONFIG.stats.maxHp).toBeGreaterThanOrEqual(2600);
+    expect(SUMMON_VOID_BARON_CONFIG.stats.maxHp).toBeLessThanOrEqual(3400);
+    expect(SUMMON_VOID_BARON_CONFIG.stats.attackDamage).toBeGreaterThanOrEqual(120);
+    expect(SUMMON_VOID_BARON_CONFIG.stats.attackDamage).toBeLessThanOrEqual(165);
     expect(belveth.stats.maxHp).toBeLessThanOrEqual(1150);
 
     // 3. Harmonized 60-champion base scales (NO 1.24–1.28 giant 1★ bench units!)
@@ -567,7 +568,7 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
     expect(TRAIT_DEFINITIONS.ionia.breakpoints[TRAIT_DEFINITIONS.ionia.breakpoints.length - 1].minUnits).toBe(10);
     expect(TRAIT_DEFINITIONS.demacia.breakpoints[TRAIT_DEFINITIONS.demacia.breakpoints.length - 1].minUnits).toBe(9);
     expect(TRAIT_DEFINITIONS.noxus.breakpoints[TRAIT_DEFINITIONS.noxus.breakpoints.length - 1].minUnits).toBe(9);
-    expect(TRAIT_DEFINITIONS.void.breakpoints[TRAIT_DEFINITIONS.void.breakpoints.length - 1].minUnits).toBe(6);
+    expect(TRAIT_DEFINITIONS.void.breakpoints[TRAIT_DEFINITIONS.void.breakpoints.length - 1].minUnits).toBe(7);
     expect(TRAIT_DEFINITIONS.shurima.breakpoints[TRAIT_DEFINITIONS.shurima.breakpoints.length - 1].minUnits).toBe(5);
     expect(TRAIT_DEFINITIONS.piltover.breakpoints[TRAIT_DEFINITIONS.piltover.breakpoints.length - 1].minUnits).toBe(5);
     expect(TRAIT_DEFINITIONS.zaun.breakpoints[TRAIT_DEFINITIONS.zaun.breakpoints.length - 1].minUnits).toBe(7);
@@ -585,8 +586,9 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
     expect(equipItemOnUnit(garenItems, 'emblem_void', ['demacia', 'warden']).ok).toBe(false); // duplicate emblem blocked
     expect(equipItemOnUnit([], 'emblem_demacia', ['demacia', 'warden']).ok).toBe(false); // native trait blocked
 
-    // Evaluating 4 native Void + 2 Void Emblems on other units activates Prismatic 6-Void cleanly!
-    const syns6Void = evaluateSynergies([
+    // Evaluating 5 native Void + 2 Void Emblems on other units activates Prismatic 7-Void cleanly!
+    const syns7Void = evaluateSynergies([
+      { configId: 'malphite', traits: ['void', 'targon', 'warden'] },
       { configId: 'kassadin', traits: ['void', 'brawler'] },
       { configId: 'kaisa', traits: ['void', 'challenger'] },
       { configId: 'syndra', traits: ['void', 'ionia', 'invoker'] },
@@ -594,10 +596,10 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
       { configId: 'garen', traits: ['demacia', 'warden'], emblemTraits: [ITEM_DEFINITIONS.emblem_void.grantsTrait!] },
       { configId: 'ashe', traits: ['freljord', 'marksman'], emblemTraits: [ITEM_DEFINITIONS.emblem_void.grantsTrait!] },
     ]);
-    const voidSyn = syns6Void.find((s) => s.traitId === 'void');
-    expect(voidSyn?.count).toBe(6);
+    const voidSyn = syns7Void.find((s) => s.traitId === 'void');
+    expect(voidSyn?.count).toBe(7);
     expect(voidSyn?.style).toBe('prismatic');
-    expect(voidSyn?.bonus?.voidBossTier).toBe(4);
+    expect(voidSyn?.bonus?.voidBossTier).toBe(3);
 
     // 2. Double Joy Mode (双倍快乐模式: requiredCopies = 2): 2×1★ -> 2★, 2×2★ -> 3★!
     const twoOneStars = [

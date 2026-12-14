@@ -1364,6 +1364,144 @@ export class VfxSystem {
     }
   }
 
+  /**
+   * 3D Sweeping Crescent Weapon Slash Arc (剑气/斧芒/镰影立体挥砍弧光)
+   * 100% uses sharedMatCache (zero per-cast StandardMaterial allocations, 60 FPS safe!).
+   */
+  public spawnWeaponSlashArc(
+    origin: Vector3,
+    dirX: number,
+    dirZ: number,
+    theme: RingTheme = 'gold',
+    scale = 1.0,
+  ): void {
+    const yaw = Math.atan2(dirX, dirZ);
+    const root = new TransformNode(`wSlash_${Date.now()}_${Math.random()}`, this.scene);
+    root.position.set(origin.x, origin.y + 0.95, origin.z);
+    root.rotation.y = yaw;
+
+    const palette: Record<RingTheme, string> = {
+      gold: '#ffd966',
+      crimson: '#ff3b5c',
+      frost: '#66e0ff',
+      void: '#c76bff',
+      arcane: '#52c4ff',
+      emerald: '#4ade80',
+    };
+    const coreMat = this.getSharedMat(`slashCore_${theme}`, () => {
+      const m = new StandardMaterial(`slashCore_${theme}`, this.scene);
+      m.emissiveColor = Color3.FromHexString(palette[theme] || '#ffd966');
+      m.diffuseColor = Color3.Black();
+      m.alpha = 0.88;
+      m.disableLighting = true;
+      m.backFaceCulling = false;
+      return m;
+    });
+    const rimMat = this.getSharedMat(`slashRim_${theme}`, () => {
+      const m = new StandardMaterial(`slashRim_${theme}`, this.scene);
+      m.emissiveColor = Color3.White();
+      m.diffuseColor = Color3.Black();
+      m.alpha = 0.72;
+      m.disableLighting = true;
+      m.backFaceCulling = false;
+      return m;
+    });
+
+    const arc = MeshBuilder.CreateTorus(
+      `wArc_${Date.now()}`,
+      { diameter: 2.35 * scale, thickness: 0.22 * scale, tessellation: 20 },
+      this.scene,
+    );
+    arc.scaling.set(1.15, 0.22, 0.65);
+    arc.position.set(0, 0, 0.85 * scale);
+    arc.material = coreMat;
+    arc.isPickable = false;
+    arc.parent = root;
+
+    const edge = MeshBuilder.CreateTorus(
+      `wEdge_${Date.now()}`,
+      { diameter: 2.65 * scale, thickness: 0.08 * scale, tessellation: 20 },
+      this.scene,
+    );
+    edge.scaling.set(1.18, 0.16, 0.68);
+    edge.position.set(0, 0.04, 0.92 * scale);
+    edge.material = rimMat;
+    edge.isPickable = false;
+    edge.parent = root;
+
+    this.timedProps.push({
+      root,
+      meshes: [arc, edge],
+      mats: [], // sharedMatCache — NEVER dispose!
+      elapsed: 0,
+      duration: 0.28,
+      spinSpeed: 0,
+      pulseScale: false,
+      fadeOut: false,
+      onUpdate: (elapsed, duration) => {
+        const t = Math.min(1, elapsed / duration);
+        // Dynamic slash sweep from -55deg to +65deg + forward surge
+        root.rotation.y = yaw + (-0.95 + t * 2.1);
+        const s = (0.75 + t * 0.62) * scale;
+        root.scaling.set(s, 1 - t * 0.35, s);
+      },
+    });
+    this.spawnCastBurst(new Vector3(origin.x + dirX * 0.9, 0.12, origin.z + dirZ * 0.9), theme);
+  }
+
+  /**
+   * Layered Elemental Impact Nova (垂直元素光柱 + 震地扩散环)
+   * 100% uses sharedMatCache (zero per-cast StandardMaterial allocations, 60 FPS safe!).
+   */
+  public spawnElementalImpactNova(pos: Vector3, theme: RingTheme = 'arcane', scale = 1.0): void {
+    const root = new TransformNode(`eNova_${Date.now()}_${Math.random()}`, this.scene);
+    root.position.set(pos.x, 0.08, pos.z);
+
+    const palette: Record<RingTheme, string> = {
+      gold: '#ffe066',
+      crimson: '#ff385c',
+      frost: '#60e6ff',
+      void: '#c04dff',
+      arcane: '#48b8ff',
+      emerald: '#34d399',
+    };
+    const beamMat = this.getSharedMat(`novaBeam_${theme}`, () => {
+      const m = new StandardMaterial(`novaBeam_${theme}`, this.scene);
+      m.emissiveColor = Color3.FromHexString(palette[theme] || '#48b8ff');
+      m.diffuseColor = Color3.Black();
+      m.alpha = 0.62;
+      m.disableLighting = true;
+      m.backFaceCulling = false;
+      return m;
+    });
+    const pillar = MeshBuilder.CreateCylinder(
+      `ePil_${Date.now()}`,
+      { diameterTop: 0.25 * scale, diameterBottom: 1.15 * scale, height: 3.4 * scale, tessellation: 10 },
+      this.scene,
+    );
+    pillar.position.y = 1.7 * scale;
+    pillar.material = beamMat;
+    pillar.isPickable = false;
+    pillar.parent = root;
+
+    this.timedProps.push({
+      root,
+      meshes: [pillar],
+      mats: [], // sharedMatCache — NEVER dispose!
+      elapsed: 0,
+      duration: 0.34,
+      spinSpeed: 4.5,
+      pulseScale: false,
+      fadeOut: false,
+      onUpdate: (elapsed, duration) => {
+        const t = Math.min(1, elapsed / duration);
+        const w = 1 - t * 0.72;
+        root.scaling.set(w, 0.65 + t * 0.85, w);
+      },
+    });
+    this.spawnCastBurst(new Vector3(pos.x, 0.12, pos.z), theme);
+  }
+
   public clearAll(): void {
     for (const p of this.projectiles) this.releaseProjectileMesh(p.kind, p.mesh);
     this.projectiles = [];
