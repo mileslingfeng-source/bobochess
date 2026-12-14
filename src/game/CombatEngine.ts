@@ -321,6 +321,7 @@ export class CombatEngine {
   private remoteHumanPairings: Record<string, string> = {};
   private lastSeenRemoteEmoteSeq = 0;
   private serverAuthoritativeClock = false;
+  private serverClockPhase: 'loading' | 'prep' | 'combat' | 'transition' = 'prep';
   private serverWaitingOthersText: string | null = null;
   private localCombatFinishedRound = -1;
   private serverAuthoritativeHpAppliedRound = -1;
@@ -1181,7 +1182,10 @@ export class CombatEngine {
 
     // 2. If scouted player has a PvP opponent this round (Combat), show THEIR opponent on the BOTTOM half (-Z)!
     const curRound = getStageRoundDef(this.roundIndex);
-    const isScoutCombatPhase = this.phase === 'combat' || (this.spectatorMode && this.phase !== 'prep');
+    const isScoutCombatPhase =
+      this.phase === 'combat' ||
+      (this.serverAuthoritativeClock && this.serverClockPhase === 'combat') ||
+      (this.spectatorMode && this.phase !== 'prep');
     const targetOppId = curRound.kind === 'pvp' ? this.remoteHumanPairings[target.id] : undefined;
     let resolvedOppBot =
       targetOppId && targetOppId !== this.localAccountId
@@ -2926,17 +2930,31 @@ export class CombatEngine {
           }
           await this.advanceToNextRound(res.clock.roundIndex, true);
           if (this.disposed) return;
+          this.serverClockPhase = res.clock.phase;
           this.timerSeconds = srvRemSec;
+          if (typeof res.clock.phaseMaxSeconds === 'number' && res.clock.phaseMaxSeconds > 0) {
+            this.phaseMaxSeconds = res.clock.phaseMaxSeconds;
+          }
+          if (typeof res.clock.phaseEndsAt === 'number' && res.clock.phaseEndsAt > 0) {
+            this.localPhaseEndsAtServerMs = res.clock.phaseEndsAt;
+          }
           if (res.clock.phase === 'combat' && this.phase === 'prep' && !this.carousel.isActive()) {
             await this.prepareLatestOpponentBoardBeforeCombat();
             this.startCombat();
           }
           changed = true;
         } else if (res.clock.roundIndex === this.roundIndex) {
+          this.serverClockPhase = res.clock.phase;
           if (this.localReadyForOnlineMatch) {
             this.matchClockPaused = false;
           }
           this.timerSeconds = srvRemSec;
+          if (typeof res.clock.phaseMaxSeconds === 'number' && res.clock.phaseMaxSeconds > 0) {
+            this.phaseMaxSeconds = res.clock.phaseMaxSeconds;
+          }
+          if (typeof res.clock.phaseEndsAt === 'number' && res.clock.phaseEndsAt > 0) {
+            this.localPhaseEndsAtServerMs = res.clock.phaseEndsAt;
+          }
 
           if (res.clock.phase === 'prep') {
             if ((this.phase === 'victory' || this.phase === 'defeat') && !this.carousel.isActive()) {

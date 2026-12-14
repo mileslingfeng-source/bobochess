@@ -1783,6 +1783,8 @@ export class MultiplayerRoomStore {
           match.phaseStartedAt = boundaryTs;
           match.phaseMaxSeconds = fastTransSec;
           match.phaseEndsAt = boundaryTs + fastTransSec * 1000;
+          // Immediately push SSE transition event so clients accelerate countdown to 3s right away!
+          this.onMatchPush?.(match.matchId, `phase:transition:${match.roundIndex}`);
           continue;
         }
         break;
@@ -2148,8 +2150,9 @@ export class MultiplayerRoomStore {
       // Reset EVERY player (human AND bot) cleanly to their perimeter Carousel gate!
       pl.littleLegendPos = { ...gatePos };
       const lowerHpCount = aliveList.filter((other) => other.hp < pl.hp).length;
-      // Strict 3.0s initial barrier lock + 2.0s reverse-HP pair release (+ human-like 350-850ms reaction jitter for Bots)
-      const botReactionJitterMs = pl.isHuman ? 0 : 350 + ((gateIndex * 137 + roundIndex * 53) % 500);
+      // Strict 3.0s initial barrier lock + 2.0s reverse-HP pair release (+ pokemonAutoChess-style 0.35s-2.2s organic reaction spread)
+      const jitterHash = hashStringToSeed(`${match.seed}:${roundIndex}:${accountId}:react`);
+      const botReactionJitterMs = pl.isHuman ? 0 : 350 + (jitterHash % 1850);
       const releaseDelayMs = 3000 + Math.floor(lowerHpCount / 2) * 2000 + botReactionJitterMs;
       participants.set(accountId, {
         accountId,
@@ -2307,25 +2310,26 @@ export class MultiplayerRoomStore {
                 rt.claimedSlotIndex = target.slotIndex;
                 rt.targetSlotIndex = null;
                 rt.postClaimedAt = now;
-                // Natural varied post-draft behavior (no robotic synchronized return, zero jitter!):
+                // pokemonAutoChess-inspired natural per-Bot post-draft return:
+                // Each Bot returns to its OWN unique outer-ring sector (anchored to its own gate angle
+                // with organic random angle/radius offset) after a random human pause, so ZERO bots ever
+                // clump together AND movement looks relaxed, varied, and 100% jitter-free!
                 const bh = hashStringToSeed(`${match.seed}:${match.roundIndex}:${accountId}:post`);
                 const roll = bh % 100;
-                if (roll < 35) {
-                  // 35%: Stay right where they drafted and chill
+                const ownGateAngle = Math.atan2(rt.gatePos.z, rt.gatePos.x);
+                if (roll < 22) {
+                  // 22%: Stay casually near where they drafted (still spaced out naturally)
                   rt.postDraftDone = true;
                   rt.postDraftTarget = null;
-                } else if (roll < 75) {
-                  // 40%: Wait 0.9s–2.8s then stroll back to own gate and stop permanently
-                  rt.postDraftDelayMs = 900 + (bh % 1900);
-                  rt.postDraftTarget = { x: rt.gatePos.x, z: rt.gatePos.z };
-                  rt.postDraftDone = false;
                 } else {
-                  // 25%: Wait 0.6s–2.0s then stroll to a single outer-ring spot and stop permanently
-                  rt.postDraftDelayMs = 600 + (bh % 1400);
-                  const chillAngle = ((bh % 360) * Math.PI) / 180;
+                  // 78%: Wait 0.55s–2.45s then stroll smoothly back to their OWN outer sector with organic offset
+                  rt.postDraftDelayMs = 550 + (bh % 1900);
+                  const angleJitter = (((bh >> 4) % 52) - 26) * 0.01; // ±0.26 rad organic spread around own gate
+                  const radiusJitter = 7.6 + (((bh >> 10) % 18) * 0.1); // 7.6–9.3 outer ring
+                  const finalAngle = ownGateAngle + angleJitter;
                   rt.postDraftTarget = {
-                    x: Number((Math.cos(chillAngle) * 7.2).toFixed(2)),
-                    z: Number((Math.sin(chillAngle) * 7.2).toFixed(2)),
+                    x: Number((Math.cos(finalAngle) * radiusJitter).toFixed(2)),
+                    z: Number((Math.sin(finalAngle) * radiusJitter).toFixed(2)),
                   };
                   rt.postDraftDone = false;
                 }

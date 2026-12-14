@@ -3789,7 +3789,7 @@ export function App() {
                     return (
                       <div className="tft-econ-popover" onClick={(e) => e.stopPropagation()}>
                         <div className="tep-title">
-                          <span className="gv-inline"><GameIcon name="gold" size={13} color="#ffd866" /> 经济与连胜/连败收益</span>
+                          <span className="gv-inline"><GameIcon name="gold" size={13} color="#ffd866" /> 回合经济</span>
                           <button
                             type="button"
                             className="xod-close-btn"
@@ -3803,51 +3803,30 @@ export function App() {
                           </button>
                         </div>
                         <div className="tep-rows">
-                          <div><span>回合基础收入</span><strong>+{baseGold} 金</strong></div>
-                          <div><span>当前存款利息（上限 {maxIntCap} 金）</span><strong>+{tft.interest} / {maxIntCap} 金</strong></div>
-                          {nextInterestNeed > 0 && (
-                            <div className="tep-interest-need">
-                              <span>距 +{tft.interest + 1} 利息还差</span>
-                              <strong>{nextInterestNeed} 金</strong>
-                            </div>
-                          )}
+                          <div><span>基础收入</span><strong>+{baseGold} 金</strong></div>
+                          <div>
+                            <span>存款利息{nextInterestNeed > 0 ? `（差 ${nextInterestNeed} 金）` : ''}</span>
+                            <strong>+{tft.interest} / {maxIntCap} 金</strong>
+                          </div>
                           <div className={tft.streak > 0 ? 'is-win' : tft.streak < 0 ? 'is-loss' : ''}>
                             <span className="gv-inline">
                               {tft.streak > 0 ? (
-                                <><GameIcon name="flame" size={12} color="#ff9b47" /> {tft.streak} 连胜赏金</>
+                                <><GameIcon name="flame" size={12} color="#ff9b47" /> {tft.streak} 连胜</>
                               ) : tft.streak < 0 ? (
-                                <><GameIcon name="frost" size={12} color="#7ce2ff" /> {streakAbs} 连败补偿</>
+                                <><GameIcon name="frost" size={12} color="#7ce2ff" /> {streakAbs} 连败</>
                               ) : (
-                                '当前无连胜/连败'
+                                '连胜/连败'
                               )}
                             </span>
                             <strong>+{streakGold} 金</strong>
                           </div>
-                          <div className="tep-total"><span>下回合备战期保底收益</span><strong>+{projectedTotal} 金</strong></div>
-                          <div className="tep-rule-box">
-                            <div className="gv-inline"><GameIcon name="sword" size={11} color="#ffb957" /> 战胜玩家（非野怪）：<strong>当场即时 +1 金</strong></div>
-                            <div className="gv-inline"><GameIcon name="flame" size={11} color="#ff9b47" /> 连胜/连败梯队：<strong>2~3=+1 · 4=+2 · 5+=+3 金</strong></div>
-                            <div className="gv-inline"><GameIcon name="clock" size={11} color="#74e8ff" /> 利息时机：<strong>战斗过渡结束进入备战瞬间结算</strong></div>
-                          </div>
-                          {(tft.teamGoldValue ?? 0) > 0 && (
-                            <div>
-                              <span>己方棋子总身价</span>
-                              <strong className="gv-inline"><GameIcon name="gold" size={12} color="#ffd866" /> {tft.teamGoldValue} 金</strong>
-                            </div>
-                          )}
-                          {tft.xpToNext > 0 && (
-                            <div className="tep-lvl-hint">
-                              <span>升级至 Lv.{tft.level + 1} 需买经验</span>
-                              <strong>{Math.ceil(Math.max(0, tft.xpToNext - tft.xp) / 4) * 4} 金</strong>
-                            </div>
-                          )}
+                          <div className="tep-total"><span>下回合保底</span><strong>+{projectedTotal} 金</strong></div>
                         </div>
-                        <div className="tep-tiers">
-                          <span className={streakAbs >= 2 && streakAbs <= 3 ? 'active' : ''}>2~3连 +1金</span>
-                          <span className={streakAbs === 4 ? 'active' : ''}>4连 +2金</span>
-                          <span className={streakAbs >= 5 ? 'active' : ''}>5+连 +3金</span>
+                        <div className="tep-note">
+                          胜场+1金 · 2~3连+1 / 4连+2 / 5+连+3
+                          {(tft.teamGoldValue ?? 0) > 0 ? ` · 身价 ${tft.teamGoldValue}金` : ''}
+                          {tft.xpToNext > 0 ? ` · 升级需 ${Math.ceil(Math.max(0, tft.xpToNext - tft.xp) / 4) * 4}金` : ''}
                         </div>
-                        <div className="tep-note">野怪与选秀回合保留当前连胜/连败 · PvP 获胜额外 +1 金</div>
                       </div>
                     );
                   })()}

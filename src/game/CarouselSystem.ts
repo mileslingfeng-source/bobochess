@@ -590,10 +590,10 @@ export class CarouselController {
       if (isReleasedNow) {
         const cur = participant.avatar.getPosition();
         const dist = Math.hypot(cur.x - r.x, cur.z - r.z);
-        // Ignore sub-0.42 micro-deltas so Bots glide smoothly with zero short-step jitter!
-        if (dist > 0.42) {
-          const smoothSpeed = dist > 2.8 ? 8.5 : 5.4;
-          participant.avatar.moveTo(r.x, r.z, smoothSpeed);
+        // Ignore sub-0.38 micro-deltas so Bots glide smoothly with zero short-step jitter!
+        // CRITICAL: 3rd param of moveTo(x, z, clampRadius) is clampRadius (11.8), NOT speed!
+        if (dist > 0.38) {
+          participant.avatar.moveTo(r.x, r.z, 11.8);
         }
       }
     }

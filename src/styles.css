@@ -22471,10 +22471,18 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
   z-index: 280 !important;
 }
 
-/* (3) Little Legend nameplate: clean nickname only */
+/* (3) Little Legend nameplate: transparent floating text with crisp drop-shadow (NO solid pill box!) */
 .opp-legend-tag {
-  padding: 2px 8px !important;
+  padding: 0 4px !important;
   gap: 4px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 8px rgba(0, 0, 0, 0.85),
+    0 0 2px #000000 !important;
 }
 
 /* (6) Left item tray: max 8 items per column on mobile phone; Pad (min-height:600px) & PC stay 10 */
