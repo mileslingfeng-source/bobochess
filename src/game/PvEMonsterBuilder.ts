@@ -736,7 +736,7 @@ function buildRuneterraMinion(
   mats: (PBRMaterial | StandardMaterial)[],
   meshes: Mesh[],
 ): MonsterRig {
-  // AAA Stylized Runeterra Minions (对标英雄联盟 / 金铲铲开局三波重盾近战兵 & 秘术法师兵):
+  // AAA Stylized Runeterra Minions (对标英雄联盟 / 星穹弈境开局三波重盾近战兵 & 秘术法师兵):
   // Rich PBR metallic armor trims, sculpted layered robes, shadowed visor cowls, ornate kite-shield/halberd & crystal wizard staff!
   const bodyGroup = new TransformNode(`minBody_${uid}`, scene);
   bodyGroup.parent = parent;

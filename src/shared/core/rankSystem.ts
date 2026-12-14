@@ -1,10 +1,10 @@
 /**
- * Authentic 《金铲铲之战》 / TFT Ranked Tier & Elo Rating System
+ * Authentic 《星穹弈境》 / TFT Ranked Tier & Elo Rating System
  * Tiers (10):
  *  - Regular (IV / III / II / I, 100 LP each): 黑铁 -> 青铜 -> 白银 -> 黄金 -> 铂金 -> 翡翠 -> 钻石
  *  - Apex (Pure LP): 超凡大师 (0+ LP) -> 傲世宗师 (300+ LP) -> 最强王者 (600+ LP)
  *
- * Official 《金铲铲之战》 Protection Rules:
+ * Official 《星穹弈境》 Protection Rules:
  *  1. Tier Demotion Shield (大段位不掉段): Losing at 0 LP in Bronze IV / Silver IV / Gold IV / Platinum IV / Emerald IV / Diamond IV / Master 0 LP will NEVER demote to the lower major tier.
  *  2. Division 0 LP Buffer (小段零点缓冲): Losing LP when > 0 LP inside a non-IV division clamps at 0 LP once before demoting to 75 LP of the lower division on a subsequent bottom-4 finish.
  *  3. Guaranteed Top-4 Gain & Bottom-4 Loss: Top 4 always gains >= +10 LP; Bottom 4 always loses <= -10 LP (before protection clamps).
@@ -279,7 +279,7 @@ export interface RankedEloUpdateResult {
 }
 
 /**
- * Apply authentic 《金铲铲之战》 LP change with:
+ * Apply authentic 《星穹弈境》 LP change with:
  *  - Major Tier Demotion Shield (Bronze IV ~ Diamond IV & Master 0 LP cannot drop a major tier)
  *  - Division 0 LP Buffer (dropping below a division floor from >0 LP clamps at 0 LP once)
  */

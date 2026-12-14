@@ -1,7 +1,7 @@
 /**
  * Deterministic Seeded PRNG (Mulberry32) & FNV-1a 32-bit String Hash.
  * Used for 100% bit-identical cross-client PvP combat simulations & Bot battle previews,
- * modeled after TFT / 金铲铲之战 & pokemonAutoChess deterministic simulation loops.
+ * modeled after TFT / 星穹弈境 & pokemonAutoChess deterministic simulation loops.
  */
 export function hashStringToSeed(input: string): number {
   let h = 2166136261 >>> 0;

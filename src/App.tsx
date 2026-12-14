@@ -1412,8 +1412,8 @@ export function App() {
                         <div className="tpp-augments-section">
                           <div className="tpp-aug-head">
                             {tft.scoutedAugments && tft.spectatedPlayerName
-                              ? `👁️ ${tft.spectatedPlayerName} 海克斯强化`
-                              : '✦ 本局海克斯强化'}
+                              ? `👁️ ${tft.spectatedPlayerName} 星穹秘仪`
+                              : '✦ 本局星穹秘仪'}
                           </div>
                           <div className="tpp-aug-list">
                             {(['2-1', '3-2', '4-2'] as const).map((stageTag, sIdx) => {
@@ -2335,7 +2335,7 @@ export function App() {
                           <div>
                             <div className="tat-name">{ad.name}</div>
                             <div className="tat-tier">
-                              {ad.tier === 'prismatic' ? '✨ 棱彩海克斯强化' : ad.tier === 'gold' ? '🌟 黄金海克斯强化' : '🔷 白银海克斯强化'}
+                              {ad.tier === 'prismatic' ? '✨ 棱彩星穹秘仪' : ad.tier === 'gold' ? '🌟 黄金星穹秘仪' : '🔷 白银星穹秘仪'}
                             </div>
                           </div>
                         </div>
@@ -2343,7 +2343,7 @@ export function App() {
                           type="button"
                           className="popover-close-x"
                           style={{ pointerEvents: 'auto', flexShrink: 0 }}
-                          aria-label="关闭海克斯详情"
+                          aria-label="关闭星能详情"
                           onPointerDown={(e) => {
                             e.stopPropagation();
                             setHoveredAugId(null);
@@ -2718,7 +2718,7 @@ export function App() {
                     idf.category === 'radiant'
                       ? '✨ 光明武器 · 拖给 3D 英雄穿戴'
                       : idf.category === 'artifact'
-                        ? '🔨 奥恩神器 · 拖给 3D 英雄穿戴'
+                        ? '🔨 星锻神器 · 拖给 3D 英雄穿戴'
                         : idf.category === 'tactician'
                           ? '👑 人口冠冕 · +1 最大人口（背包/穿戴均生效）'
                           : idf.category === 'emblem'

@@ -45,9 +45,9 @@ interface AugmentPickerModalProps {
 }
 
 const TIER_META: Record<AugmentTier, { label: string; tag: string; icon: GameIconName }> = {
-  silver: { label: '白银海克斯强化', tag: 'SILVER AUGMENT', icon: 'silverGem' },
-  gold: { label: '黄金海克斯强化', tag: 'GOLD AUGMENT', icon: 'goldStar' },
-  prismatic: { label: '炫彩棱彩海克斯强化', tag: 'PRISMATIC AUGMENT', icon: 'prismCrystal' },
+  silver: { label: '白银星穹秘仪', tag: 'SILVER AUGMENT', icon: 'silverGem' },
+  gold: { label: '黄金星穹秘仪', tag: 'GOLD AUGMENT', icon: 'goldStar' },
+  prismatic: { label: '炫彩棱彩星穹秘仪', tag: 'PRISMATIC AUGMENT', icon: 'prismCrystal' },
 };
 
 const CAT_LABELS: Record<string, string> = {
@@ -299,7 +299,7 @@ export function ItemRecipeModal({ open, inventoryItems = [], onCraftFromBag, onC
             className={`armory-cat-btn is-art ${armoryTab === 'artifacts' ? 'active' : ''}`}
             onClick={() => setArmoryTab('artifacts')}
           >
-            🔨 奥恩神器 (12件)
+            🔨 星锻神器 (12件)
           </button>
           <button
             className={`armory-cat-btn is-rad ${armoryTab === 'radiants' ? 'active' : ''}`}

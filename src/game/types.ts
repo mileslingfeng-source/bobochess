@@ -58,7 +58,7 @@ export type SkillBehavior =
   | 'chum_the_waters'; // Fizz (Hidden 5-cost Yordle): 巨鲨强袭 — 2秒蓄势浮现全屏巨鲨破土击飞吞噬
 
 export interface HexCoord {
-  col: number; // 0..6 (7 columns, matching TFT / 金铲铲之战)
+  col: number; // 0..6 (7 columns, matching TFT / 星穹弈境)
   row: number; // 0..7 (0..3 enemy half, 4..7 player half)
 }
 

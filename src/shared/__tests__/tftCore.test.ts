@@ -853,7 +853,7 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
     // 1. Armory 80-item live search finds combined, artifact, radiant & emblem items cleanly
     expect(searchArmoryItems('虚空')).toContain('emblem_void');
     expect(searchArmoryItems('重伤').length).toBeGreaterThanOrEqual(3);
-    expect(searchArmoryItems('中娅')).toContain('zhonyas_paradox');
+    expect(searchArmoryItems('时停')).toContain('zhonyas_paradox');
     expect(searchArmoryItems('天顶')).toContain('radiant_infinity_edge');
 
     // 2. Anvil item role recommendations match tank / AD / AP / emblem archetypes

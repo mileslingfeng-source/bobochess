@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * High-precision SVG Vector Components for the AAA TFT / 《金铲铲之战》 Fantasy UI.
+ * High-precision SVG Vector Components for the AAA TFT / 《星穹弈境》 Fantasy UI.
  */
 
 export function GoldenSpatulaLogoSvg({ size = 38 }: { size?: number }) {

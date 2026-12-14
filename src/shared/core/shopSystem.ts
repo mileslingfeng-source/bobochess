@@ -11,7 +11,7 @@ export interface ShopOffer {
 }
 
 /**
- * Authentic 《金铲铲之战》 Shared Champion Pool (Bag) & Level-Weighted 5-Slot Shop Roller.
+ * Authentic 《星穹弈境》 Shared Champion Pool (Bag) & Level-Weighted 5-Slot Shop Roller.
  * Pure TypeScript so it runs identically in both client single-player & Colyseus server!
  */
 export class SharedChampionPool {
@@ -184,7 +184,7 @@ export function findNextStarMerge(
         const survivor = sorted[0];
         const consumed = sorted.slice(1, requiredCopies);
         const rawItems = [...survivor.items, ...consumed.flatMap((c) => c.items)];
-        // Authentic TFT / 《金铲铲之战》 Smart Star-Merge Item Priority:
+        // Authentic TFT / 《星穹弈境》 Smart Star-Merge Item Priority:
         // Always retain higher-tier items on the survivor (Radiant > Artifact > Emblem > Combined > Component)
         // AND strictly enforce Thief's Gloves & Unique Item non-duplication — popping conflicts cleanly to overflowItems!
         const tierRank = (id: string): number => {

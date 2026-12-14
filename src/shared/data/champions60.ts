@@ -49,7 +49,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     range: 1, hp: 940, ad: 58, as: 0.68, armor: 52, mr: 42, mana: 65,
     skillName: '审判·圣穹光庭旋风', behavior: 'demacian_spin', damageType: 'physical', shieldAmount: 240,
     skillDesc: '获得护盾并持续旋转大剑 2.4 秒（共 6 段），对周围敌军造成持续物理伤害并削弱 30% 护甲！',
-    voiceLine: '人在塔在！圣穹光庭正义！', pitch: 0.72, rate: 1.0, female: false,
+    voiceLine: '铁盾在手，圣穹光庭永不退缩！', pitch: 0.72, rate: 1.0, female: false,
   },
   {
     id: 'poppy', name: '星锤·波妮', title: '圣锤之毅', roleLabel: '星灵护卫', role: 'tank', cost: 1,
@@ -122,16 +122,16 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     traits: ['noxus', 'yordle', 'slayer'], archetype: 'barbarian', tint: [0.92, 0.48, 0.25], emissive: [0.12, 0.04, 0.01], scale: 0.95,
     range: 1, hp: 900, ad: 70, as: 0.86, armor: 38, mr: 34, mana: 55,
     skillName: '冲啊！狂暴重击', behavior: 'haymaker', damageType: 'physical', shieldAmount: 280,
-    skillDesc: '斯嘎尔护盾加身并向前轰出毁灭性冲锋重击，对前方敌军造成高额物理与真实伤害！',
+    skillDesc: '战蜥护盾加身并向前轰出毁灭性冲锋重击，对前方敌军造成高额物理与真实伤害！',
     voiceLine: '这片地盘归我啦！冲啊！', pitch: 1.06, rate: 1.26, female: false,
   },
   {
     id: 'kaisa', name: '星狩·卡汐', title: '虚空之女', roleLabel: '虚空射手', role: 'marksman', cost: 2,
     traits: ['void', 'challenger'], archetype: 'archer', tint: [0.64, 0.36, 0.96], emissive: [0.12, 0.04, 0.2], weapon: 'darkin_bow',
     range: 4, hp: 700, ad: 66, as: 0.94, armor: 24, mr: 26, mana: 60,
-    skillName: '艾卡西亚暴雨', behavior: 'icathian_rain', damageType: 'magic',
+    skillName: '星裂虚空雨', behavior: 'icathian_rain', damageType: 'magic',
     skillDesc: '向敌阵分弹发射 6 枚追踪虚空飞弹，每枚造成高额魔法伤害！',
-    voiceLine: '艾卡西亚暴雨倾泻！', pitch: 1.28, rate: 1.14, female: true,
+    voiceLine: '星裂虚空雨倾泻！', pitch: 1.28, rate: 1.14, female: true,
   },
   {
     id: 'shen', name: '暮刃·玄慎', title: '暮光之眼', roleLabel: '绯樱护卫', role: 'tank', cost: 2,
@@ -205,7 +205,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     range: 1, hp: 940, ad: 84, as: 0.96, armor: 38, mr: 36, mana: 55,
     skillName: '狂风绝息斩', behavior: 'last_breath', damageType: 'physical', shieldAmount: 280,
     skillDesc: '卷起疾风龙卷高高击飞敌军并在空中连斩三剑，落地造成爆发物理伤害与眩晕！',
-    voiceLine: '面对疾风吧！哈撒给！', pitch: 0.86, rate: 1.16, female: false,
+    voiceLine: '听风起势，一剑破空！', pitch: 0.86, rate: 1.16, female: false,
   },
   {
     id: 'morgana', name: '堕羽·莫娜', title: '堕落天使', roleLabel: '暗影秘术', role: 'mage', cost: 3,
@@ -220,7 +220,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     traits: ['freljord', 'brawler'], archetype: 'barbarian', tint: [0.78, 0.94, 1.0], emissive: [0.06, 0.12, 0.18], scale: 1.2,
     range: 1, hp: 1140, ad: 64, as: 0.68, armor: 48, mr: 44, mana: 65,
     skillName: '吞噬·巨雪球', behavior: 'tentacle_smash', damageType: 'true', healAmount: 420,
-    skillDesc: '威朗普张口吞噬目标造成高额魔法/真实伤害并回复自身巨额生命！',
+    skillDesc: '雪灵巨兽张口吞噬目标造成高额魔法/真实伤害并回复自身巨额生命！',
     voiceLine: '大雪球滚过来啦！', pitch: 1.44, rate: 1.18, female: true,
   },
   {
@@ -228,7 +228,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     traits: ['piltover', 'gunner'], archetype: 'archer', tint: [0.95, 0.8, 0.42], emissive: [0.12, 0.08, 0.02], weapon: 'frost_bow',
     range: 4, hp: 800, ad: 78, as: 0.92, armor: 30, mr: 28, mana: 55,
     skillName: '电能震荡炮', behavior: 'trueshot_barrage', damageType: 'physical',
-    skillDesc: '发射高能海克斯电磁炮弹，命中目标后在 2 格范围内引发雷霆爆破物理伤害。',
+    skillDesc: '发射高能星能电磁炮弹，命中目标后在 2 格范围内引发雷霆爆破物理伤害。',
     voiceLine: '为了更美好的明天！', pitch: 0.84, rate: 1.06, female: false,
   },
   {
@@ -240,7 +240,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '时间不在于你拥有多少！', pitch: 1.02, rate: 1.16, female: false,
   },
   {
-    id: 'jarvan', name: '光枪·嘉文', title: '圣穹光庭皇子', roleLabel: '光庭重装', role: 'tank', cost: 3,
+    id: 'jarvan', name: '光枪·伽兰', title: '圣穹光庭皇子', roleLabel: '光庭重装', role: 'tank', cost: 3,
     traits: ['demacia', 'warden'], archetype: 'knight', tint: [0.98, 0.82, 0.34], emissive: [0.14, 0.1, 0.02], scale: 1.16,
     range: 1, hp: 1100, ad: 66, as: 0.72, armor: 56, mr: 46, mana: 65,
     skillName: '天崩地裂', behavior: 'cataclysm', damageType: 'magic', shieldAmount: 340,
@@ -261,7 +261,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     range: 1, hp: 980, ad: 76, as: 0.9, armor: 46, mr: 40, mana: 60,
     skillName: '新月护卫', behavior: 'demacian_spin', damageType: 'physical', shieldAmount: 320,
     skillDesc: '长枪横扫新月风暴击退并重创周围所有敌军，同时获得高额护盾！',
-    voiceLine: '一点寒芒先到，随后枪出如龙！', pitch: 0.82, rate: 1.1, female: false,
+    voiceLine: '银枪破雾，长驱如龙！', pitch: 0.82, rate: 1.1, female: false,
   },
 
   // === 4-COST (+8 => total 12) ===
@@ -290,12 +290,12 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '凛冬之怒，无人可挡！', pitch: 1.02, rate: 1.04, female: true,
   },
   {
-    id: 'riven', name: '断剑·瑞雯', title: '放逐之刃', roleLabel: '赤铁裁决', role: 'warrior', cost: 4,
+    id: 'riven', name: '断剑·蕾娜', title: '放逐之刃', roleLabel: '赤铁裁决', role: 'warrior', cost: 4,
     traits: ['noxus', 'slayer'], archetype: 'barbarian', tint: [0.56, 0.96, 0.76], emissive: [0.05, 0.16, 0.1],
     range: 1, hp: 1100, ad: 88, as: 0.94, armor: 46, mr: 40, mana: 55,
     skillName: '疾风斩', behavior: 'trueshot_barrage', damageType: 'physical', shieldAmount: 380,
     skillDesc: '重铸符文断剑获得高额护盾，随后向正前方扇形区域斩出翡翠疾风剑气造成物理伤害。',
-    voiceLine: '断剑重铸之日，骑士归来之时！', pitch: 1.16, rate: 1.1, female: true,
+    voiceLine: '残锋重铸，荣耀再临！', pitch: 1.16, rate: 1.1, female: true,
   },
   {
     id: 'aphelios', name: '月器·斐斯', title: '残月之肃', roleLabel: '圣峰神射', role: 'marksman', cost: 4,
@@ -353,14 +353,14 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     range: 1, hp: 1200, ad: 98, as: 1.02, armor: 48, mr: 44, mana: 50,
     skillName: '神龙摆尾', behavior: 'cataclysm', damageType: 'physical', shieldAmount: 420,
     skillDesc: '神龙护体并踢出撼天回旋踢，击飞大片敌军造成恐怖物理爆发与 1.6 秒眩晕！',
-    voiceLine: '一库！猛龙摆尾！', pitch: 0.86, rate: 1.2, female: false,
+    voiceLine: '龙啸山巅，破空一踢！', pitch: 0.86, rate: 1.2, female: false,
   },
   {
     id: 'urgot', name: '机蝎·加特', title: '无畏战车', roleLabel: '5费深渊炼城巨炮', role: 'marksman', cost: 5,
     traits: ['zaun', 'gunner', 'warden'], archetype: 'knight', tint: [0.42, 0.92, 0.45], emissive: [0.06, 0.18, 0.06], scale: 1.24,
     range: 3, hp: 1300, ad: 94, as: 0.96, armor: 58, mr: 48, mana: 65,
     skillName: '超越死亡的恐惧', behavior: 'inferno_trigger', damageType: 'physical',
-    skillDesc: '启动海克斯炼金巨炮疯狂扫射前方所有敌军，并直接处决低血目标！',
+    skillDesc: '启动星能炼金巨炮疯狂扫射前方所有敌军，并直接处决低血目标！',
     voiceLine: '感受恐惧与蜕变吧！', pitch: 0.54, rate: 0.88, female: false,
   },
   {

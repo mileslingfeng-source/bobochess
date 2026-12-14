@@ -116,7 +116,7 @@ export function getNextRoundPreview(currentRoundIndex: number): NextRoundStrateg
       kind: 'carousel',
       label: nextDef.label,
       badgeText: `🎡 下关 ${nextDef.label} 选秀`,
-      tooltip: `下一回合为 ${nextDef.label} 共享选秀（按血量倒序释放，有几率刷出金铲铲/金锅锅或成品大件）`,
+      tooltip: `下一回合为 ${nextDef.label} 共享选秀（按血量倒序释放，有几率刷出星穹弈境/金锅锅或成品大件）`,
     };
   }
   if (nextIdx === 3 || nextIdx === 11 || nextIdx === 18) {
@@ -124,7 +124,7 @@ export function getNextRoundPreview(currentRoundIndex: number): NextRoundStrateg
       kind: 'augment',
       label: nextDef.label,
       badgeText: `✨ 下关 ${nextDef.label} 强化`,
-      tooltip: `下一回合 ${nextDef.label} 将开启三选一海克斯强化，请提前规划当前羁绊与经济！`,
+      tooltip: `下一回合 ${nextDef.label} 将开启三选一星穹秘仪，请提前规划当前羁绊与经济！`,
     };
   }
   if (nextDef.kind === 'pve' && nextDef.enemies.some((e) => e.isBoss)) {
@@ -132,7 +132,7 @@ export function getNextRoundPreview(currentRoundIndex: number): NextRoundStrateg
       kind: 'boss_pve',
       label: nextDef.label,
       badgeText: `🐉 下关 ${nextDef.label} 首领`,
-      tooltip: `下一回合 ${nextDef.label} 为史诗野怪首领战，击败可掉落奥恩神器/纹章之书/光明武器铁砧！`,
+      tooltip: `下一回合 ${nextDef.label} 为史诗野怪首领战，击败可掉落星锻神器/纹章之书/光明武器铁砧！`,
     };
   }
   return null;

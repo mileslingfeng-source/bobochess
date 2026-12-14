@@ -2,7 +2,7 @@ import { DynamicTexture, Scene, Texture } from '@babylonjs/core';
 
 /**
  * Generates hand-painted stylized textures procedurally on offscreen canvases
- * so the arena matches the rich painted aesthetic of TFT / 《金铲铲之战》
+ * so the arena matches the rich painted aesthetic of TFT / 《星穹弈境》
  * without flat untextured polygons.
  */
 export function createArenaFloorTexture(scene: Scene): DynamicTexture {

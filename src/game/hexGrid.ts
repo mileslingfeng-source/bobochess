@@ -1,7 +1,7 @@
 import type { HexCoord } from './types';
 
 /**
- * Authentic TFT / 《金铲铲之战》 7 columns x 8 rows pointy-top hex board.
+ * Authentic TFT / 《星穹弈境》 7 columns x 8 rows pointy-top hex board.
  * Rows 0..3: Enemy side (top)
  * Rows 4..7: Player side (bottom)
  */

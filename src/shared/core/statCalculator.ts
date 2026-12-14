@@ -24,7 +24,7 @@ export interface ComputedUnitStats {
 }
 
 /**
- * Unified 《金铲铲之战 / 云顶之弈》 Full 14-Attribute Stat Aggregator:
+ * Unified 《星穹弈境 / 星穹弈境》 Full 14-Attribute Stat Aggregator:
  * Combines Base Stats * Star Multiplier + Equipped Items (Base/Combined/Artifact/Radiant) + Active Synergies!
  */
 interface ThreeStarTierProfile {
@@ -44,7 +44,7 @@ interface ThreeStarTierProfile {
 }
 
 /**
- * Authentic 《云顶之弈 / 金铲铲之战》 (TFT Set 10–13) 1–5 Cost 3★ Power Ladder:
+ * Authentic 《星穹弈境 / 星穹弈境》 (TFT Set 10–13) 1–5 Cost 3★ Power Ladder:
  * - 1–3 cost 3★: Standard TFT 3.24x HP, 2.25x AD, 2.25x–2.35x skill base (ZERO free bloated AP/AS/Crit/Amp/Vamp!)
  * - 4 cost 3★: Strong Raid-Boss Carry (3.60x HP, 2.35x AD, 2.85x skill, modest +10 resists, +10% vamp, skill crit)
  * - 5 cost 3★: Legendary 1v9 Ascension (4.50x HP, 2.25x AD, 3.50x skill, +32 resists, +28% vamp, +22% durability, skill crit)
@@ -240,7 +240,7 @@ export function computeUnitStats(
   const cappedBaseAndTraitMana = Math.min(nonItemManaCap, baseStartMana + traitStartMana);
   const startMana = Math.min(maxMana, cappedBaseAndTraitMana + itemStartMana);
 
-  // Authentic TFT / 《金铲铲之战》 Crit-Overcap Conversion:
+  // Authentic TFT / 《星穹弈境》 Crit-Overcap Conversion:
   // Every 1% Critical Strike Chance above 100% converts into +0.5% Critical Strike Damage!
   if (critChance > 1.0) {
     const overcap = critChance - 1.0;
@@ -272,7 +272,7 @@ export function computeUnitStats(
 
 /**
  * Computes exact live scaled skill numbers for Hero Inspector & Combat Engine!
- * Mirrors TFT/《金铲铲之战》: Physical skills scale with AD + AP/Star; Magic skills scale with AP * Star;
+ * Mirrors TFT/《星穹弈境》: Physical skills scale with AD + AP/Star; Magic skills scale with AP * Star;
  * Shields & Heals scale directly with AP * Star; all damage scales with Damage Amp!
  */
 export function computeLiveSkillNumbers(
@@ -366,7 +366,7 @@ export function computeLiveSkillNumbers(
   const estimatedShield = sk.shieldAmount ? Math.round(sk.shieldAmount * starMult * apRatio) : 0;
   const estimatedHeal = sk.healAmount ? Math.round(sk.healAmount * starMult * apRatio) : 0;
 
-  // Star tier preview values (mirrors TFT/金铲铲 1★/2★/3★ bracket notation)
+  // Star tier preview values (mirrors TFT/星穹弈境 1★/2★/3★ bracket notation)
   const tierVal = (s: 1 | 2 | 3) => {
     const sm = starMultFor(s);
     const ar = adRatioFor(s);

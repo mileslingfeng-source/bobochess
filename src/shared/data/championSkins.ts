@@ -5,7 +5,7 @@ export interface ChampionSkinConfig {
   championId: string;
   championName: string;
   skinName: string;
-  series: '星穹至臻' | '玉剑传说' | '暗星侵蚀' | '源计划·霓虹';
+  series: '星穹至臻' | '玉剑传说' | '暗星侵蚀' | '星能义体·霓虹';
   rarity: ChampionSkinRarity;
   priceVouchers: number;
   splashUrl: string;
@@ -203,13 +203,13 @@ export const CHAMPION_SKINS: ChampionSkinConfig[] = [
     description: '以暗星核心铸成的巨盾，为全队筑起星渊壁垒。',
   },
 
-  // 源计划·霓虹 (赛博青红)
+  // 星能义体·霓虹 (赛博青红)
   {
     id: 'skin_jinx_project',
     championId: 'jinx',
     championName: '星爆·金丝',
-    skinName: '源计划·霓虹狂徒',
-    series: '源计划·霓虹',
+    skinName: '星能义体·霓虹生机巨铠',
+    series: '星能义体·霓虹',
     rarity: 'epic',
     priceVouchers: 360,
     splashUrl: 'https://game.gtimg.cn/images/lol/act/img/skin/big222013.jpg',
@@ -223,8 +223,8 @@ export const CHAMPION_SKINS: ChampionSkinConfig[] = [
     id: 'skin_zeri_project',
     championId: 'zeri',
     championName: '泽丽',
-    skinName: '源计划·超频电弧',
-    series: '源计划·霓虹',
+    skinName: '星能义体·超频电弧',
+    series: '星能义体·霓虹',
     rarity: 'epic',
     priceVouchers: 360,
     splashUrl: 'https://game.gtimg.cn/images/lol/act/img/skin/big221001.jpg',
@@ -238,8 +238,8 @@ export const CHAMPION_SKINS: ChampionSkinConfig[] = [
     id: 'skin_vayne_project',
     championId: 'vayne',
     championName: '银弩·薇妮',
-    skinName: '源计划·净化猎手',
-    series: '源计划·霓虹',
+    skinName: '星能义体·净化猎手',
+    series: '星能义体·霓虹',
     rarity: 'rare',
     priceVouchers: 260,
     splashUrl: 'https://game.gtimg.cn/images/lol/act/img/skin/big67011.jpg',
@@ -253,8 +253,8 @@ export const CHAMPION_SKINS: ChampionSkinConfig[] = [
     id: 'skin_teemo_project',
     championId: 'teemo',
     championName: '灵斥·提米',
-    skinName: '源计划·霓虹特工',
-    series: '源计划·霓虹',
+    skinName: '星能义体·霓虹特工',
+    series: '星能义体·霓虹',
     rarity: 'rare',
     priceVouchers: 240,
     splashUrl: 'https://game.gtimg.cn/images/lol/act/img/skin/big17008.jpg',

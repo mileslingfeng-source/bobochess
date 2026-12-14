@@ -90,7 +90,7 @@ function addMesh(mesh: Mesh, parent: TransformNode, mat: PBRMaterial | StandardM
 }
 
 /**
- * 1. Piltover Hextech Mech T-Hex (海克斯机械霸王龙 — 形态二常驻可穿装备召唤物!)
+ * 1. Piltover Hextech Mech T-Hex (星能机械霸王龙 — 形态二常驻可穿装备召唤物!)
  */
 function buildHextechTHex(
   scene: Scene,
@@ -233,7 +233,7 @@ function buildHextechTHex(
     muzzleOffset: new Vector3(0, 1.75, 1.3),
     baseHoverY: 0,
     defaultScale: 1.15,
-    label: '海克斯机械霸王龙 T-Hex',
+    label: '星能机械霸王龙 T-Hex',
   };
 }
 

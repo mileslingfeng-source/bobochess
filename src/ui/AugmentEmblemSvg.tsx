@@ -41,7 +41,7 @@ const TIER_PALETTE: Record<
 };
 
 function renderAugmentGlyph(id: AugmentId, category: string, gId: string) {
-  // Bespoke vector glyphs matching iconic TFT / 《金铲铲之战》 Hextech crests!
+  // Bespoke vector glyphs matching iconic TFT / 《星穹弈境》 Hextech crests!
   if (id.includes('shield') || id.includes('first_aid') || id.includes('tiny_titans') || id.includes('metabolic')) {
     return (
       <g>

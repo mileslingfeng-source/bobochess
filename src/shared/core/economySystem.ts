@@ -53,7 +53,7 @@ export interface RoundIncomeBreakdown {
 }
 
 /**
- * Authentic 《金铲铲之战 / 云顶之弈》 Two-Stage Round Economy Settlement:
+ * Authentic 《星穹弈境 / 星穹弈境》 Two-Stage Round Economy Settlement:
  * 1) Combat End (`applyCombatEndWinAndStreak`):
  *    - Updates PvP Win/Loss Streak immediately.
  *    - Grants +1 Gold IMMEDIATELY upon winning a PvP round (NOT PvE!).
@@ -92,7 +92,7 @@ export function settlePrepStartIncome(
   const interestCap = 5 + Math.max(0, bonusMaxInterest);
   const interest = Math.min(interestCap, Math.max(0, Math.floor(state.gold / 10)));
   const base = getBaseRoundIncome(completedStageIndex);
-  // Authentic TFT / 《金铲铲之战》: streak gold applies at the start of the next round
+  // Authentic TFT / 《星穹弈境》: streak gold applies at the start of the next round
   // based on current PvP streak (PvE rounds preserve the streak without resetting it)!
   const streakBonus = getStreakBonusGold(Math.abs(state.streak));
   const total = base + interest + streakBonus;
@@ -126,7 +126,7 @@ export function settleRoundEconomy(
     }
   }
 
-  // Authentic TFT / 《金铲铲之战》: streak gold applies at the end of EVERY combat round
+  // Authentic TFT / 《星穹弈境》: streak gold applies at the end of EVERY combat round
   // based on current PvP streak (PvE rounds preserve the streak without resetting it)!
   const streakBonus = getStreakBonusGold(Math.abs(state.streak));
   const winBonus = isPvp && won ? 1 : 0;

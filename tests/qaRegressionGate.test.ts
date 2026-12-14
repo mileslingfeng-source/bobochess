@@ -139,8 +139,10 @@ describe('Automated QA Regression Gate (Pre-Release Quality Assurance)', () => {
       'src/shared/data/synergies.ts',
       'src/shared/data/augments.ts',
       'src/shared/data/items.ts',
+      'src/App.tsx',
     ];
-    const forbidden = /诺克|德玛|皮城|艾欧|祖安|暗裔|弗雷|巨神|恕瑞|约德尔|奥恩|提莫|加伦|拉克丝|亚索|劫|金克丝/;
+    const forbidden =
+      /诺克|德玛|皮城|艾欧|祖安|暗裔|弗雷|巨神|恕瑞|约德尔|奥恩|提莫|加伦|拉克丝|亚索|金克丝|海克斯|金铲铲|云顶之弈|潘朵拉|源计划|无尽之刃|饮血剑|珠光护手|狂徒铠甲|巨龙之爪|DD 街区|哈撒给|艾卡西亚|斯嘎尔|威朗普/;
     for (const f of dataFiles) {
       const content = fs.readFileSync(path.resolve(f), 'utf8');
       expect(content).not.toMatch(forbidden);

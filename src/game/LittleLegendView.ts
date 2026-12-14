@@ -981,7 +981,7 @@ export class LittleLegendView {
   }
 
   /**
-   * Authentic TFT / 金铲铲之战 Tactician Hit Reaction:
+   * Authentic TFT / 星穹弈境 Tactician Hit Reaction:
    * - Stagger backwards recoil, body flinch tilt, rapid shiver shake, crimson emissive hit flash,
    *   and spinning 3D dizzy stars overhead!
    * - If `isFatal === true`, plays a dramatic knockout slump posture until match resets.

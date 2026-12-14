@@ -92,7 +92,7 @@ export interface AugmentDef {
 }
 
 export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
-  // === SILVER TIER (白银海克斯) ===
+  // === SILVER TIER (白银星能) ===
   afk_windfall: {
     id: 'afk_windfall',
     name: '意外之财',
@@ -114,7 +114,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   pandoras_items: {
     id: 'pandoras_items',
-    name: '潘朵拉的装备',
+    name: '星变百宝匣',
     tier: 'silver',
     icon: '🎲',
     category: 'items',
@@ -124,7 +124,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   featherweights: {
     id: 'featherweights',
-    name: '羽量级选手',
+    name: '轻骑迅风',
     tier: 'silver',
     icon: '🪶',
     category: 'combat',
@@ -133,7 +133,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   cybernetic_implants: {
     id: 'cybernetic_implants',
-    name: '源计划植入',
+    name: '星能义体植入',
     tier: 'silver',
     icon: '🦾',
     category: 'combat',
@@ -143,7 +143,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   thrill_of_the_hunt: {
     id: 'thrill_of_the_hunt',
-    name: '狩猎律动',
+    name: '猎魂生息',
     tier: 'silver',
     icon: '🩸',
     category: 'combat',
@@ -161,10 +161,10 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
     immediateGold: 4,
   },
 
-  // === GOLD TIER (黄金海克斯) ===
+  // === GOLD TIER (黄金星能) ===
   rich_get_richer: {
     id: 'rich_get_richer',
-    name: '利滚利',
+    name: '复利星库',
     tier: 'gold',
     icon: '🏦',
     category: 'economy',
@@ -202,7 +202,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   jeweled_lotus: {
     id: 'jeweled_lotus',
-    name: '珠光莲花',
+    name: '璀璨星莲',
     tier: 'gold',
     icon: '💠',
     category: 'combat',
@@ -212,7 +212,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   ascension: {
     id: 'ascension',
-    name: '飞升',
+    name: '星穹决战',
     tier: 'gold',
     icon: '☀️',
     category: 'combat',
@@ -221,7 +221,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   stand_united: {
     id: 'stand_united',
-    name: '并肩作战',
+    name: '星阵共鸣',
     tier: 'gold',
     icon: '🤝',
     category: 'combat',
@@ -238,7 +238,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
     startShieldAmount: 320,
   },
 
-  // === PRISMATIC TIER (炫彩棱彩海克斯) ===
+  // === PRISMATIC TIER (炫彩棱彩星能) ===
   new_recruit: {
     id: 'new_recruit',
     name: '新人入队',
@@ -251,7 +251,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   level_up: {
     id: 'level_up',
-    name: '升级咯！',
+    name: '速升殿堂',
     tier: 'prismatic',
     icon: '🚀',
     category: 'economy',
@@ -261,7 +261,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   high_end_shopping: {
     id: 'high_end_shopping',
-    name: '高端购物',
+    name: '高阶星市',
     tier: 'prismatic',
     icon: '✨',
     category: 'economy',
@@ -271,7 +271,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   golden_ticket: {
     id: 'golden_ticket',
-    name: '黄金门票',
+    name: '流金刷新券',
     tier: 'prismatic',
     icon: '🎫',
     category: 'economy',
@@ -291,7 +291,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   march_of_progress: {
     id: 'march_of_progress',
-    name: '前进之路',
+    name: '星途疾行',
     tier: 'prismatic',
     icon: '🌠',
     category: 'special',
@@ -302,7 +302,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   trade_sector: {
     id: 'trade_sector',
-    name: 'DD 街区',
+    name: '特惠刷牌区',
     tier: 'silver',
     icon: '🔄',
     category: 'economy',
@@ -312,7 +312,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   tiny_titans: {
     id: 'tiny_titans',
-    name: '小小巨人',
+    name: '星灵大庇护',
     tier: 'silver',
     icon: '💖',
     category: 'special',
@@ -322,7 +322,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   first_aid_kit: {
     id: 'first_aid_kit',
-    name: '急救用具',
+    name: '圣泉急救箱',
     tier: 'silver',
     icon: '💚',
     category: 'combat',
@@ -332,7 +332,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   metabolic_accelerator: {
     id: 'metabolic_accelerator',
-    name: '代谢增速器',
+    name: '生机加速核',
     tier: 'gold',
     icon: '⚡',
     category: 'special',
@@ -342,7 +342,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   tons_of_stats: {
     id: 'tons_of_stats',
-    name: '成吨的属性！',
+    name: '全能星穹赐福',
     tier: 'gold',
     icon: '💫',
     category: 'combat',
@@ -367,7 +367,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   prismatic_ticket: {
     id: 'prismatic_ticket',
-    name: '炫彩门票',
+    name: '棱彩刷新券',
     tier: 'prismatic',
     icon: '🎟️',
     category: 'economy',
@@ -388,7 +388,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   golden_egg: {
     id: 'golden_egg',
-    name: '金蛋馈赠',
+    name: '星穹金卵',
     tier: 'prismatic',
     icon: '🥚',
     category: 'economy',
@@ -570,7 +570,7 @@ export type PandoraItemTier =
   | 'emblem';
 
 /**
- * Authentic TFT / 《星穹弈境》 Pandora's Items (潘朵拉的装备):
+ * Authentic TFT / 《星穹弈境》 Pandora's Items (星变百宝匣的装备):
  * Reforges ALL items on the item bench (Components, Spatula↔Frying Pan, Combined, Tactician's Crowns,
  * Starforge Artifacts, Radiant Weapons & Trait Emblems) into a DIFFERENT random item of the EXACT SAME tier every prep round!
  */

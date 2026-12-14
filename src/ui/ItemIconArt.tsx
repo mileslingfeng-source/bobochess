@@ -72,7 +72,7 @@ export const TFT_ITEM_ICON_FILE: Record<ItemId, string> = {
   guardbreaker: 'TFT_Item_PowerGauntlet.png',
   thiefs_gloves: 'TFT_Item_ThiefsGloves.png',
 
-  // 12 Ornn Artifacts (奥恩神器 — 官方神器原画)
+  // 12 Ornn Artifacts (星锻神器 — 官方神器原画)
   zhonyas_paradox: 'TFT4_Item_OrnnZhonyasParadox.png',
   deaths_defiance: 'TFT4_Item_OrnnDeathsDefiance.png',
   manazane: 'TFT4_Item_OrnnMuramana.png',

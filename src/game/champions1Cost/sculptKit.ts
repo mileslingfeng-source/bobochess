@@ -1365,7 +1365,7 @@ export function wrapBespokeChampionRig(
       rig.rightArm.rotation.set(restR.x - wave * 1.45, restR.y, restR.z + wave * 0.35);
       rig.headNode.rotation.x = -wave * 0.18;
     } else if (currentAnim === 'victory') {
-      // Per-Champion Signature Victory Choreography (authentic TFT/金铲铲 distinct dances & taunts!)
+      // Per-Champion Signature Victory Choreography (authentic TFT/星穹弈境 distinct dances & taunts!)
       let keyHash = 0;
       for (let i = 0; i < modelKey.length; i++) keyHash = (keyHash * 31 + modelKey.charCodeAt(i)) | 0;
       const tempo = 0.92 + (Math.abs(keyHash) % 17) * 0.014;

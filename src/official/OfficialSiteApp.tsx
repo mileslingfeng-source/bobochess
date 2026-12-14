@@ -136,7 +136,7 @@ export function OfficialSiteApp() {
             <span>八人智弈巅峰对决</span>
           </h1>
           <p className="off-hero-sub">
-            无需下载客户端 · 浏览器 60 FPS 原生 3D 自走棋体验。62 位高精手绘 3D 英雄、76 件神装与奥恩神器、28 只五阶小小英雄与 8 人全服公平排位，即刻开启属于你的三星五费传说！
+            无需下载客户端 · 浏览器 60 FPS 原生 3D 自走棋体验。62 位高精手绘 3D 英雄、76 件神装与星锻神器、28 只五阶小小英雄与 8 人全服公平排位，即刻开启属于你的三星五费传说！
           </p>
           <div className="off-hero-actions">
             <button type="button" className="off-cta-primary" onClick={enterGame}>
@@ -154,7 +154,7 @@ export function OfficialSiteApp() {
             </div>
             <div>
               <strong>76</strong>
-              <span>神装 / 光明 / 奥恩神器</span>
+              <span>神装 / 光明 / 星锻神器</span>
             </div>
             <div>
               <strong>28</strong>
@@ -208,8 +208,8 @@ export function OfficialSiteApp() {
               <img src="/assets/images/avatar-starter-crest.jpg" alt="深度羁绊与隐藏五费" />
             </div>
             <div className="off-fc-body">
-              <span className="off-fc-tag">海克斯强化 · 隐藏 5 费</span>
-              <h3>全套羁绊状态、海克斯强化与隐藏神卡</h3>
+              <span className="off-fc-tag">星穹秘仪 · 隐藏 5 费</span>
+              <h3>全套羁绊状态、星穹秘仪与隐藏神卡</h3>
               <p>
                 中毒、流血、破甲、破魔、破法全状态闭环，星灵全员 3★ 召唤隐藏 5 费【潮灵·菲泽】与【星魔·维格】，更有 3★ 5 费毁天灭地专属灭世大招。
               </p>

@@ -573,8 +573,8 @@ function loadLocalAccount(): PlayerAccount {
     if (raw) {
       const parsed = JSON.parse(raw) as PlayerAccount;
       // Migrate legacy brand prefix cleanly
-      const cleanName = parsed.displayName?.startsWith('金铲铲弈士_')
-        ? parsed.displayName.replace('金铲铲弈士_', '金卜卜弈士_')
+      const cleanName = parsed.displayName?.startsWith('星穹弈境弈士_')
+        ? parsed.displayName.replace('星穹弈境弈士_', '金卜卜弈士_')
         : parsed.displayName;
       return {
         ...parsed,

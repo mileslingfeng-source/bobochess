@@ -4,13 +4,13 @@ import type { TraitId } from '../data/synergies';
 export interface EquipResult {
   ok: boolean;
   craftedItem?: ItemId;
-  /** When crafting a Trait Emblem directly on a hero who already has that trait, the craft succeeds and the emblem bounces back to the Item Inventory (authentic TFT/《金铲铲之战》 rule!). */
+  /** When crafting a Trait Emblem directly on a hero who already has that trait, the craft succeeds and the emblem bounces back to the Item Inventory (authentic TFT/《星穹弈境》 rule!). */
   bouncedToInventory?: ItemId;
   reason?: string;
 }
 
 /**
- * Authentic 《金铲铲之战 / 云顶之弈》 Unique Items (唯一装备):
+ * Authentic 《星穹弈境 / 星穹弈境》 Unique Items (唯一装备):
  * A champion can carry at most 1 copy of any unique item below!
  */
 export const UNIQUE_ITEM_IDS = new Set<ItemId>([
@@ -73,7 +73,7 @@ const HIGH_TIER_TANK_ITEMS: CombinedItemId[] = [
 ];
 
 /**
- * Authentic 《金铲铲之战 / 云顶之弈》 Thief's Gloves (窃贼手套) Roller:
+ * Authentic 《星穹弈境 / 星穹弈境》 Thief's Gloves (窃贼手套) Roller:
  * Grants 2 distinct temporary Combined Items every round (and immediately on equip!).
  * Item quality / role-synergy weight scales upward with player level (Lv.1-10),
  * mirroring TFT's level-scaled Thief's Gloves loot table!
@@ -149,7 +149,7 @@ export function equipItemOnUnit(
       const combined = combineComponents(unitItems[existingCompIdx], newItem);
       if (combined) {
         if (combined === 'thiefs_gloves' && unitItems.length > 1) {
-          // Authentic 《金铲铲之战》 rule: allow crafting Thief's Gloves directly on a hero who holds other items,
+          // Authentic 《星穹弈境》 rule: allow crafting Thief's Gloves directly on a hero who holds other items,
           // consume the hero's existing Gloves, and bounce Thief's Gloves cleanly back to the item rack!
           unitItems.splice(existingCompIdx, 1);
           return { ok: true, craftedItem: 'thiefs_gloves', bouncedToInventory: 'thiefs_gloves' };
@@ -157,7 +157,7 @@ export function equipItemOnUnit(
         const combDef = ITEM_DEFINITIONS[combined];
         if (combDef?.grantsTrait) {
           if (unitBaseTraits?.includes(combDef.grantsTrait) || unitItems.includes(combined)) {
-            // Authentic 《金铲铲之战》 rule: allow crafting the emblem directly on the hero,
+            // Authentic 《星穹弈境》 rule: allow crafting the emblem directly on the hero,
             // consume the existing component, and bounce the finished emblem cleanly back to the item rack!
             unitItems.splice(existingCompIdx, 1);
             return { ok: true, craftedItem: combined, bouncedToInventory: combined };

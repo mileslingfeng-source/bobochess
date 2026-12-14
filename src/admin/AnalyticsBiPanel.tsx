@@ -193,7 +193,7 @@ export function AnalyticsBiPanel({
                 ['heroes', `🦸 英雄战力与伤害 (${data.heroes.length})`],
                 ['traits', `✨ 羁绊数据 (${data.traits.length})`],
                 ['items', `🛡️ 装备数据 (${data.items.length})`],
-                ['augments', `⚡ 海克斯数据 (${data.augments.length})`],
+                ['augments', `⚡ 星能数据 (${data.augments.length})`],
                 ['matches', `📜 单局原始明细 (${data.recentMatches.length})`],
               ] as Array<[BiSubTab, string]>
             ).map(([k, lbl]) => (
@@ -350,7 +350,7 @@ export function AnalyticsBiPanel({
             <table className="adm-table">
               <thead>
                 <tr>
-                  <th>海克斯强化</th>
+                  <th>星穹秘仪</th>
                   <th>阶位</th>
                   <th>选取次数</th>
                   <th>场均名次</th>

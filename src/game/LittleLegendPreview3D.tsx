@@ -126,7 +126,7 @@ interface LittleLegendStage3DProps {
 
 /**
  * Live interactive rotating 3D Babylon.js Showcase Pedestal for the Collection Room
- * (modeled after 《金铲铲之战》 藏品室 3D Preview!). Click pedestal to trigger signature emote!
+ * (modeled after 《星穹弈境》 藏品室 3D Preview!). Click pedestal to trigger signature emote!
  */
 export function LittleLegendStage3D({ speciesId, star, height = 270 }: LittleLegendStage3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

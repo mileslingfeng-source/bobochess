@@ -590,7 +590,7 @@ export const GameIcon = React.memo(function GameIcon({
 });
 
 /**
- * 23 Authentic Minimalist Geometric Trait Crests (《金铲铲之战 / 云顶之弈》 Style)
+ * 23 Authentic Minimalist Geometric Trait Crests (《星穹弈境 / 星穹弈境》 Style)
  * Rendered inside every hexagonal synergy badge across HUD, tooltips & team planner.
  */
 export const TraitVectorIcon = React.memo(function TraitVectorIcon({

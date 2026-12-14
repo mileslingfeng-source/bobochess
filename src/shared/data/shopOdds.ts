@@ -1,5 +1,5 @@
 /**
- * Authentic 《金铲铲之战》 / TFT Economy, XP, Bag Pool, and Level 1-10 Shop Odds.
+ * Authentic 《星穹弈境》 / TFT Economy, XP, Bag Pool, and Level 1-10 Shop Odds.
  */
 
 export const MAX_LEVEL = 10;
@@ -83,7 +83,7 @@ export function getSellValue(cost: number, star: 1 | 2 | 3, mergeCopies: 2 | 3 =
 }
 
 /**
- * Star multipliers matching 《金铲铲之战》 (1★ -> 2★ -> 3★).
+ * Star multipliers matching 《星穹弈境》 (1★ -> 2★ -> 3★).
  */
 export const STAR_HP_MULT: Record<1 | 2 | 3, number> = { 1: 1.0, 2: 1.8, 3: 3.24 };
 export const STAR_AD_MULT: Record<1 | 2 | 3, number> = { 1: 1.0, 2: 1.5, 3: 2.25 };
@@ -91,7 +91,7 @@ export const STAR_SKILL_MULT: Record<1 | 2 | 3, number> = { 1: 1.0, 2: 1.55, 3: 
 export const STAR_VISUAL_SCALE: Record<1 | 2 | 3, number> = { 1: 0.9, 2: 1.1, 3: 1.32 };
 
 /**
- * Authentic Modern 《金铲铲之战》 / TFT (Set 10-13) Player Round Damage Formula:
+ * Authentic Modern 《星穹弈境》 / TFT (Set 10-13) Player Round Damage Formula:
  * - Total PvP Damage = Stage Base + 1 per Surviving Enemy Champion (+ 1 per Surviving Trait Summon)
  *   * Stage 1: 0, Stage 2: 2, Stage 3: 5, Stage 4: 7, Stage 5: 9, Stage 6: 12, Stage 7: 15, Stage 8+: 20
  *   * Example: Stage 2-1 losing to 4 surviving champions = 2 + 4 = 6 HP (NEVER 10 HP!)

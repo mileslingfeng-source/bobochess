@@ -1,7 +1,7 @@
 /**
  * Authentic 8-Player Auto-Chess PvP Opponent Matchmaking Algorithm
  * Directly modeled after `keldaanCommunity/pokemonAutoChess` (`app/core/matchmaking.ts`)
- * & 《金铲铲之战 / 云顶之弈》 fair round-robin rotation:
+ * & 《星穹弈境 / 星穹弈境》 fair round-robin rotation:
  *
  * 1. Treats ALL alive lobby participants (real humans AND AI bots) as equal peers.
  * 2. Scores every candidate pair (A, B) by:
@@ -235,7 +235,7 @@ export function recordMatchupsInHistory(
 }
 
 /**
- * Computes the authentic TFT / 《金铲铲之战》 "Possible Next Opponents" set for a player!
+ * Computes the authentic TFT / 《星穹弈境》 "Possible Next Opponents" set for a player!
  * Excludes recently faced opponents (based on alive lobby size) and returns the top 3 most-likely
  * opponents so the right-hand HP ladder can display the iconic crossed-swords (`⚔️`) scouting forecast!
  */

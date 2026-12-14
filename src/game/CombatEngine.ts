@@ -4683,7 +4683,7 @@ export class CombatEngine {
     this.emitHudSnapshot();
   }
 
-  // === Hextech Augments (海克斯强化符文 2-1 / 3-2 / 4-2) ===
+  // === Hextech Augments (星穹秘仪符文 2-1 / 3-2 / 4-2) ===
 
   private offerAugmentsForTier(tier: AugmentTier): void {
     const picks = rollAugmentChoices(tier, this.ownedAugments, [], 3);
@@ -4693,10 +4693,10 @@ export class CombatEngine {
     this.sound.playVictoryFanfare(true);
     this.callbacks.onSkillBanner(
       tier === 'prismatic'
-        ? '✨ 炫彩棱彩海克斯强化降临！请三选一！'
+        ? '✨ 炫彩棱彩星穹秘仪降临！请三选一！'
         : tier === 'gold'
-          ? '🌟 黄金海克斯强化降临！请三选一！'
-          : '🔷 白银海克斯强化降临！请三选一！',
+          ? '🌟 黄金星穹秘仪降临！请三选一！'
+          : '🔷 白银星穹秘仪降临！请三选一！',
     );
     this.emitHudSnapshot();
   }
@@ -4785,7 +4785,7 @@ export class CombatEngine {
       for (let i = 1; i < def.immediateArtifacts; i++) {
         this.addItemToInventory(randomArtifactItem());
       }
-      grantSummaries.push(`+${def.immediateArtifacts} 奥恩神器`);
+      grantSummaries.push(`+${def.immediateArtifacts} 星锻神器`);
     }
     if (def.immediateRadiants) {
       this.offerItemAnvil('radiant');
@@ -4818,8 +4818,8 @@ export class CombatEngine {
     this.arena.setInterestOrbs(this.getPlayerInterestGold(), this.getActiveEnemyInterestGold());
     this.recomputeAllUnitStats();
     const rewardSuffix = grantSummaries.length > 0 ? `（已立即发放：${grantSummaries.join('、')}）` : '';
-    this.callbacks.onSkillBanner(`💠 已选择海克斯强化：【${def.icon} ${def.name}】${rewardSuffix}`);
-    this.pushLog(`💠 获得海克斯强化【${def.icon}${def.name}】${rewardSuffix}：${def.description}`);
+    this.callbacks.onSkillBanner(`💠 已选择星穹秘仪：【${def.icon} ${def.name}】${rewardSuffix}`);
+    this.pushLog(`💠 获得星穹秘仪【${def.icon}${def.name}】${rewardSuffix}：${def.description}`);
     if (this.onlineMatchId) {
       this.scheduleRealtimeSync();
     }
@@ -4970,7 +4970,7 @@ export class CombatEngine {
           : kind === 'radiant'
             ? '✨光明武器'
             : kind === 'artifact'
-              ? '⚒️奥恩神器'
+              ? '⚒️星锻神器'
               : '🛡️成装铁砧';
       this.callbacks.onSkillBanner(`${tierTag}锻造完成！获得【${def?.icon ?? ''}${def?.name ?? chosen}】`);
       this.pushLog(`${tierTag}选中【${def?.name ?? chosen}】，已存入装备栏！`);
@@ -5958,7 +5958,7 @@ export class CombatEngine {
       curRoundDef.stageNumber >= 6
         ? '🎡 终极共享选秀（全员5费 + 双成品神装）！按血量倒序放行！'
         : curRoundDef.stageNumber === 5
-          ? '🎡 决胜共享选秀（高概率5费 + 顶级成装/奥恩神器）！按血量倒序放行！'
+          ? '🎡 决胜共享选秀（高概率5费 + 顶级成装/星锻神器）！按血量倒序放行！'
           : options?.completedItems
             ? '🎡 进入独立选秀圣坛（成品神装）！按血量倒序放行！'
             : '🎡 进入独立共享选秀圣坛！放行后点地控制小小英雄抢夺心仪英雄！',
@@ -6342,7 +6342,7 @@ export class CombatEngine {
       }
       this.persistShopState();
 
-      // Authentic Pandora's Items Augment (潘朵拉的装备): reforge ALL bench items (Components, Spatula↔Frying Pan, Combined, Tactician's Crowns, Ornn Artifacts, Radiant Weapons & Emblems) to another item of the EXACT SAME tier each Prep!
+      // Authentic Pandora's Items Augment (星变百宝匣的装备): reforge ALL bench items (Components, Spatula↔Frying Pan, Combined, Tactician's Crowns, Ornn Artifacts, Radiant Weapons & Emblems) to another item of the EXACT SAME tier each Prep!
       if (this.augmentMod.pandorasReforge && this.itemInventory.length > 0) {
         const reforged = reforgeItemsForPandora(
           this.itemInventory,
@@ -6368,7 +6368,7 @@ export class CombatEngine {
           },
         );
         if (reforged > 0) {
-          this.pushLog(`🎲【潘朵拉的装备】同阶随机重铸了装备栏中的 ${reforged} 件装备（含散件/金铲锅/成装/冠冕/神器/光明/纹章）！`);
+          this.pushLog(`🎲【星变百宝匣的装备】同阶随机重铸了装备栏中的 ${reforged} 件装备（含散件/金铲锅/成装/冠冕/神器/光明/纹章）！`);
         }
       }
 
@@ -6518,7 +6518,7 @@ export class CombatEngine {
     if (passiveGold > 0) {
       this.economy.gold += passiveGold;
       this.matchTotalGoldEarned += passiveGold;
-      this.pushLog(`⚙️ 羁绊经济收益：海克斯/星灵额外产出 +${passiveGold} 金币！`);
+      this.pushLog(`⚙️ 羁绊经济收益：星能/星灵额外产出 +${passiveGold} 金币！`);
     }
 
     // Balanced Exclusive Yordle Portal Summons:
@@ -7079,14 +7079,14 @@ export class CombatEngine {
     if (piltoverSyn && piltoverSyn.count >= 3 && isPvp) {
       if (!won) {
         this.piltoverLossStacks++;
-        this.pushLog(`⚙️ 【机巧城邦】海克斯充能 +1（当前 ${this.piltoverLossStacks} 层，赢下回合即爆收菜大奖！）`);
+        this.pushLog(`⚙️ 【机巧城邦】星能充能 +1（当前 ${this.piltoverLossStacks} 层，赢下回合即爆收菜大奖！）`);
       } else if (this.piltoverLossStacks > 0) {
         const cashGold = Math.min(35, 6 + this.piltoverLossStacks * 5);
         this.economy.gold += cashGold;
         const rewardItem = this.piltoverLossStacks >= 3 ? randomRadiantItem() : randomArtifactItem();
         this.addItemToInventory(rewardItem);
         const itemDef = ITEM_DEFINITIONS[rewardItem];
-        this.callbacks.onSkillBanner(`⚙️ 皮城海克斯收菜！+${cashGold}金 + 【${itemDef?.name}】！`);
+        this.callbacks.onSkillBanner(`⚙️ 皮城星能收菜！+${cashGold}金 + 【${itemDef?.name}】！`);
         this.pushLog(`⚙️ 【机巧城邦收菜成功】消耗 ${this.piltoverLossStacks} 层充能，爆出 +${cashGold} 金币与【${itemDef?.name}】！`);
         this.piltoverLossStacks = 0;
       }
@@ -7107,7 +7107,7 @@ export class CombatEngine {
           ? '光明武器三选一铁砧'
           : anvilKind === 'emblem'
             ? '阵营纹章之书（4选1）'
-            : '奥恩神器三选一铁砧';
+            : '星锻神器三选一铁砧';
       this.callbacks.onSkillBanner(`👑 击败史诗首领！开启【${anvilTitle}】！`);
       this.pushLog(`👑 击败阶段 ${round.label} 首领，开启 ${anvilTitle}！`);
     }
@@ -7770,7 +7770,7 @@ export class CombatEngine {
     }
     if (this.pendingAugmentChoices && this.pendingAugmentChoices.length > 0) {
       const firstId = this.pendingAugmentChoices[0]?.id;
-      const autoAugName = (firstId && AUGMENT_DEFINITIONS[firstId]?.name) || '海克斯强化';
+      const autoAugName = (firstId && AUGMENT_DEFINITIONS[firstId]?.name) || '星穹秘仪';
       this.pickAugment(0);
       this.pushLog(`⚡ 备战倒计时结束，已自动为你选择【${autoAugName}】！`);
     }
@@ -11729,7 +11729,7 @@ export class CombatEngine {
       raw *= isRadGs ? 1.5 : 1.25;
     }
 
-    // Skill Crit (珠光护手 / 无尽之刃 / 刺客 / 裁决使 / 珠光莲花)
+    // Skill Crit (璀璨魔爆手 / 极锋破刃 / 刺客 / 裁决使 / 珠光莲花)
     const isCrit = caster.state.computedSkillCanCrit && this.combatRand() < caster.state.computedCritChance;
     if (isCrit) {
       raw *= caster.state.computedCritMult;
@@ -13927,7 +13927,7 @@ export class CombatEngine {
         }
         this.vfx.spawnCastBurst(target.view.root.position, 'gold');
         this.sound.playOrbPickup('gold');
-        this.emitFloatingPopup(target, 0, 'shield', '⏳中娅金身 3s');
+        this.emitFloatingPopup(target, 0, 'shield', '⏳时停金身 3s');
         this.pushLog(`⏳ 【时停沙漏】触发！${target.state.config.name} 化作黄金雕像凝滞 3 秒（不可攻击亦不可被选定）！`);
       }
     }

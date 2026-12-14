@@ -230,8 +230,8 @@ export const STARLIGHT_PORTALS: StarlightPortalDef[] = [
     region: '极霜北境',
     icon: '🔨',
     rarity: 'gold',
-    description: '开局所有弈士立即获赠 1 座【奥恩神器三选一铁砧】，自由打造专属神器！',
-    effectSummary: '开局获得 1 次奥恩神器三选一',
+    description: '开局所有弈士立即获赠 1 座【星锻神器三选一铁砧】，自由打造专属神器！',
+    effectSummary: '开局获得 1 次星锻神器三选一',
   },
   {
     id: 'duplicator_blessing',

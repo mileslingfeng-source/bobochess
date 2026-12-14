@@ -36,9 +36,9 @@ const PORTAL_VISUAL_META: Record<
   { tagline: string; chips: PortalRewardChip[] }
 > = {
   ornn_forge_portal: {
-    tagline: '开局铸造专属奥恩神器',
+    tagline: '开局铸造专属星锻神器',
     chips: [
-      { icon: 'anvil', label: '奥恩神器 ×1', tone: 'gold' },
+      { icon: 'anvil', label: '星锻神器 ×1', tone: 'gold' },
       { icon: 'sparkles', label: '三选一铁砧', tone: 'cyan' },
     ],
   },
@@ -284,7 +284,7 @@ export function AnvilPickerModal({
       : kind === 'radiant'
         ? '光明武器 · 三选一锻造圣坛'
         : kind === 'artifact'
-          ? '奥恩神器 · 三选一锻造铁砧'
+          ? '星锻神器 · 三选一锻造铁砧'
           : '成装锻造 · 三选一铁砧';
 
   if (peekingBoard) {
@@ -1057,7 +1057,7 @@ export function GameSettingsModal({
                 ['S', '展开 / 收起底部商店面板，释放 3D 观战视野'],
                 ['Alt+1~5', '无须挪动鼠标，极速直购商店第 1~5 号位英雄！'],
                 ['H / ?', '一键呼出 / 关闭本快捷键手册'],
-                ['Q / R / Tab', '极速循环切屏侦察其他 7 名玩家的真实 3D 战场与海克斯'],
+                ['Q / R / Tab', '极速循环切屏侦察其他 7 名玩家的真实 3D 战场与星能'],
                 ['G', '打开 / 关闭小小英雄 3D 快捷气泡表情轮盘'],
                 ['T', '打开 / 关闭【小队阵容规划器】（支持 JBB 阵容码导入导出）'],
                 ['Space', '立即回到自己的 3D 棋盘并重置标准黄金视角'],

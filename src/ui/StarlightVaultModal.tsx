@@ -1127,7 +1127,7 @@ export function StarlightVaultModal({
           {tab === 'skins' && (
             <div className="sv-skins-view">
               <div className="sv-filter-bar">
-                {['all', '星穹至臻', '玉剑传说', '暗星侵蚀', '源计划·霓虹'].map((s) => (
+                {['all', '星穹至臻', '玉剑传说', '暗星侵蚀', '星能义体·霓虹'].map((s) => (
                   <button
                     key={s}
                     type="button"
