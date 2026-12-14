@@ -118,7 +118,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
     tier: 'silver',
     icon: '🎲',
     category: 'items',
-    description: '立即获得 1 件随机散件；每回合备战开始时，装备栏中的散件、星穹铸铲/星穹秘釜、成装、三冠冕、奥恩神器、光明武器与转职纹章均会同阶随机变化为另一件装备！',
+    description: '立即获得 1 件随机散件；每回合备战开始时，装备栏中的散件、星穹铸铲/星穹秘釜、成装、三冠冕、星锻神器、光明武器与转职纹章均会同阶随机变化为另一件装备！',
     immediateComponents: 1,
     pandorasReforge: true,
   },
@@ -174,11 +174,11 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
   },
   completed_anvil: {
     id: 'completed_anvil',
-    name: '奥恩便携锻炉',
+    name: '星锻便携神炉',
     tier: 'gold',
     icon: '🔨',
     category: 'items',
-    description: '立即开启奥恩锻炉，获得 1 件强力【奥恩神器】并附赠 4 金币！',
+    description: '立即开启星穹神炉，获得 1 件强力【星锻神器】并附赠 4 金币！',
     immediateArtifacts: 1,
     immediateGold: 4,
   },
@@ -381,7 +381,7 @@ export const AUGMENT_DEFINITIONS: Record<AugmentId, AugmentDef> = {
     tier: 'prismatic',
     icon: '🔆',
     category: 'items',
-    description: '立即获得 1 件顶级【光明武器】与 1 件【奥恩神器】，且己方全体伤害永久提升 +12%！',
+    description: '立即获得 1 件顶级【光明武器】与 1 件【星锻神器】，且己方全体伤害永久提升 +12%！',
     immediateRadiants: 1,
     immediateArtifacts: 1,
     teamDamageAmp: 0.12,
@@ -572,7 +572,7 @@ export type PandoraItemTier =
 /**
  * Authentic TFT / 《星穹弈境》 Pandora's Items (潘朵拉的装备):
  * Reforges ALL items on the item bench (Components, Spatula↔Frying Pan, Combined, Tactician's Crowns,
- * Ornn Artifacts, Radiant Weapons & Trait Emblems) into a DIFFERENT random item of the EXACT SAME tier every prep round!
+ * Starforge Artifacts, Radiant Weapons & Trait Emblems) into a DIFFERENT random item of the EXACT SAME tier every prep round!
  */
 export function reforgeItemsForPandora(
   inventory: ItemId[],

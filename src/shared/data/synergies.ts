@@ -421,7 +421,7 @@ export const TRAIT_DEFINITIONS: Record<TraitId, TraitDefinition> = {
     category: 'origin',
     icon: '🦖',
     description:
-      '【常驻召唤·海克斯机械霸王龙 T-Hex · 5皮城棱彩】激活即召唤可穿装 0 人口机巧星穹巨龙！(2) 1★霸王龙 → (3) 2★终极战甲（3原生即可成型） → 【5机巧城邦】进化 3★灭世机甲霸王龙，每回合狂印 8 金+神器收菜！',
+      '【常驻召唤·星能机巧巨龙 T-Hex · 5机巧棱彩】激活即召唤可穿装 0 人口机巧星穹巨龙！(2) 1★霸王龙 → (3) 2★终极战甲（3原生即可成型） → 【5机巧城邦】进化 3★灭世机甲霸王龙，每回合狂印 8 金+神器收菜！',
     breakpoints: [
       {
         minUnits: 2,

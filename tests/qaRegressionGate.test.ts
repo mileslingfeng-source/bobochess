@@ -132,4 +132,22 @@ describe('Automated QA Regression Gate (Pre-Release Quality Assurance)', () => {
     expect(appSrc).toContain('onOutsidePointerDown');
     expect(appSrc).not.toContain('equip-hint-below');
   });
+
+  it('QA-07: Zero-IP Compliance, Clean Scripts & Modal Layering Authority Gate', () => {
+    const dataFiles = [
+      'src/shared/data/champions60.ts',
+      'src/shared/data/synergies.ts',
+      'src/shared/data/augments.ts',
+      'src/shared/data/items.ts',
+    ];
+    const forbidden = /诺克|德玛|皮城|艾欧|祖安|暗裔|弗雷|巨神|恕瑞|约德尔|奥恩|提莫|加伦|拉克丝|亚索|劫|金克丝/;
+    for (const f of dataFiles) {
+      const content = fs.readFileSync(path.resolve(f), 'utf8');
+      expect(content).not.toMatch(forbidden);
+    }
+    const scripts = fs.readdirSync(path.resolve('scripts'));
+    expect(scripts.some((s) => s.startsWith('cdp_') || s === 'probe_r6.js')).toBe(false);
+    const css = fs.readFileSync(path.resolve('src/styles.css'), 'utf8');
+    expect(css).toContain('z-index: 1200 !important;');
+  });
 });

@@ -73,7 +73,7 @@ export const LOL_HERO_MEDIA: Record<string, { heroId: number; alias: string }> =
   veigar: { heroId: 45, alias: 'Veigar' },
 };
 
-const PORTRAIT_ASSET_VER = 'orig220';
+const PORTRAIT_ASSET_VER = 'orig230';
 
 export function getChampionArtUrls(configId: string): string[] {
   const meta = LOL_HERO_MEDIA[configId];

@@ -1074,9 +1074,11 @@ export function runBotPrepTurn(
         ? 0
         : isEndgameFinals
           ? 20
-          : bot.hp > 42
-            ? targetBankGold // Strictly keep >= 50g (or 40g tempo) while leveling — spend excess above 50g!
-            : 30;
+          : roundIndex >= 16 && needsUrgentLevel && bot.economy.level < 8
+            ? 30 // Classic TFT Stage 4-5 Fast-8 push: bank 50g early, then spend down to 30g to hit Lv.8!
+            : bot.hp > 42
+              ? targetBankGold // Strictly keep >= 50g (or 40g tempo) while leveling — spend excess above 50g!
+              : 30;
 
   while (bot.economy.level < targetLevel && bot.economy.gold >= Math.max(4, xpReserveFloor + 4)) {
     if (!buyXp(bot.economy).ok) break;

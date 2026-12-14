@@ -77,6 +77,56 @@ app.use(
 );
 app.use(express.json({ limit: '256kb' }));
 
+// Fine-grained IP Rate Limiter for auth, CDK, gacha & social endpoints (#118)
+const sensitivePostBuckets = new Map<string, { count: number; resetAt: number }>();
+app.use((req, res, next) => {
+  const isSensitive =
+    req.method === 'POST' &&
+    /^\/api\/(auth|cdk|commerce|gacha|social|friends|chat|profile)/.test(req.path);
+  if (!isSensitive) {
+    next();
+    return;
+  }
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'local').split(',')[0].trim();
+  const key = `${ip}:${req.path.split('/').slice(0, 4).join('/')}`;
+  const now = Date.now();
+  const bucket = sensitivePostBuckets.get(key);
+  if (!bucket || now >= bucket.resetAt) {
+    sensitivePostBuckets.set(key, { count: 1, resetAt: now + 60_000 });
+    next();
+    return;
+  }
+  bucket.count++;
+  if (bucket.count > 45) {
+    res.status(429).json({ ok: false, error: '请求过于频繁，请稍后再试' });
+    return;
+  }
+  next();
+});
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of sensitivePostBuckets.entries()) {
+    if (now >= v.resetAt) sensitivePostBuckets.delete(k);
+  }
+}, 120_000).unref();
+
+// Lightweight Prometheus-compatible observability endpoint (#120)
+app.get('/api/metrics', (_req, res) => {
+  const mem = process.memoryUsage();
+  const avgLatency = totalApiRequests > 0 ? Math.round(totalApiLatencyMs / totalApiRequests) : 0;
+  res.json({
+    ok: true,
+    uptimeSec: Math.floor(process.uptime()),
+    totalApiRequests,
+    slowApiRequests,
+    avgApiLatencyMs: avgLatency,
+    serverErrorCount,
+    eventLoopLagMs,
+    rssMb: Math.round(mem.rss / 1024 / 1024),
+    heapUsedMb: Math.round(mem.heapUsed / 1024 / 1024),
+  });
+});
+
 // Zero-dependency Gzip compression for JSON API payloads > 1KB (cuts `/sync` bandwidth by ~88%, slashing RTT jitter!)
 app.use((req, res, next) => {
   const acceptEnc = String(req.headers['accept-encoding'] || '');
@@ -280,17 +330,30 @@ app.get('/api/auth/me', (req, res) => {
 
 // === PLAYER PROFILE CENTER (NICKNAME, AVATAR, PHONE BINDING PLACEHOLDER, PASSWORD) ===
 
+// Input sanitization & chat profanity/spam filter (#122, #125)
+const PROFANITY_AND_SPAM_RE = /(操你|傻逼|妈的|去死|滚蛋|外挂|代练|刷钻|加微|加V|vx[:：]|https?:\/\/|www\.|fuck|shit|bitch|cunt)/gi;
+function sanitizeUserText(raw: unknown, maxLen: number, filterSpam = true): string {
+  let clean = String(raw ?? '')
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+    .replace(/[<>]/g, '')
+    .trim();
+  if (filterSpam) {
+    clean = clean.replace(PROFANITY_AND_SPAM_RE, '***');
+  }
+  return clean.slice(0, maxLen);
+}
+
 app.patch('/api/account/profile', requireAuth, (req: AuthedRequest, res) => {
   try {
     const { displayName, avatarId, avatarColor, phone, littleLegendId } = req.body ?? {};
     const profile = accounts.updateProfile(
       req.authAccount!.id,
       {
-        displayName: displayName !== undefined ? String(displayName) : undefined,
-        avatarId: avatarId !== undefined ? String(avatarId) : undefined,
-        avatarColor: avatarColor !== undefined ? String(avatarColor) : undefined,
-        phone: phone !== undefined ? String(phone) : undefined,
-        littleLegendId: littleLegendId !== undefined ? String(littleLegendId) : undefined,
+        displayName: displayName !== undefined ? sanitizeUserText(displayName, 20, true) : undefined,
+        avatarId: avatarId !== undefined ? sanitizeUserText(avatarId, 64, false) : undefined,
+        avatarColor: avatarColor !== undefined ? sanitizeUserText(avatarColor, 32, false) : undefined,
+        phone: phone !== undefined ? sanitizeUserText(phone, 24, false) : undefined,
+        littleLegendId: littleLegendId !== undefined ? sanitizeUserText(littleLegendId, 48, false) : undefined,
       },
       getClientIp(req),
     );
@@ -798,15 +861,20 @@ app.post('/api/chat/send', chatRateLimit, requireAuth, (req: AuthedRequest, res)
       return;
     }
     const { channel, text } = req.body ?? {};
+    const cleanText = sanitizeUserText(text, 160, true);
+    if (!cleanText) {
+      res.status(400).json({ error: '消息内容不能为空' });
+      return;
+    }
     const r = eloToRank(acc.elo);
     const msg = liveOps.postChat({
-      channel: typeof channel === 'string' && channel.trim() ? channel.trim().slice(0, 32) : 'lobby',
+      channel: typeof channel === 'string' && channel.trim() ? sanitizeUserText(channel, 32, false) : 'lobby',
       accountId: acc.id,
       displayName: acc.displayName,
       role: acc.role,
       rankTier: r.tierName,
       rankColor: r.color,
-      text: String(text || ''),
+      text: cleanText,
     });
     res.json({ message: msg });
   } catch (err) {

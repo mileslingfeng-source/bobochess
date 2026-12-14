@@ -44,7 +44,7 @@ interface CompactChampionDef {
 const EXTRA_42_DEFS: CompactChampionDef[] = [
   // === 1-COST (+9 => total 13) ===
   {
-    id: 'garen', name: '圣剑·加伦', title: '圣穹光庭之力', roleLabel: '重装护卫', role: 'tank', cost: 1,
+    id: 'garen', name: '圣剑·凯伦', title: '圣穹光庭之力', roleLabel: '重装护卫', role: 'tank', cost: 1,
     traits: ['demacia', 'warden'], archetype: 'knight', tint: [0.35, 0.62, 0.96], emissive: [0.04, 0.08, 0.16],
     range: 1, hp: 940, ad: 58, as: 0.68, armor: 52, mr: 42, mana: 65,
     skillName: '审判·圣穹光庭旋风', behavior: 'demacian_spin', damageType: 'physical', shieldAmount: 240,
@@ -100,7 +100,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '动起来！接受神明考验！', pitch: 0.88, rate: 1.0, female: true,
   },
   {
-    id: 'irelia', name: '舞刃·瑞娅', title: '刀锋舞者', roleLabel: '艾欧挑战', role: 'warrior', cost: 1,
+    id: 'irelia', name: '舞刃·瑞娅', title: '刀锋舞者', roleLabel: '绯樱挑战', role: 'warrior', cost: 1,
     traits: ['ionia', 'challenger'], archetype: 'rogue', tint: [0.85, 0.42, 0.72], emissive: [0.1, 0.03, 0.08],
     range: 1, hp: 840, ad: 66, as: 0.88, armor: 36, mr: 34, mana: 55,
     skillName: '利刃冲击', behavior: 'perfect_execution', damageType: 'physical',
@@ -108,7 +108,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '绯樱灵域，昂扬不灭！', pitch: 1.24, rate: 1.12, female: true,
   },
   {
-    id: 'samira', name: '沙玫·弥拉', title: '沙漠玫瑰', roleLabel: '诺克挑战', role: 'marksman', cost: 1,
+    id: 'samira', name: '沙玫·弥拉', title: '沙漠玫瑰', roleLabel: '赤铁挑战', role: 'marksman', cost: 1,
     traits: ['noxus', 'challenger'], archetype: 'archer', tint: [0.88, 0.32, 0.36], emissive: [0.12, 0.02, 0.03], weapon: 'darkin_bow',
     range: 3, hp: 660, ad: 66, as: 0.9, armor: 24, mr: 24, mana: 50,
     skillName: '狂野之枪', behavior: 'inferno_trigger', damageType: 'physical',
@@ -134,7 +134,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '艾卡西亚暴雨倾泻！', pitch: 1.28, rate: 1.14, female: true,
   },
   {
-    id: 'shen', name: '暮刃·玄慎', title: '暮光之眼', roleLabel: '艾欧护卫', role: 'tank', cost: 2,
+    id: 'shen', name: '暮刃·玄慎', title: '暮光之眼', roleLabel: '绯樱护卫', role: 'tank', cost: 2,
     traits: ['ionia', 'warden', 'invoker'], archetype: 'knight', tint: [0.36, 0.44, 0.82], emissive: [0.05, 0.06, 0.16],
     range: 1, hp: 1040, ad: 54, as: 0.68, armor: 55, mr: 50, mana: 65,
     skillName: '奥义！魂佑', behavior: 'keepers_verdict', damageType: 'magic', shieldAmount: 420,
@@ -142,7 +142,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '均衡存乎万物之间！', pitch: 0.74, rate: 0.95, female: false,
   },
   {
-    id: 'sett', name: '霸拳·瑟顿', title: '腕豪', roleLabel: '艾欧斗士', role: 'tank', cost: 2,
+    id: 'sett', name: '霸拳·瑟顿', title: '腕豪', roleLabel: '绯樱斗士', role: 'tank', cost: 2,
     traits: ['ionia', 'brawler'], archetype: 'barbarian', tint: [0.95, 0.66, 0.42], emissive: [0.12, 0.06, 0.02], scale: 1.18,
     range: 1, hp: 1060, ad: 68, as: 0.74, armor: 46, mr: 42, mana: 65,
     skillName: '蓄意轰拳', behavior: 'haymaker', damageType: 'true', shieldAmount: 380,
@@ -158,7 +158,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '无穷无尽的能量！', pitch: 1.16, rate: 1.05, female: true,
   },
   {
-    id: 'vi', name: '机拳·薇拉', title: '皮城执法官', roleLabel: '皮城斗士', role: 'tank', cost: 2,
+    id: 'vi', name: '机拳·薇拉', title: '机巧执法官', roleLabel: '机巧斗士', role: 'tank', cost: 2,
     traits: ['piltover', 'brawler'], archetype: 'knight', tint: [0.92, 0.36, 0.56], emissive: [0.12, 0.03, 0.06],
     range: 1, hp: 1000, ad: 64, as: 0.74, armor: 48, mr: 40, mana: 60,
     skillName: '强能破甲冲拳', behavior: 'haymaker', damageType: 'physical', shieldAmount: 320,
@@ -174,7 +174,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '灵斥·提米队长正在待命！', pitch: 1.58, rate: 1.24, female: true,
   },
   {
-    id: 'swain', name: '鸦王·斯维', title: '赤铁帝国统领', roleLabel: '诺克法坦', role: 'tank', cost: 2,
+    id: 'swain', name: '鸦王·斯维', title: '赤铁帝国统领', roleLabel: '赤铁法坦', role: 'tank', cost: 2,
     traits: ['noxus', 'sorcerer'], archetype: 'mage', tint: [0.68, 0.18, 0.26], emissive: [0.16, 0.02, 0.04], scale: 1.12, weapon: 'flame_staff',
     range: 2, hp: 980, ad: 56, as: 0.72, armor: 46, mr: 46, mana: 65,
     skillName: '恶魔升华', behavior: 'demonic_ascension', damageType: 'magic', healAmount: 340,
@@ -192,7 +192,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
 
   // === 3-COST (+9 => total 13) ===
   {
-    id: 'vayne', name: '银弩·薇妮', title: '暗夜猎手', roleLabel: '德玛射手', role: 'marksman', cost: 3,
+    id: 'vayne', name: '银弩·薇妮', title: '暗夜猎手', roleLabel: '光庭射手', role: 'marksman', cost: 3,
     traits: ['demacia', 'marksman', 'slayer'], archetype: 'archer', tint: [0.48, 0.34, 0.68], emissive: [0.08, 0.04, 0.14], weapon: 'darkin_bow',
     range: 4, hp: 740, ad: 76, as: 0.98, armor: 24, mr: 24, mana: 45,
     skillName: '圣银弩箭', behavior: 'silver_bolts', damageType: 'true',
@@ -200,7 +200,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '让我们来猎杀黑暗中的人吧！', pitch: 1.15, rate: 1.1, female: true,
   },
   {
-    id: 'yasuo', name: '疾风·凌羽', title: '疾风剑豪', roleLabel: '艾欧裁决', role: 'warrior', cost: 3,
+    id: 'yasuo', name: '疾风·凌羽', title: '疾风剑豪', roleLabel: '绯樱裁决', role: 'warrior', cost: 3,
     traits: ['ionia', 'challenger'], archetype: 'rogue', tint: [0.42, 0.72, 0.94], emissive: [0.04, 0.1, 0.16],
     range: 1, hp: 940, ad: 84, as: 0.96, armor: 38, mr: 36, mana: 55,
     skillName: '狂风绝息斩', behavior: 'last_breath', damageType: 'physical', shieldAmount: 280,
@@ -224,7 +224,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '大雪球滚过来啦！', pitch: 1.44, rate: 1.18, female: true,
   },
   {
-    id: 'jayce', name: '机锤·杰克', title: '未来守护者', roleLabel: '皮城枪手', role: 'marksman', cost: 3,
+    id: 'jayce', name: '机锤·杰克', title: '未来守护者', roleLabel: '机巧枪手', role: 'marksman', cost: 3,
     traits: ['piltover', 'gunner'], archetype: 'archer', tint: [0.95, 0.8, 0.42], emissive: [0.12, 0.08, 0.02], weapon: 'frost_bow',
     range: 4, hp: 800, ad: 78, as: 0.92, armor: 30, mr: 28, mana: 55,
     skillName: '电能震荡炮', behavior: 'trueshot_barrage', damageType: 'physical',
@@ -232,7 +232,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '为了更美好的明天！', pitch: 0.84, rate: 1.06, female: false,
   },
   {
-    id: 'ekko', name: '时影·艾伦', title: '时间刺客', roleLabel: '皮城刺客', role: 'assassin', cost: 3,
+    id: 'ekko', name: '时影·艾伦', title: '时间刺客', roleLabel: '机巧刺客', role: 'assassin', cost: 3,
     traits: ['piltover', 'zaun', 'assassin'], archetype: 'rogue', tint: [0.35, 0.96, 0.88], emissive: [0.04, 0.18, 0.16],
     range: 1, hp: 840, ad: 78, as: 1.0, armor: 32, mr: 32, mana: 55, jumps: true,
     skillName: '时空断裂', behavior: 'chronobreak', damageType: 'magic', healAmount: 360,
@@ -240,7 +240,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '时间不在于你拥有多少！', pitch: 1.02, rate: 1.16, female: false,
   },
   {
-    id: 'jarvan', name: '光枪·嘉文', title: '圣穹光庭皇子', roleLabel: '德玛重装', role: 'tank', cost: 3,
+    id: 'jarvan', name: '光枪·嘉文', title: '圣穹光庭皇子', roleLabel: '光庭重装', role: 'tank', cost: 3,
     traits: ['demacia', 'warden'], archetype: 'knight', tint: [0.98, 0.82, 0.34], emissive: [0.14, 0.1, 0.02], scale: 1.16,
     range: 1, hp: 1100, ad: 66, as: 0.72, armor: 56, mr: 46, mana: 65,
     skillName: '天崩地裂', behavior: 'cataclysm', damageType: 'magic', shieldAmount: 340,
@@ -256,7 +256,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '符文之力，听我号令！', pitch: 0.76, rate: 1.12, female: false,
   },
   {
-    id: 'xinzhao', name: '龙枪·云信', title: '德邦总管', roleLabel: '德玛挑战', role: 'warrior', cost: 3,
+    id: 'xinzhao', name: '龙枪·云信', title: '光庭总管', roleLabel: '光庭挑战', role: 'warrior', cost: 3,
     traits: ['demacia', 'challenger'], archetype: 'knight', tint: [0.38, 0.68, 0.96], emissive: [0.06, 0.1, 0.18],
     range: 1, hp: 980, ad: 76, as: 0.9, armor: 46, mr: 40, mana: 60,
     skillName: '新月护卫', behavior: 'demacian_spin', damageType: 'physical', shieldAmount: 320,
@@ -266,7 +266,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
 
   // === 4-COST (+8 => total 12) ===
   {
-    id: 'jhin', name: '戏命·玄烬', title: '戏命师', roleLabel: '艾欧神射', role: 'marksman', cost: 4,
+    id: 'jhin', name: '戏命·玄烬', title: '戏命师', roleLabel: '绯樱神射', role: 'marksman', cost: 4,
     traits: ['ionia', 'marksman'], archetype: 'archer', tint: [0.96, 0.88, 0.76], emissive: [0.14, 0.04, 0.08], weapon: 'darkin_bow',
     range: 4, hp: 840, ad: 98, as: 0.8, armor: 26, mr: 26, mana: 55,
     skillName: '完美谢幕·第四发', behavior: 'silver_bolts', damageType: 'physical',
@@ -274,7 +274,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '一、二、三、四！完美谢幕！', pitch: 0.76, rate: 0.94, female: false,
   },
   {
-    id: 'ahri', name: '九尾·灵狐', title: '九尾妖狐', roleLabel: '艾欧大法', role: 'mage', cost: 4,
+    id: 'ahri', name: '九尾·灵狐', title: '九尾妖狐', roleLabel: '绯樱大法', role: 'mage', cost: 4,
     traits: ['ionia', 'sorcerer'], archetype: 'mage', tint: [1.0, 0.56, 0.84], emissive: [0.18, 0.06, 0.14], weapon: 'arcane_staff',
     range: 4, hp: 820, ad: 64, as: 0.86, armor: 26, mr: 36, mana: 55,
     skillName: '欺诈宝珠', behavior: 'orb_of_deception', damageType: 'magic',
@@ -290,7 +290,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '凛冬之怒，无人可挡！', pitch: 1.02, rate: 1.04, female: true,
   },
   {
-    id: 'riven', name: '断剑·瑞雯', title: '放逐之刃', roleLabel: '诺克裁决', role: 'warrior', cost: 4,
+    id: 'riven', name: '断剑·瑞雯', title: '放逐之刃', roleLabel: '赤铁裁决', role: 'warrior', cost: 4,
     traits: ['noxus', 'slayer'], archetype: 'barbarian', tint: [0.56, 0.96, 0.76], emissive: [0.05, 0.16, 0.1],
     range: 1, hp: 1100, ad: 88, as: 0.94, armor: 46, mr: 40, mana: 55,
     skillName: '疾风斩', behavior: 'trueshot_barrage', damageType: 'physical', shieldAmount: 380,
@@ -298,7 +298,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '断剑重铸之日，骑士归来之时！', pitch: 1.16, rate: 1.1, female: true,
   },
   {
-    id: 'aphelios', name: '月器·斐斯', title: '残月之肃', roleLabel: '巨神神射', role: 'marksman', cost: 4,
+    id: 'aphelios', name: '月器·斐斯', title: '残月之肃', roleLabel: '圣峰神射', role: 'marksman', cost: 4,
     traits: ['targon', 'marksman', 'gunner'], archetype: 'archer', tint: [0.48, 0.78, 1.0], emissive: [0.08, 0.14, 0.24], weapon: 'frost_bow',
     range: 4, hp: 840, ad: 88, as: 0.98, armor: 26, mr: 28, mana: 60,
     skillName: '清辉夜凝', behavior: 'icathian_rain', damageType: 'physical',
@@ -306,7 +306,7 @@ const EXTRA_42_DEFS: CompactChampionDef[] = [
     voiceLine: '清辉夜凝，月光裁决！', pitch: 0.92, rate: 1.02, female: false,
   },
   {
-    id: 'akali', name: '离影·卡莉', title: '离群之刺', roleLabel: '艾欧刺客', role: 'assassin', cost: 4,
+    id: 'akali', name: '离影·卡莉', title: '离群之刺', roleLabel: '绯樱刺客', role: 'assassin', cost: 4,
     traits: ['ionia', 'assassin', 'slayer'], archetype: 'rogue', tint: [0.28, 0.86, 0.62], emissive: [0.04, 0.16, 0.1],
     range: 1, hp: 900, ad: 92, as: 1.12, armor: 32, mr: 32, mana: 45, jumps: true,
     skillName: '表里杀缭乱', behavior: 'perfect_execution', damageType: 'physical',
