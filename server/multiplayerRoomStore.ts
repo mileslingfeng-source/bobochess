@@ -272,6 +272,10 @@ export interface CarouselParticipantRuntime {
   releaseAt: number;
   claimedSlotIndex: number | null;
   targetSlotIndex: number | null;
+  postClaimedAt?: number;
+  postDraftDelayMs?: number;
+  postDraftTarget?: { x: number; z: number } | null;
+  postDraftDone?: boolean;
 }
 
 export interface CarouselRuntimeState {
@@ -2302,6 +2306,29 @@ export class MultiplayerRoomStore {
                 target.claimedBy = accountId;
                 rt.claimedSlotIndex = target.slotIndex;
                 rt.targetSlotIndex = null;
+                rt.postClaimedAt = now;
+                // Natural varied post-draft behavior (no robotic synchronized return, zero jitter!):
+                const bh = hashStringToSeed(`${match.seed}:${match.roundIndex}:${accountId}:post`);
+                const roll = bh % 100;
+                if (roll < 35) {
+                  // 35%: Stay right where they drafted and chill
+                  rt.postDraftDone = true;
+                  rt.postDraftTarget = null;
+                } else if (roll < 75) {
+                  // 40%: Wait 0.9s–2.8s then stroll back to own gate and stop permanently
+                  rt.postDraftDelayMs = 900 + (bh % 1900);
+                  rt.postDraftTarget = { x: rt.gatePos.x, z: rt.gatePos.z };
+                  rt.postDraftDone = false;
+                } else {
+                  // 25%: Wait 0.6s–2.0s then stroll to a single outer-ring spot and stop permanently
+                  rt.postDraftDelayMs = 600 + (bh % 1400);
+                  const chillAngle = ((bh % 360) * Math.PI) / 180;
+                  rt.postDraftTarget = {
+                    x: Number((Math.cos(chillAngle) * 7.2).toFixed(2)),
+                    z: Number((Math.sin(chillAngle) * 7.2).toFixed(2)),
+                  };
+                  rt.postDraftDone = false;
+                }
                 pl.combatFinishedRound = Math.max(pl.combatFinishedRound, match.roundIndex);
                 const bs = match.botStates?.get(accountId);
                 if (bs) {
@@ -2318,17 +2345,24 @@ export class MultiplayerRoomStore {
               }
             }
           }
-        } else {
-          const dx = rt.gatePos.x - pl.littleLegendPos.x;
-          const dz = rt.gatePos.z - pl.littleLegendPos.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist > 0.45) {
-            const step = Math.min(dist, botSpeed * 0.85 * stepDt);
-            pl.littleLegendPos = {
-              x: Number((pl.littleLegendPos.x + (dx / dist) * step).toFixed(2)),
-              z: Number((pl.littleLegendPos.z + (dz / dist) * step).toFixed(2)),
-            };
-            anyStateChanged = true;
+        } else if (!rt.postDraftDone && rt.postDraftTarget) {
+          const readyToMove = !rt.postClaimedAt || now - rt.postClaimedAt >= (rt.postDraftDelayMs ?? 1000);
+          if (readyToMove) {
+            const dx = rt.postDraftTarget.x - pl.littleLegendPos.x;
+            const dz = rt.postDraftTarget.z - pl.littleLegendPos.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist <= 0.6) {
+              pl.littleLegendPos = { x: rt.postDraftTarget.x, z: rt.postDraftTarget.z };
+              rt.postDraftDone = true;
+              anyStateChanged = true;
+            } else {
+              const step = Math.min(dist, botSpeed * 0.8 * stepDt);
+              pl.littleLegendPos = {
+                x: Number((pl.littleLegendPos.x + (dx / dist) * step).toFixed(2)),
+                z: Number((pl.littleLegendPos.z + (dz / dist) * step).toFixed(2)),
+              };
+              anyStateChanged = true;
+            }
           }
         }
       }

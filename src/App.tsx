@@ -2059,11 +2059,6 @@ export function App() {
             />
 
             <div className={`hex-synergy-column ${leftRailTab !== 'traits' ? 'is-tab-hidden' : ''}`}>
-              {tft.spectatedPlayerId && tft.spectatedPlayerName && (
-                <div className="scout-rail-banner">
-                  👁️ {tft.spectatedPlayerName}
-                </div>
-              )}
               {tft.synergies.slice(0, 8).map((syn) => {
                 const isInspected = (hoveredTraitId ?? pinnedTraitId) === syn.traitId;
                 return (
@@ -3062,35 +3057,52 @@ export function App() {
               const totalSplit =
                 tft.damageBreakdown.physical + tft.damageBreakdown.magic + tft.damageBreakdown.trueDmg;
               return (
-                <div className="glass-card tft-dps-drawer">
+                <div className="glass-card tft-dps-drawer is-compact-dps">
                   <div className="dps-scope-row">
                     <button
                       className={dpsScope === 'current' ? 'active' : ''}
                       onClick={() => setDpsScope('current')}
+                      title="本回合战报"
                     >
-                      本回合
+                      本轮
                     </button>
                     <button
                       className={dpsScope === 'last' ? 'active' : ''}
                       disabled={tft.lastRoundReport.length === 0}
                       onClick={() => setDpsScope('last')}
+                      title="上回合战报复盘"
                     >
-                      上回合复盘
+                      上轮
                     </button>
                   </div>
                   <div className="dps-tab-bar">
-                    <button className={dpsTab === 'damage' ? 'active' : ''} onClick={() => setDpsTab('damage')}>
-                      <GameIcon name="sword" size={11} /> 输出
+                    <button
+                      className={dpsTab === 'damage' ? 'active' : ''}
+                      onClick={() => setDpsTab('damage')}
+                      title="输出伤害"
+                      aria-label="输出伤害"
+                    >
+                      <GameIcon name="sword" size={13} />
                     </button>
-                    <button className={dpsTab === 'taken' ? 'active' : ''} onClick={() => setDpsTab('taken')}>
-                      <GameIcon name="shield" size={11} /> 承伤
+                    <button
+                      className={dpsTab === 'taken' ? 'active' : ''}
+                      onClick={() => setDpsTab('taken')}
+                      title="承受伤害"
+                      aria-label="承受伤害"
+                    >
+                      <GameIcon name="shield" size={13} />
                     </button>
-                    <button className={dpsTab === 'heal' ? 'active' : ''} onClick={() => setDpsTab('heal')}>
-                      <GameIcon name="heart" size={11} color="#5ef2a8" /> 治疗
+                    <button
+                      className={dpsTab === 'heal' ? 'active' : ''}
+                      onClick={() => setDpsTab('heal')}
+                      title="治疗与护盾"
+                      aria-label="治疗与护盾"
+                    >
+                      <GameIcon name="heart" size={13} color="#5ef2a8" />
                     </button>
                   </div>
                   {dpsTab === 'damage' && dpsScope === 'current' && totalSplit > 0 && (
-                    <div className="dps-split-wrap" title="我方本回合伤害类型占比（物理/魔法/真伤）">
+                    <div className="dps-split-wrap" title="物理 / 魔法 / 真实伤害占比">
                       <div className="dps-split-bar">
                         <span
                           className="split-phys"
@@ -3105,33 +3117,12 @@ export function App() {
                           style={{ width: `${(tft.damageBreakdown.trueDmg / totalSplit) * 100}%` }}
                         />
                       </div>
-                      <div className="dps-split-legend">
-                        <span className="l-p">物 {Math.round((tft.damageBreakdown.physical / totalSplit) * 100)}%</span>
-                        <span className="l-m">法 {Math.round((tft.damageBreakdown.magic / totalSplit) * 100)}%</span>
-                        <span className="l-t">真 {Math.round((tft.damageBreakdown.trueDmg / totalSplit) * 100)}%</span>
-                      </div>
                     </div>
                   )}
                   {rows.length === 0 ? (
-                    <div className="muted-tip">开战后实时统计三维度数据</div>
+                    <div className="muted-tip">开战后统计</div>
                   ) : (
                     <>
-                      <div className="meter-total-strip">
-                        <span className="gv-inline">
-                          <GameIcon
-                            name={dpsTab === 'taken' ? 'shield' : dpsTab === 'heal' ? 'heart' : 'sword'}
-                            size={11}
-                          />
-                          <span>{dpsTab === 'taken' ? '承伤总计' : dpsTab === 'heal' ? '治疗总计' : '输出总计'}</span>
-                        </span>
-                        <strong>
-                          {rows.reduce(
-                            (sum, u) =>
-                              sum + (dpsTab === 'taken' ? u.damageTaken : dpsTab === 'heal' ? u.healingDone : u.damageDealt),
-                            0,
-                          )}
-                        </strong>
-                      </div>
                       {(() => {
                         const rowSum = Math.max(
                           1,
@@ -3152,11 +3143,13 @@ export function App() {
                                 : u.team === 'player'
                                   ? 'meter-fill-player'
                                   : 'meter-fill-enemy';
+                          const rawCid = 'configId' in u && typeof u.configId === 'string' ? u.configId : '';
+                          const hasPortrait = Boolean(rawCid && !rawCid.startsWith('creep') && !rawCid.startsWith('summon'));
                           return (
                             <div
                               key={`meter_${dpsScope}_${dpsTab}_${u.uid}`}
                               style={{ cursor: 'pointer' }}
-                              title="点击检视该英雄详细属性"
+                              title={`${u.name} (${val})`}
                               onClick={() => {
                                 engineRef.current?.selectUnitByUid(u.uid);
                                 setInspectorOpen(true);
@@ -3165,11 +3158,17 @@ export function App() {
                               <div className="meter-row meter-row-avatar">
                                 <span className="meter-hero-cell">
                                   <span className={`meter-hero-avatar-wrap ${u.team === 'player' ? 'is-ally' : 'is-foe'}`}>
-                                    <img
-                                      src={`/assets/champions/${'configId' in u && u.configId ? u.configId : 'warrior'}.jpg`}
-                                      alt={u.name}
-                                      className="meter-hero-avatar"
-                                    />
+                                    {hasPortrait ? (
+                                      <img
+                                        src={`/assets/champions/${rawCid}.jpg?v=orig220`}
+                                        alt={u.name}
+                                        className="meter-hero-avatar"
+                                      />
+                                    ) : (
+                                      <span className="meter-hero-fallback">
+                                        <GameIcon name="sword" size={12} color="#94a3b8" />
+                                      </span>
+                                    )}
                                     {rIdx === 0 && val > 0 && (
                                       <i className="meter-mvp-crown" aria-hidden="true">👑</i>
                                     )}

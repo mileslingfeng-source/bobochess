@@ -590,9 +590,9 @@ export class CarouselController {
       if (isReleasedNow) {
         const cur = participant.avatar.getPosition();
         const dist = Math.hypot(cur.x - r.x, cur.z - r.z);
-        if (dist > 0.06) {
-          // Match server 250ms Bot run speed (~5.8-6.2 u/s) so Bots glide continuously without stop-and-go stutter!
-          const smoothSpeed = dist > 2.2 ? 9.6 : 6.15;
+        // Ignore sub-0.42 micro-deltas so Bots glide smoothly with zero short-step jitter!
+        if (dist > 0.42) {
+          const smoothSpeed = dist > 2.8 ? 8.5 : 5.4;
           participant.avatar.moveTo(r.x, r.z, smoothSpeed);
         }
       }
