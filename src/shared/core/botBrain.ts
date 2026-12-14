@@ -1048,86 +1048,66 @@ export function runBotPrepTurn(
           ? 'slow_roll'
           : 'flex_pro';
 
-  // Mode-Aware + Playstyle-Diverse Economy (NEVER uniformly pinned at 20g!):
-  // - Healthy econ_greed / flex_pro bots hold 40-50g to maximize +5 interest and rush Lv.9/10 for 2★/3★ 5-costs!
-  // - Tempo / slow-roll bots vary between 30-50g based on stage & streak
-  // - Low-HP / dying bots (hp <= 26, or hp <= 36 in Stage 5+) send ALL gold down to 0g to survive!
+  // Master-Tier TFT Interest Economy Discipline:
+  // - Healthy bots (HP > 38) fiercely protect 10/20/30/40/50g interest brackets and bank to 50g+ ASAP!
+  // - Once at 50g+, they spend ONLY excess gold above 50g on leveling (Fast 8/9) or slow-rolling!
+  // - Low-HP / dying bots (hp <= 26, or hp <= 36 in Stage 5+) break 50g and send all gold to survive!
   const isDoubleJoyMode = mergeRequiredCopies === 2;
   const targetLevel = getBotTargetLevelForRound(roundIndex, diff);
-  const isDyingAllIn = bot.hp <= 24 || (roundIndex >= 17 && bot.hp <= 34);
+  const isDyingAllIn = bot.hp <= 26 || (roundIndex >= 17 && bot.hp <= 36);
   const isEndgameFinals =
     (roundIndex >= (isDoubleJoyMode ? 20 : 22) && bot.economy.level >= 9) ||
     (roundIndex >= 24 && bot.economy.level >= 8);
   const needsUrgentLevel = bot.economy.level < targetLevel;
 
+  // Target interest bank: most bots aim cleanly for 50g (+5 max interest every round);
+  // tempo_push bots hold 40g in Stage 2-3 to maintain win-streak, then 50g in Stage 4+.
+  const targetBankGold =
+    playstyle === 'tempo_push' && roundIndex <= 10
+      ? 40
+      : 50;
+
   const xpReserveFloor =
-    roundIndex <= 2 || isDyingAllIn || (needsUrgentLevel && bot.economy.level < 8 && roundIndex >= 15 && diff !== 'novice')
-      ? 0
-      : diff === 'novice'
-        ? 20
-        : playstyle === 'econ_greed'
-          ? roundIndex >= 13 && needsUrgentLevel
-            ? 4
-            : 40
-          : playstyle === 'tempo_push'
-            ? roundIndex <= 6
-              ? 10
-              : needsUrgentLevel && roundIndex >= 12
-                ? 4
-                : 30
-            : playstyle === 'slow_roll'
-              ? bot.economy.level >= 6 && roundIndex < 12
-                ? 44
-                : needsUrgentLevel
-                  ? 4
-                  : 30
-              : bot.hp < 52
-                ? 10
-                : needsUrgentLevel && roundIndex >= 12
-                  ? 4
-                  : 30;
+    roundIndex <= 2
+      ? 10 // Stage 1 PvE: save gold for early 10g interest instead of wasting on Lv.3/4 XP
+      : isDyingAllIn
+        ? 0
+        : isEndgameFinals
+          ? 20
+          : bot.hp > 42
+            ? targetBankGold // Strictly keep >= 50g (or 40g tempo) while leveling — spend excess above 50g!
+            : 30;
 
   while (bot.economy.level < targetLevel && bot.economy.gold >= Math.max(4, xpReserveFloor + 4)) {
     if (!buyXp(bot.economy).ok) break;
   }
 
-  // 2. Authentic Deep Shop Rolling & Buying with Playstyle-Specific Floors + Emergency / Finals All-In Rolldowns!
+  // 2. Disciplined Interest-First Shop Buying & Rolling (Zero wasteful early rerolls!)
   const isLateStabilized = bot.economy.level >= 8 || (roundIndex >= 15 && bot.hp <= 42);
   const effectiveFloor =
-    roundIndex <= 2 || isDyingAllIn
-      ? 0
-      : isEndgameFinals && diff !== 'novice'
-        ? bot.hp <= 50
-          ? 0 // Dying or contested in Stage 6 finals -> spend down to 0g chasing 3★ 5-costs!
-          : playstyle === 'econ_greed'
-            ? 30
-            : 10
-        : playstyle === 'econ_greed' && bot.hp > 50 && bot.economy.level < 9
-          ? 50 // Healthy econ bots greed 50g for maximum +5 interest & fast-9/10!
-          : playstyle === 'slow_roll' && bot.economy.level >= 5 && bot.economy.level <= 6 && roundIndex < 12 && !needsUrgentLevel
-            ? 50
-            : playstyle === 'tempo_push' && roundIndex >= 7 && roundIndex <= 12 && bot.economy.streak >= 2
-              ? 30
-              : needsUrgentLevel && bot.hp > 42 && diff !== 'novice'
-                ? 50
-                : isLateStabilized && diff !== 'novice'
-                  ? bot.economy.level >= 9
-                    ? bot.hp > 60 && playstyle === 'econ_greed'
-                      ? 40
-                      : 0
-                    : isDoubleJoyMode
-                      ? 20
-                      : 30
-                  : playstyle === 'tempo_push'
-                    ? 44
-                    : 50;
+    roundIndex <= 2
+      ? 10
+      : isDyingAllIn
+        ? 0
+        : isEndgameFinals && diff !== 'novice'
+          ? bot.hp <= 50
+            ? 0 // Dying or contested in Stage 6 finals -> send down to 0g chasing 3★ 5-costs!
+            : 30
+          : bot.hp > 42 && !isLateStabilized
+            ? targetBankGold // Bank to 50g! NEVER reroll below 50g while healthy in Stages 2-4!
+            : isLateStabilized
+              ? bot.hp > 55
+                ? 50 // Even at Lv.8/9, healthy bots slow-roll above 50g!
+                : 30
+              : 40;
 
+  // In Stages 1-4 while below 50g and healthy, bots ONLY take their free natural shop (maxRolls = 1, 0g spent on rerolls!)
   const maxRolls =
     roundIndex <= 2
       ? 1
       : isDyingAllIn
         ? diff === 'novice'
-          ? 10
+          ? 12
           : 34
         : isEndgameFinals && diff !== 'novice'
           ? diff === 'hell'
@@ -1135,21 +1115,19 @@ export function runBotPrepTurn(
             : diff === 'challenger'
               ? 28
               : 22
-          : playstyle === 'slow_roll' && bot.economy.level >= 5 && bot.economy.level <= 6 && roundIndex < 12 && !needsUrgentLevel && bot.economy.gold > 52
-            ? 12
-            : needsUrgentLevel && bot.hp > 42 && diff !== 'novice'
-              ? 2
+          : bot.economy.gold < effectiveFloor + 2
+            ? 1 // Strict natural-shop only while building toward 50g interest!
+            : playstyle === 'slow_roll' && bot.economy.gold >= 52
+              ? 12
               : isLateStabilized
                 ? diff === 'hell'
-                  ? 28
+                  ? 22
                   : diff === 'challenger'
-                    ? 24
+                    ? 18
                     : diff === 'master'
-                      ? 18
-                      : 6
-                : diff === 'novice'
-                  ? 2
-                  : 6;
+                      ? 14
+                      : 8
+                : 8;
 
   for (let r = 0; r < maxRolls; r++) {
     const botThreeStars = new Set<string>(
@@ -1170,24 +1148,36 @@ export function runBotPrepTurn(
       if (bot.economy.gold < item.offer.cost) continue;
       const sc = scoreChampionForBot(cfg, bot, roundIndex, mergeRequiredCopies);
       if (sc < 0) continue;
-      // Economic discipline while leveling to Lv.8/9/10: do NOT drain gold on random 1-3 cost bench fillers
-      // when behind targetLevel and healthy — only buy board-fillers, pairs/merges, or 4/5-cost carries!
-      if (needsUrgentLevel && bot.hp > 42 && roundIndex >= 4 && diff !== 'novice') {
-        const ownedCopies = [...bot.board, ...bot.bench]
-          .filter((u) => u.configId === cfg.id)
-          .reduce((s, u) => s + (u.star === 3 ? 9 : u.star === 2 ? (isDoubleJoyMode ? 2 : 3) : 1), 0);
-        const completesMerge = ownedCopies >= (isDoubleJoyMode ? 1 : 2);
-        const isMustBuy = bot.board.length < bot.economy.level || completesMerge || (cfg.cost >= 5 && bot.economy.gold >= 16);
-        if (!isMustBuy) continue;
-        const reserveForXp = Math.max(xpReserveFloor, 12);
-        if (bot.economy.gold - item.offer.cost < reserveForXp && !completesMerge && bot.board.length >= bot.economy.level) {
-          continue;
+
+      const ownedCopies = [...bot.board, ...bot.bench]
+        .filter((u) => u.configId === cfg.id)
+        .reduce((s, u) => s + (u.star === 3 ? 9 : u.star === 2 ? (isDoubleJoyMode ? 2 : 3) : 1), 0);
+      const completesMerge = ownedCopies >= (isDoubleJoyMode ? 1 : 2);
+      const fillsBoard = bot.board.length < bot.economy.level;
+
+      // STRICT INTEREST BREAKPOINT PROTECTION:
+      // While healthy (not dying all-in) and roundIndex >= 3, NEVER drop below the current 10g interest
+      // threshold (10/20/30/40/50) unless filling an empty board slot or completing a 2★/3★ upgrade!
+      if (roundIndex >= 3 && !isDyingAllIn && !isEndgameFinals) {
+        const curInterestFloor = Math.min(50, Math.floor(bot.economy.gold / 10) * 10);
+        if (curInterestFloor >= 10 && bot.economy.gold - item.offer.cost < curInterestFloor) {
+          if (!fillsBoard && !completesMerge) {
+            continue;
+          }
         }
       }
-      // Novice buys less selectively; Master/Challenger/Hell focus tightly on pairs, synergies & carries
-      const buyThreshold = diff === 'novice' ? 5 : diff === 'master' ? 8 : 10;
-      if (bot.bench.length >= 7 && sc < 18) continue;
-      if (sc < buyThreshold && bot.board.length >= bot.economy.level) continue;
+
+      // Economic discipline while banking to 50g or leveling to Lv.8/9/10:
+      // Do NOT clutter bench with random low-value units when building economy!
+      if (roundIndex >= 3 && bot.hp > 40 && bot.economy.gold < 50 && !fillsBoard && !completesMerge) {
+        const isHighSynergyPair = ownedCopies >= 1 && sc >= 14;
+        const isKeyCarry = cfg.cost >= 4 && sc >= 18;
+        if (!isHighSynergyPair && !isKeyCarry) continue;
+      }
+
+      const buyThreshold = diff === 'novice' ? 9 : diff === 'master' ? 11 : 12;
+      if (bot.bench.length >= 6 && sc < 18 && !completesMerge) continue;
+      if (sc < buyThreshold && !fillsBoard && !completesMerge) continue;
 
       if (pool.take(cfg.id, 1)) {
         bot.economy.gold -= item.offer.cost;
@@ -1207,7 +1197,8 @@ export function runBotPrepTurn(
       pruneBotBenchForEconomy(bot, pool, roundIndex);
     }
 
-    if (bot.economy.gold - 2 < effectiveFloor) break;
+    // NEVER pay 2g for a reroll on the final iteration or if it breaks the interest floor!
+    if (r + 1 >= maxRolls || bot.economy.gold - 2 < effectiveFloor) break;
     bot.economy.gold -= 2;
   }
 

@@ -948,8 +948,9 @@ export function LobbyFlowOverlay({
           }
         }
 
-        // CRITICAL: Wait until ALL 8 player cards visually reach 100% AND server released the loading barrier!
-        const allCards100 = serverAllLoaded ? true : next.every((v) => v >= 100);
+        // CRITICAL: Treat bots identically to real humans — NEVER enter until ALL 8 player cards
+        // (humans + bots) genuinely reach 100% AND the server released the loading barrier!
+        const allCards100 = next.every((v) => v >= 100);
         const everyoneReady = isMultiHumanOnline
           ? localPct >= 100 && loadingEngineDoneRef.current && serverAllLoaded && allCards100
           : allCards100 && loadingEngineDoneRef.current && elapsedSec >= 1.8;
@@ -960,7 +961,7 @@ export function LobbyFlowOverlay({
           if (syncTimer) window.clearInterval(syncTimer);
           window.setTimeout(() => {
             onLoadingCompleteRef.current();
-          }, 220);
+          }, 340);
         }
         return next;
       });

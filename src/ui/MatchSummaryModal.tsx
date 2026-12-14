@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type { LobbyPlayerSummary } from '../game/types';
-import { onlineClient, type PlayerAccount } from '../services/onlineClient';
+import type { PlayerAccount } from '../services/onlineClient';
 import { UNIT_CONFIG_MAP } from '../game/units';
 import type { AugmentId } from '../shared/data/augments';
 import { ChampionCardArt } from './ChampionCardArt';
@@ -51,8 +51,6 @@ export function MatchSummaryModal({
   onPlayAgain,
   onReturnLobby,
 }: MatchSummaryModalProps) {
-  const [addedFriendIds, setAddedFriendIds] = useState<Record<string, boolean>>({});
-
   const rankedRows = useMemo(() => {
     return [...lobbyPlayers].sort((a, b) => {
       if (a.alive !== b.alive) return a.alive ? -1 : 1;
@@ -63,16 +61,18 @@ export function MatchSummaryModal({
 
   if (!open) return null;
 
-  const modeLabel = doubleJoyMode ? '双倍快乐 2合1' : '星穹弈境';
+  const modeLabel = doubleJoyMode ? '双倍快乐 2合1' : '星穹弈境 · 排位';
   const lpText = eloDelta > 0 ? `+${eloDelta} 胜点` : eloDelta < 0 ? `${eloDelta} 胜点` : '';
 
   return (
     <div className="msm-tft-backdrop" role="dialog" aria-modal="true" aria-label="对局结算">
       <div className="msm-tft-shell">
-        {/* Top Minimal Header (Matches Official TFT Mobile Screenshot 1) */}
+        {/* Top Minimal Header (Matches Official TFT Mobile Screenshot 2) */}
         <div className="msm-tft-topbar">
           <button type="button" className="msm-tft-back" onClick={onReturnLobby} title="返回大厅">
-            ←
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M13 6L7 12L13 18M19 6L13 12L19 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
           <span className="msm-tft-mode">{modeLabel}</span>
           <span className="msm-tft-sep">|</span>
@@ -86,27 +86,32 @@ export function MatchSummaryModal({
           <span className="msm-tft-round">阶段 {roundLabel}</span>
         </div>
 
-        {/* 8-Player Compact Visual Standings Rows */}
+        {/* 8-Player Single-Screen Compact Standings (All 8 rows fit cleanly without scrolling) */}
         <div className="msm-tft-rows">
           {rankedRows.slice(0, 8).map((p, idx) => {
             const rank = idx + 1;
             const ll = LL_CARD_POOL[idx % LL_CARD_POOL.length];
             const units = (p.boardPreview ?? []).slice(0, 9);
-            const friendSent = Boolean(addedFriendIds[p.id]);
             return (
               <div
                 key={p.id}
                 className={`msm-tft-row rank-${rank <= 4 ? rank : 'low'} ${p.isHuman ? 'is-me' : ''}`}
               >
-                <div className={`msm-rank-num r-${rank <= 3 ? rank : 'other'}`}>{rank}</div>
-                <div className="msm-ll-thumb">
-                  <img src={ll.img} alt={ll.title} />
+                <div className={`msm-rank-pill r-${rank <= 4 ? rank : 'other'}`}>
+                  <span className="msm-rank-num">{rank}</span>
+                  <div className="msm-ll-thumb">
+                    <img src={ll.img} alt={ll.title} />
+                  </div>
                 </div>
                 <div className="msm-player-meta">
                   <div className="msm-player-name">{p.name.replace(' (你)', '')}</div>
-                  <div className="msm-player-sub">
-                    {ll.title} · Lv.{p.level}
-                  </div>
+                  <div className="msm-player-sub">{ll.title}</div>
+                </div>
+                <div className="msm-hex-lv" title={`等级 Lv.${p.level}`}>
+                  <svg viewBox="0 0 26 28" width="22" height="24" fill="none" aria-hidden="true">
+                    <polygon points="13,1.5 24,7.8 24,20.2 13,26.5 2,20.2 2,7.8" fill="rgba(12,20,34,0.9)" stroke="rgba(180,196,216,0.45)" strokeWidth="1.6" />
+                  </svg>
+                  <span>{p.level}</span>
                 </div>
                 <div className="msm-units-strip">
                   {units.map((u, uIdx) => {
@@ -132,7 +137,7 @@ export function MatchSummaryModal({
                         {u.items && u.items.length > 0 && (
                           <div className="msm-u-items">
                             {u.items.slice(0, 3).map((iid, iIdx) => (
-                              <ItemIconArt key={iIdx} itemId={iid} size={11} />
+                              <ItemIconArt key={iIdx} itemId={iid} size={10} />
                             ))}
                           </div>
                         )}
@@ -140,37 +145,23 @@ export function MatchSummaryModal({
                     );
                   })}
                 </div>
-                {!p.isHuman && (
-                  <button
-                    type="button"
-                    className={`msm-add-btn ${friendSent ? 'sent' : ''}`}
-                    disabled={friendSent}
-                    title={friendSent ? '已发送好友申请' : '添加好友'}
-                    onClick={() => {
-                      setAddedFriendIds((prev) => ({ ...prev, [p.id]: true }));
-                      void onlineClient.sendFriendRequest(p.id).catch(() => {});
-                    }}
-                  >
-                    {friendSent ? '✓' : '+'}
-                  </button>
-                )}
               </div>
             );
           })}
         </div>
 
-        {/* Bottom-Right Official TFT Play Again Action Bar */}
+        {/* Bottom-Right Floating TFT Mobile Primary Action */}
         <div className="msm-tft-footer">
           {canContinueSpectate && onContinueSpectate && (
             <button type="button" className="msm-btn-ghost" onClick={onContinueSpectate}>
-              👁 观战决赛圈
+              观战
             </button>
           )}
           <button type="button" className="msm-btn-ghost" onClick={onReturnLobby}>
-            返回大厅
+            大厅
           </button>
           <button type="button" className="msm-btn-play-again" onClick={onPlayAgain}>
-            再玩一次
+            <span>再玩一次</span>
           </button>
         </div>
       </div>

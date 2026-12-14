@@ -4181,30 +4181,50 @@ export function App() {
             );
           })()}
 
-          {/* Surrender Confirmation Dialog */}
+          {/* Surrender Confirmation Dialog (Compact Game-Native Hextech Emblem Modal) */}
           {surrenderConfirmOpen && tft.matchResult === 'playing' && (
-            <div className="modal-backdrop" onClick={() => setSurrenderConfirmOpen(false)}>
+            <div className="surrender-confirm-backdrop" onClick={() => setSurrenderConfirmOpen(false)}>
               <div className="surrender-modal-card" onClick={(e) => e.stopPropagation()}>
-                <div className="surrender-icon">🏳️</div>
-                <h3>确认投降并退出本局？</h3>
-                <p>
-                  投降后将立即结束当前战斗，并按场上当前存活玩家顺位结算你的本局排名与排位胜点（LP）。
-                </p>
+                <div className="surrender-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                    <defs>
+                      <linearGradient id="surGold" x1="0" y1="0" x2="64" y2="64">
+                        <stop offset="0%" stopColor="#fde68a" />
+                        <stop offset="100%" stopColor="#d97706" />
+                      </linearGradient>
+                      <linearGradient id="surRed" x1="0" y1="0" x2="64" y2="64">
+                        <stop offset="0%" stopColor="#fb7185" />
+                        <stop offset="100%" stopColor="#be123c" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="rgba(18,24,38,0.92)" stroke="url(#surGold)" strokeWidth="2.2" />
+                    <path d="M22 46V19" stroke="url(#surGold)" strokeWidth="2.8" strokeLinecap="round" />
+                    <path d="M23 20C29 17 35 23 44 20V34C35 37 29 31 23 34Z" fill="url(#surRed)" stroke="#fecdd3" strokeWidth="1.2" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <h3>确认投降？</h3>
+                <p>将按当前存活顺位结算本局排名</p>
                 <div className="surrender-actions">
                   <button
-                    className="btn btn-frost"
+                    className="surrender-btn-stay"
                     onClick={() => setSurrenderConfirmOpen(false)}
                   >
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+                      <path d="M10 2.5L16.5 5.2V10.2C16.5 14 13.7 16.9 10 18C6.3 16.9 3.5 14 3.5 10.2V5.2L10 2.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                    </svg>
                     继续战斗
                   </button>
                   <button
-                    className="btn btn-danger-solid"
+                    className="surrender-btn-quit"
                     onClick={() => {
                       setSurrenderConfirmOpen(false);
                       engineRef.current?.surrenderMatch();
                     }}
                   >
-                    🏳️ 确认投降结算
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+                      <path d="M5 17V4M5 4.5C8 3 11.5 6 15 4.5V11.5C11.5 13 8 10 5 11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    确认投降
                   </button>
                 </div>
               </div>

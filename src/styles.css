@@ -23581,3 +23581,303 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     padding-bottom: 24px !important;
   }
 }
+
+/* ==========================================================================
+   ROUND 17 AUTHORITY — COMPACT HEXTECH SURRENDER DIALOG & TFT MOBILE-GRADE
+   SINGLE-SCREEN SETTLEMENT SCREEN (BENCHMARKED TO OFFICIAL TFT MOBILE FIG 2)
+   ========================================================================== */
+
+/* (1) Game-Native Compact Surrender Dialog (NEVER stretches to 100dvh!) */
+.surrender-confirm-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1250 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(circle at 50% 45%, rgba(12, 18, 32, 0.72), rgba(4, 8, 16, 0.86)) !important;
+  padding: 16px !important;
+}
+
+.surrender-confirm-backdrop .surrender-modal-card {
+  width: min(332px, 88vw) !important;
+  max-width: 332px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 20px 22px 18px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(165deg, rgba(18, 28, 48, 0.98), rgba(10, 15, 28, 0.98)) !important;
+  border: 1.5px solid rgba(212, 175, 95, 0.58) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(254, 240, 138, 0.22) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 8px !important;
+}
+
+.surrender-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 0 12px rgba(244, 63, 94, 0.35));
+}
+
+.surrender-confirm-backdrop .surrender-modal-card h3 {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  color: #fef3c7 !important;
+  letter-spacing: 0.5px;
+}
+
+.surrender-confirm-backdrop .surrender-modal-card p {
+  margin: 0 0 8px !important;
+  font-size: 12px !important;
+  color: #94a3b8 !important;
+  line-height: 1.4 !important;
+}
+
+.surrender-confirm-backdrop .surrender-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+.surrender-btn-stay,
+.surrender-btn-quit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.surrender-btn-stay {
+  background: linear-gradient(180deg, #0ea5e9, #0369a1);
+  border: 1.5px solid #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+}
+
+.surrender-btn-quit {
+  background: linear-gradient(180deg, rgba(190, 18, 60, 0.92), rgba(136, 19, 55, 0.96));
+  border: 1.5px solid rgba(251, 113, 133, 0.72);
+  color: #ffe4e6;
+  box-shadow: 0 4px 14px rgba(190, 18, 60, 0.3);
+}
+
+.surrender-btn-stay:hover,
+.surrender-btn-quit:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* (2) Official TFT Mobile Single-Screen Settlement Screen (Matches Fig 2!) */
+.msm-tft-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1200 !important;
+  background: linear-gradient(90deg, rgba(6, 12, 22, 0.76) 0%, rgba(6, 12, 22, 0.42) 65%, rgba(6, 12, 22, 0.28) 100%) !important;
+  padding: 8px 16px !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+}
+
+.msm-tft-shell {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+.msm-tft-topbar {
+  padding: 2px 4px !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+  flex-shrink: 0 !important;
+}
+
+.msm-tft-back {
+  width: 28px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  background: transparent !important;
+  color: #fde68a !important;
+}
+
+.msm-tft-rows {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: min(690px, 69vw) !important;
+  display: grid !important;
+  grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  overflow: visible !important;
+  padding-right: 0 !important;
+}
+
+.msm-tft-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 2px 10px 2px 2px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, rgba(14, 20, 32, 0.84) 0%, rgba(10, 16, 26, 0.68) 78%, rgba(10, 16, 26, 0.44) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  min-height: 0 !important;
+}
+
+.msm-tft-row.is-me {
+  border-color: rgba(250, 204, 21, 0.85) !important;
+  background: linear-gradient(90deg, rgba(118, 86, 18, 0.64) 0%, rgba(36, 28, 12, 0.78) 78%, rgba(24, 18, 8, 0.56) 100%) !important;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25) !important;
+}
+
+.msm-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 1px 6px 1px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.msm-rank-pill.r-1 {
+  background: linear-gradient(90deg, rgba(245, 180, 35, 0.94), rgba(180, 110, 12, 0.24));
+}
+.msm-rank-pill.r-2 {
+  background: linear-gradient(90deg, rgba(148, 178, 214, 0.86), rgba(71, 95, 130, 0.22));
+}
+.msm-rank-pill.r-3 {
+  background: linear-gradient(90deg, rgba(196, 118, 56, 0.86), rgba(120, 62, 24, 0.22));
+}
+.msm-rank-pill.r-4 {
+  background: linear-gradient(90deg, rgba(139, 92, 168, 0.7), rgba(68, 42, 92, 0.16));
+}
+
+.msm-rank-num {
+  width: 18px !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75) !important;
+}
+
+.msm-rank-pill.r-1 .msm-rank-num { color: #fef08a !important; }
+.msm-rank-pill.r-2 .msm-rank-num { color: #f1f5f9 !important; }
+.msm-rank-pill.r-3 .msm-rank-num { color: #fed7aa !important; }
+
+.msm-ll-thumb {
+  width: 30px !important;
+  height: 30px !important;
+  border: 1.5px solid rgba(212, 175, 95, 0.82) !important;
+}
+
+.msm-player-meta {
+  width: 104px !important;
+  min-width: 84px !important;
+}
+
+.msm-player-name {
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+}
+
+.msm-player-sub {
+  font-size: 9.5px !important;
+  line-height: 1.1 !important;
+  opacity: 0.78 !important;
+}
+
+.msm-hex-lv {
+  position: relative;
+  width: 22px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.msm-hex-lv span {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 900;
+  color: #e2e8f0;
+  line-height: 1;
+}
+
+.msm-units-strip {
+  gap: 4px !important;
+  overflow: visible !important;
+}
+
+.msm-unit-tile {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.msm-tft-footer {
+  position: absolute !important;
+  right: 8px !important;
+  bottom: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 !important;
+}
+
+.msm-btn-ghost {
+  padding: 7px 14px !important;
+  font-size: 12px !important;
+  background: rgba(10, 18, 32, 0.76) !important;
+  border: 1px solid rgba(200, 170, 110, 0.45) !important;
+  color: #e2e8f0 !important;
+}
+
+.msm-btn-play-again {
+  padding: 10px 32px !important;
+  border-radius: 999px !important;
+  border: 2px solid #eab308 !important;
+  background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 52%, #0369a1 100%) !important;
+  box-shadow: 0 0 22px rgba(14, 165, 233, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  font-size: 15px !important;
+}
+
+@media (max-width: 1024px), (max-height: 560px) {
+  .msm-tft-rows {
+    width: min(610px, 73vw) !important;
+    gap: 3px !important;
+  }
+  .msm-ll-thumb {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .msm-unit-tile {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .msm-rank-num {
+    font-size: 15px !important;
+  }
+  .msm-btn-play-again {
+    padding: 8px 24px !important;
+    font-size: 13.5px !important;
+  }
+}
