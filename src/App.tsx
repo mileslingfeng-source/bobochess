@@ -279,6 +279,51 @@ export function App() {
   const [hoveredItemId, setHoveredItemId] = useState<
     ItemId | 'magnetic_remover' | 'item_reforger' | 'champion_duplicator' | 'lesser_champion_duplicator' | null
   >(null);
+  const [hoveredItemAnchor, setHoveredItemAnchor] = useState<{ left: number; top: number } | null>(null);
+  const [batteryInfo, setBatteryInfo] = useState<{ level: number; charging: boolean; supported: boolean }>({
+    level: 1,
+    charging: false,
+    supported: false,
+  });
+
+  useEffect(() => {
+    const nav = navigator as Navigator & {
+      getBattery?: () => Promise<{
+        level: number;
+        charging: boolean;
+        addEventListener: (ev: string, fn: () => void) => void;
+        removeEventListener: (ev: string, fn: () => void) => void;
+      }>;
+    };
+    if (typeof nav.getBattery !== 'function') return;
+    let alive = true;
+    let batRef: Awaited<ReturnType<NonNullable<typeof nav.getBattery>>> | null = null;
+    const syncBat = () => {
+      if (!alive || !batRef) return;
+      setBatteryInfo({
+        level: Math.max(0.05, Math.min(1, Number(batRef.level ?? 1))),
+        charging: Boolean(batRef.charging),
+        supported: true,
+      });
+    };
+    void nav
+      .getBattery()
+      .then((bat) => {
+        if (!alive) return;
+        batRef = bat;
+        syncBat();
+        bat.addEventListener('levelchange', syncBat);
+        bat.addEventListener('chargingchange', syncBat);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      if (batRef) {
+        batRef.removeEventListener('levelchange', syncBat);
+        batRef.removeEventListener('chargingchange', syncBat);
+      }
+    };
+  }, []);
   const [xpOddsHover, setXpOddsHover] = useState(false);
   const [hoveredAugId, setHoveredAugId] = useState<AugmentId | null>(null);
   const [shopPreviewCard, setShopPreviewCard] = useState<{
@@ -915,16 +960,34 @@ export function App() {
       setStarUpToasts([]);
       return;
     }
+    const isScoutingOther = Boolean(hud.tft.spectatedPlayerId);
     const nextSnapshot = new Map<string, Map<string, number>>();
     const newlyUpgraded: Array<{ id: string; playerId: string; configId: string; heroName: string; star: 2 | 3; cost: number }> = [];
     for (const p of hud.tft.lobbyPlayers) {
       const counts = new Map<string, number>();
+      // When scouting another player's board, `hud.units` temporarily holds the scouted board (and PvE creeps),
+      // so preserve the local human's previous snapshot instead of wiping & re-triggering false star-up toasts!
+      if (p.isHuman && isScoutingOther) {
+        const prevSelf = prevStarSnapshotRef.current.get(p.id);
+        if (prevSelf) nextSnapshot.set(p.id, new Map(prevSelf));
+        continue;
+      }
       const sourceUnits = p.isHuman
         ? hud.units
-            .filter((u) => u.team === 'player' && u.star >= 2)
+            .filter((u) => {
+              if (u.team !== 'player' || u.star < 2) return false;
+              const cfg = UNIT_CONFIG_MAP[u.configId];
+              return Boolean(cfg && cfg.cost > 0 && !u.configId.startsWith('creep') && !u.configId.startsWith('summon'));
+            })
             .map((u) => ({ configId: u.configId, name: u.name, star: u.star as 2 | 3, cost: UNIT_CONFIG_MAP[u.configId]?.cost ?? 1 }))
         : (p.boardPreview ?? [])
-            .filter((u) => u.star >= 2)
+            .filter((u) => {
+              if (u.star < 2) return false;
+              const cid = u.configId || '';
+              if (cid.startsWith('creep') || cid.startsWith('summon')) return false;
+              const cfg = cid ? UNIT_CONFIG_MAP[cid] : undefined;
+              return (cfg ? cfg.cost : u.cost) > 0;
+            })
             .map((u) => ({ configId: u.configId || '', name: u.name, star: u.star as 2 | 3, cost: u.cost }));
       for (const u of sourceUnits) {
         const key = `${u.configId || u.name}:${u.star}`;
@@ -1471,10 +1534,28 @@ export function App() {
                       decoding="sync"
                     />
                   </button>
-                  <div className="hud-battery" title="设备电量">
+                  <div
+                    className={`hud-battery ${
+                      batteryInfo.charging
+                        ? 'is-charging'
+                        : batteryInfo.level <= 0.2
+                          ? 'is-low'
+                          : batteryInfo.level <= 0.45
+                            ? 'is-mid'
+                            : 'is-high'
+                    }`}
+                    title={
+                      batteryInfo.supported
+                        ? `设备电量 ${Math.round(batteryInfo.level * 100)}%${batteryInfo.charging ? '（充电中）' : ''}`
+                        : '设备电量（外接电源）'
+                    }
+                  >
                     <span className="hud-battery-cap" />
                     <span className="hud-battery-shell">
-                      <span className="hud-battery-level" />
+                      <span
+                        className="hud-battery-level"
+                        style={{ height: `${Math.max(10, Math.round(batteryInfo.level * 100))}%` }}
+                      />
                     </span>
                   </div>
                   <button
@@ -2285,7 +2366,11 @@ export function App() {
                         });
                       }}
                       onPointerEnter={(e) => {
-                        if (e.pointerType === 'mouse') setHoveredItemId('magnetic_remover');
+                        if (e.pointerType === 'mouse') {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          setHoveredItemAnchor({ left: r.right, top: r.top });
+                          setHoveredItemId('magnetic_remover');
+                        }
                       }}
                       onPointerLeave={(e) => {
                         if (e.pointerType === 'mouse') {
@@ -2322,7 +2407,11 @@ export function App() {
                         });
                       }}
                       onPointerEnter={(e) => {
-                        if (e.pointerType === 'mouse') setHoveredItemId('item_reforger');
+                        if (e.pointerType === 'mouse') {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          setHoveredItemAnchor({ left: r.right, top: r.top });
+                          setHoveredItemId('item_reforger');
+                        }
                       }}
                       onPointerLeave={(e) => {
                         if (e.pointerType === 'mouse') {
@@ -2359,7 +2448,11 @@ export function App() {
                         });
                       }}
                       onPointerEnter={(e) => {
-                        if (e.pointerType === 'mouse') setHoveredItemId('champion_duplicator');
+                        if (e.pointerType === 'mouse') {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          setHoveredItemAnchor({ left: r.right, top: r.top });
+                          setHoveredItemId('champion_duplicator');
+                        }
                       }}
                       onPointerLeave={(e) => {
                         if (e.pointerType === 'mouse') {
@@ -2396,7 +2489,11 @@ export function App() {
                         });
                       }}
                       onPointerEnter={(e) => {
-                        if (e.pointerType === 'mouse') setHoveredItemId('lesser_champion_duplicator');
+                        if (e.pointerType === 'mouse') {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          setHoveredItemAnchor({ left: r.right, top: r.top });
+                          setHoveredItemId('lesser_champion_duplicator');
+                        }
                       }}
                       onPointerLeave={(e) => {
                         if (e.pointerType === 'mouse') {
@@ -2449,6 +2546,8 @@ export function App() {
                           onPointerDown={(e) => {
                             if (e.button !== 0) return;
                             e.preventDefault();
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setHoveredItemAnchor({ left: r.right, top: r.top });
                             setPointerItemDrag({
                               pointerId: e.pointerId,
                               index: idx,
@@ -2463,7 +2562,11 @@ export function App() {
                             });
                           }}
                           onPointerEnter={(e) => {
-                            if (e.pointerType === 'mouse') setHoveredItemId(itemId);
+                            if (e.pointerType === 'mouse') {
+                              const r = e.currentTarget.getBoundingClientRect();
+                              setHoveredItemAnchor({ left: r.right, top: r.top });
+                              setHoveredItemId(itemId);
+                            }
                           }}
                           onPointerLeave={(e) => {
                             if (e.pointerType === 'mouse') {
@@ -2523,8 +2626,17 @@ export function App() {
                                 desc: '可对任意费用（含 4 费、5 费传说英雄）使用：立即在备战席克隆 1 张 1★ 相同英雄，凑齐即刻自动合成高星！',
                                 icon: <ChampionDuplicatorIconArt size={42} />,
                               };
+                    const tipStyle: React.CSSProperties | undefined = hoveredItemAnchor
+                      ? {
+                          position: 'fixed',
+                          left: Math.min(hoveredItemAnchor.left + 10, Math.max(80, window.innerWidth - 340)),
+                          top: Math.max(54, Math.min(hoveredItemAnchor.top, Math.max(54, window.innerHeight - 230))),
+                          bottom: 'auto',
+                          transform: 'none',
+                        }
+                      : undefined;
                     return (
-                      <div className="tft-item-tooltip complete cat-artifact">
+                      <div className="tft-item-tooltip complete cat-artifact" style={tipStyle}>
                         <div className="tit-head" style={{ justifyContent: 'space-between' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             {meta.icon}
@@ -2588,6 +2700,16 @@ export function App() {
                               : idf.isComponent
                                 ? '基础散件 · 可拖至另一散件合大件或纹章'
                                 : '✦ 成品神装 · 拖给 3D 英雄穿戴';
+                  const estH = idf.isComponent ? 350 : 240;
+                  const tipStyle: React.CSSProperties | undefined = hoveredItemAnchor
+                    ? {
+                        position: 'fixed',
+                        left: Math.min(hoveredItemAnchor.left + 10, Math.max(80, window.innerWidth - 360)),
+                        top: Math.max(54, Math.min(hoveredItemAnchor.top, Math.max(54, window.innerHeight - estH - 16))),
+                        bottom: 'auto',
+                        transform: 'none',
+                      }
+                    : undefined;
                   return (
                     <div
                       className={`tft-item-tooltip ${
@@ -2595,6 +2717,7 @@ export function App() {
                           ? `comp has-recipe-matrix ${idf.category === 'special_component' ? 'is-special-comp' : ''}`
                           : `complete cat-${idf.category}`
                       }`}
+                      style={tipStyle}
                     >
                       <div className="tit-head" style={{ justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -3650,6 +3773,22 @@ export function App() {
 
               {/* RIGHT CIRCULAR GOLD【刷新】+【金币 / 连胜】MEDALLIONS (Matching Screenshot #2!) */}
               <div className="dock-right-medallions">
+                {tft.uncollectedOrbs > 0 && !tft.carouselActive && !shopCollapsed && (
+                  <div
+                    className={`orb-pickup-pill is-dock-anchored ${tft.uncollectedChampionOrbs > 0 ? 'has-champion' : ''}`}
+                  >
+                    <span className="opp-text">
+                      {tft.uncollectedChampionOrbs > 0
+                        ? tft.benchCount >= 9
+                          ? `🟣 英雄法球 ×${tft.uncollectedChampionOrbs}（9/9）`
+                          : `🟣 英雄法球 ×${tft.uncollectedChampionOrbs}`
+                        : `🎁 法球 ×${tft.uncollectedOrbs}`}
+                    </span>
+                    <button className="btn btn-primary btn-xs" onClick={() => engineRef.current?.autoPickupAllOrbs()}>
+                      🧲 拾取
+                    </button>
+                  </div>
+                )}
                 <button
                   className={`tft-circle-btn reroll-medallion${tft.freeRerollsRemaining > 0 ? ' has-free-reroll' : ''}${
                     tft.gold < 2 && tft.freeRerollsRemaining <= 0 ? ' is-unaffordable' : ''

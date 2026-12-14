@@ -22977,3 +22977,62 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     margin: 0 !important;
   }
 }
+
+
+/* ==========================================================================
+   ROUND 12 AUTHORITY — DYNAMIC BATTERY FILL + PC/PAD DOCK-ANCHORED ORB PILL
+   ========================================================================== */
+
+/* (1) Dynamic Battery Status API level & color states */
+.hud-battery .hud-battery-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  align-items: stretch !important;
+}
+
+.hud-battery .hud-battery-level {
+  width: 100% !important;
+  transition: height 0.35s ease, background-color 0.35s ease !important;
+  background: #4ade80 !important;
+}
+
+.hud-battery.is-mid .hud-battery-level {
+  background: #facc15 !important;
+}
+
+.hud-battery.is-low .hud-battery-level {
+  background: #f87171 !important;
+}
+
+.hud-battery.is-charging .hud-battery-level {
+  background: linear-gradient(180deg, #67e8f9, #4ade80) !important;
+  box-shadow: 0 0 6px rgba(103, 232, 249, 0.75) !important;
+}
+
+/* (2) PC & Pad Shop-Open Orb Pickup Pill: anchored directly ABOVE Refresh & Gold medallions! */
+.dock-right-medallions {
+  position: relative !important;
+}
+
+.orb-pickup-pill.is-dock-anchored {
+  display: none !important;
+}
+
+@media (min-height: 501px) {
+  /* Hide the screen-edge fixed pill when shop is open on PC/Pad so only the dock-anchored one renders */
+  .orb-pickup-pill.is-shop-open:not(.is-dock-anchored) {
+    display: none !important;
+  }
+
+  .dock-right-medallions .orb-pickup-pill.is-dock-anchored {
+    display: inline-flex !important;
+    position: absolute !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: calc(100% + 10px) !important;
+    transform: translateX(-50%) !important;
+    white-space: nowrap !important;
+    z-index: 220 !important;
+  }
+}
