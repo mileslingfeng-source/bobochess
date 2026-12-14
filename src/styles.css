@@ -23036,3 +23036,174 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     z-index: 220 !important;
   }
 }
+
+
+/* ==========================================================================
+   ROUND 13 AUTHORITY — UNIFIED FIG-10 PLAYER PILL, EDGE-TO-EDGE MOBILE FULLSCREEN
+   MODALS, MOBILE CORNER DRAG-TO-SELL ZONES, & CAROUSEL RETURN FAB
+   ========================================================================== */
+
+/* (1) Fig 10 Reference: Single Unified Player Pill Container (right-to-left fading veil normally;
+       expands seamlessly in-place with hero portrait+stars inside the SAME card on star-up!) */
+.tft-right-rail .tft-hp-ladder {
+  align-items: flex-end !important;
+}
+
+.tft-right-rail .tft-hp-ladder .tft-player-pill,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-me,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-opp,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-possible-opp,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-viewing-3d {
+  background: linear-gradient(
+    270deg,
+    rgba(10, 18, 34, 0.72) 0%,
+    rgba(10, 18, 34, 0.42) 64%,
+    rgba(10, 18, 34, 0.0) 100%
+  ) !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px 22px 22px 8px !important;
+  box-shadow: none !important;
+  transition: width 0.22s ease, background 0.22s ease, border-color 0.22s ease !important;
+  overflow: visible !important;
+}
+
+.tft-right-rail .tft-hp-ladder .tft-player-pill:has(.tp-starup-drawer) {
+  width: 186px !important;
+  max-width: 186px !important;
+  background: linear-gradient(90deg, rgba(12, 22, 42, 0.94) 0%, rgba(18, 32, 58, 0.88) 100%) !important;
+  border: 1px solid rgba(245, 201, 93, 0.75) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+  padding-left: 6px !important;
+  justify-content: space-between !important;
+}
+
+.tft-right-rail .tft-hp-ladder .tft-player-pill:has(.tp-starup-drawer) .tp-info {
+  display: none !important;
+}
+
+.tft-right-rail .tft-hp-ladder .tft-player-pill .tp-starup-drawer {
+  position: static !important;
+  right: auto !important;
+  top: auto !important;
+  transform: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  pointer-events: none !important;
+}
+
+/* (2) Mobile Corner Drag-to-Sell Arcs (when shop is collapsed) */
+.mobile-corner-sell-zone {
+  position: fixed;
+  bottom: 0;
+  width: 136px;
+  height: 96px;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: radial-gradient(circle at 50% 80%, rgba(220, 38, 38, 0.88), rgba(127, 29, 29, 0.72));
+  border: 2px dashed rgba(253, 224, 71, 0.85);
+  color: #fff7ed;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.55);
+}
+
+.mobile-corner-sell-zone.is-left {
+  left: 0;
+  border-radius: 0 96px 0 0;
+  border-left: none;
+  border-bottom: none;
+}
+
+.mobile-corner-sell-zone.is-right {
+  right: 0;
+  border-radius: 96px 0 0 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.mobile-corner-sell-zone.hot {
+  background: radial-gradient(circle at 50% 80%, rgba(239, 68, 68, 0.98), rgba(185, 28, 28, 0.9));
+  border-color: #fde047;
+  transform: scale(1.06);
+}
+
+.mobile-corner-sell-zone b {
+  color: #fde047;
+  font-size: 14px;
+}
+
+/* (3) Carousel Return-to-Home-Board FAB */
+.spectate-return-fab.is-carousel-toggle {
+  position: fixed !important;
+  right: max(18px, env(safe-area-inset-right, 0px)) !important;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px)) !important;
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  z-index: 230 !important;
+  background: radial-gradient(circle at 35% 30%, #1e3a6d, #0b162d) !important;
+  border: 2px solid #f5c95d !important;
+  color: #fef08a !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 14px rgba(56, 189, 248, 0.4) !important;
+  cursor: pointer !important;
+}
+
+.spectate-return-fab.is-carousel-toggle .srf-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.spectate-return-fab.is-carousel-toggle .srf-label {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* (4) Mobile Edge-to-Edge Full-Screen Pages (NO wasted outer modal frame on narrow/short screens!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .sv-backdrop,
+  .pc-overlay,
+  .mm-room-overlay,
+  .social-modal-backdrop,
+  .lo-modal-backdrop,
+  .news-modal-backdrop,
+  .modal-backdrop,
+  .auth-portal-backdrop {
+    padding: 0 !important;
+  }
+
+  .sv-modal,
+  .pc-modal,
+  .mm-room-shell,
+  .mm-room-card,
+  .social-modal-card,
+  .lo-modal-card,
+  .news-modal-card,
+  .modal-card {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

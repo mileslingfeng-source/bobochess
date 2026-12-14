@@ -355,7 +355,12 @@ export function App() {
       if (emoteWheelOpen && !target.closest('.rich-emote-drawer, .tft-emote-btn, .tft-top-left-controls')) {
         setEmoteWheelOpen(false);
       }
-      if (inMatchChatOpen && !target.closest('.inmatch-chat-drawer, .tft-chat-btn')) {
+      if (
+        inMatchChatOpen &&
+        !target.closest(
+          '.in-match-chat-drawer, .inmatch-chat-drawer, .imc-drawer, .imc-quick-col, .imc-input-row, .tft-emote-circle-btn, .tft-chat-btn',
+        )
+      ) {
         setInMatchChatOpen(false);
       }
       if (topMenuOpen && !target.closest('.top-hud-menu-wrap')) {
@@ -782,12 +787,8 @@ export function App() {
       onDamageNumber: (evt) => {
         damagePopSinkRef.current?.(evt);
       },
-      onSkillBanner: (text) => {
-        const id = Date.now() + Math.random();
-        setSkillBanner({ id, text });
-        window.setTimeout(() => {
-          setSkillBanner((curr) => (curr?.id === id ? null : curr));
-        }, 1750);
+      onSkillBanner: () => {
+        // Global in-match top banners disabled for clean, uncluttered battlefield UI
       },
       onQuestEvent: (questId, delta = 1) => {
         void onlineClient.reportQuestProgress(questId, delta).then((acc) => {
@@ -1800,11 +1801,33 @@ export function App() {
             </div>
           )}
 
-          {/* Skill / Voice / Upgrade Banner */}
-          {skillBanner && (
-            <div key={skillBanner.id} className="skill-banner">
-              {skillBanner.text}
-            </div>
+          {/* Global skill/round/creep banners disabled for uncluttered battlefield view */}
+
+          {/* Carousel Return-to-Home-Board / Back-to-Carousel FAB (matches spectate return FAB!) */}
+          {tft.carouselActive && (
+            <button
+              type="button"
+              className="spectate-return-fab is-carousel-toggle"
+              onClick={() => engineRef.current?.toggleCarouselHomeView()}
+              title={tft.carouselViewingHome ? '返回选秀岛抢卡' : '查看己方棋盘与备战席'}
+            >
+              <span className="srf-icon">{tft.carouselViewingHome ? '🎡' : '♟️'}</span>
+              <span className="srf-label">{tft.carouselViewingHome ? '回选秀' : '回战场'}</span>
+            </button>
+          )}
+
+          {/* Mobile Corner Drag-to-Sell Zones (when shop is collapsed, drag hero to bottom-left or bottom-right corner!) */}
+          {tft.enabled && shopCollapsed && tft.draggingSell && (
+            <>
+              <div className={`mobile-corner-sell-zone is-left ${tft.draggingSell.overZone ? 'hot' : ''}`}>
+                <span>💰 拖此出售</span>
+                <b>+{tft.draggingSell.refundGold}金</b>
+              </div>
+              <div className={`mobile-corner-sell-zone is-right ${tft.draggingSell.overZone ? 'hot' : ''}`}>
+                <span>💰 拖此出售</span>
+                <b>+{tft.draggingSell.refundGold}金</b>
+              </div>
+            </>
           )}
 
           {/* Per-round victory/defeat stamp removed for clean 《星穹弈境》 battlefield visibility */}
@@ -3257,7 +3280,7 @@ export function App() {
                 <path className="srf-line" d="M15 22 H33 M17 28 H31" />
               </svg>
             </button>
-          ) : tft.carouselActive ? null : tft.enabled && shopCollapsed && !tft.draggingSell ? (
+          ) : tft.carouselActive ? null : tft.enabled && shopCollapsed ? (
             /* Official TFT Mobile Golden-Thumb Dual Corner Orbs (Left: Circular XP w/ Ice-Blue Arc, Right: Circular Gold/Shop Toggle w/ Streak Badge!) */
             <div className="tft-mobile-corner-orbs">
               {(() => {

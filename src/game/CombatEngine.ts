@@ -474,6 +474,7 @@ export class CombatEngine {
   private cameraShakeBaseTarget: Vector3 | null = null;
   private webglContextLost = false;
   private lowFpsAccum = 0;
+  private carouselViewingHome = false;
   private tabHiddenAt = 0;
   private tabHiddenSkipNextFrame = false;
   private matchStartTimeMs = Date.now();
@@ -520,14 +521,19 @@ export class CombatEngine {
         window.matchMedia?.('(pointer: coarse)').matches);
     this.isMobileDevice = isMobileViewport;
 
-    this.engine = new Engine(canvas, !isMobileViewport, {
+    this.engine = new Engine(canvas, true, {
       preserveDrawingBuffer: false,
       stencil: false,
-      antialias: !isMobileViewport,
+      antialias: true,
       powerPreference: isMobileViewport ? 'default' : 'high-performance',
     });
-    const maxDpr = isMobileViewport ? 1.0 : 1.35;
+    // Crisp high-DPI rendering on mobile & desktop (never pixelated!)
+    const maxDpr = isMobileViewport ? 1.75 : 1.85;
     this.engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, maxDpr));
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => this.handleResize(), 250);
+      window.setTimeout(() => this.handleResize(), 900);
+    }
 
     this.scene = new Scene(this.engine);
     this.scene.clearColor = new Color4(0.025, 0.055, 0.115, 1);
@@ -8372,13 +8378,32 @@ export class CombatEngine {
     }
   }
 
-  private isPointerInSellZone(pointerY: number): boolean {
+  public toggleCarouselHomeView(): void {
+    if (!this.carousel.isActive()) return;
+    this.carouselViewingHome = !this.carouselViewingHome;
+    if (this.carouselViewingHome) {
+      this.carousel.setIslandVisible(false);
+      this.arena.setArenaVisible(true);
+      this.setOwnArenaVisibility(true);
+    } else {
+      this.setOwnArenaVisibility(false);
+      this.arena.setArenaVisible(false);
+      this.carousel.setIslandVisible(true);
+    }
+    this.emitHudSnapshot();
+  }
+
+  private isPointerInSellZone(pointerY: number, pointerX = -1): boolean {
     const isMobileTopShop =
       typeof window !== 'undefined' &&
       ((window.innerHeight <= 520 && window.innerWidth > window.innerHeight) ||
         (window.innerWidth <= 960 && window.innerWidth > window.innerHeight));
     if (isMobileTopShop) {
-      return pointerY <= 135;
+      const w = this.canvas.clientWidth || window.innerWidth || 844;
+      const h = this.canvas.clientHeight || window.innerHeight || 390;
+      const inBottomLeft = pointerX >= 0 && pointerX <= w * 0.25 && pointerY >= h * 0.66;
+      const inBottomRight = pointerX >= 0 && pointerX >= w * 0.75 && pointerY >= h * 0.66;
+      return inBottomLeft || inBottomRight || pointerY <= 135;
     }
     return pointerY >= this.canvas.clientHeight - 155;
   }
@@ -8666,7 +8691,7 @@ export class CombatEngine {
         if (this.draggingUnit) {
           const overSell =
             this.battleMode === 'tftMatch' &&
-            this.isPointerInSellZone(this.scene.pointerY);
+            this.isPointerInSellZone(this.scene.pointerY, this.scene.pointerX);
           if (overSell !== this.draggingOverSellZone) {
             this.draggingOverSellZone = overSell;
             this.emitHudSnapshot();
@@ -8740,7 +8765,7 @@ export class CombatEngine {
           const dragged = this.draggingUnit;
           const droppedInSellZone =
             this.battleMode === 'tftMatch' &&
-            (this.draggingOverSellZone || this.isPointerInSellZone(this.scene.pointerY));
+            (this.draggingOverSellZone || this.isPointerInSellZone(this.scene.pointerY, this.scene.pointerX));
           this.draggingUnit = null;
           this.draggingOverSellZone = false;
           this.arena.highlightHex(null);
@@ -8929,6 +8954,7 @@ export class CombatEngine {
 
     // Continuous 3D Chessboard visibility safeguard: NEVER allow chessboard to stay hidden outside Carousel/Lobby!
     if (!this.carousel.isActive() && !this.lobbyShowcaseActive) {
+      if (this.carouselViewingHome) this.carouselViewingHome = false;
       this.arena.setArenaVisible(true);
     }
 
@@ -9062,24 +9088,19 @@ export class CombatEngine {
       }
     }
 
-    // Proactive Auto-FPS Adaptive Stabilizer (authentic 《星穹弈境》 dynamic resolution & quality guard):
-    // Steps down smoothly if sustained FPS < 40 for 2.5s so low-end laptops/phones NEVER stutter!
-    if (!this.lobbyShowcaseActive) {
+    // Proactive Auto-FPS Adaptive Stabilizer (gentle guard — NEVER degrades into blurry pixel soup!)
+    if (!this.lobbyShowcaseActive && this.phase === 'combat') {
       const curFps = this.engine.getFps();
-      if (curFps > 2 && curFps < 40) {
+      if (curFps > 2 && curFps < 30) {
         this.lowFpsAccum += rawDt;
-        if (this.lowFpsAccum >= 2.5) {
+        if (this.lowFpsAccum >= 3.5) {
           this.lowFpsAccum = 0;
           if (this.quality === 'high') {
             this.setQuality('medium');
-            this.pushLog('⚡ 帧率自适应稳帧：已切换为「均衡流畅」画质，保障 60 FPS 丝滑体验。');
-          } else if (this.adaptiveScaleStep < 3) {
+          } else if (this.adaptiveScaleStep < 1) {
             this.adaptiveScaleStep++;
             const curScale = this.engine.getHardwareScalingLevel();
-            this.engine.setHardwareScalingLevel(Math.min(1.75, Number((curScale + 0.2).toFixed(2))));
-            if (this.adaptiveScaleStep === 2) {
-              this.pushLog('⚡ 帧率自适应稳帧：已动态微调渲染分辨率，确保团战零卡顿。');
-            }
+            this.engine.setHardwareScalingLevel(Math.min(1.05, Number((curScale + 0.12).toFixed(2))));
           }
         }
       } else {
@@ -14643,6 +14664,7 @@ export class CombatEngine {
           };
         })(),
         carouselActive: this.carousel.isActive(),
+        carouselViewingHome: this.carouselViewingHome,
         carouselReleased: this.carousel.isPlayerReleased(),
         carouselReleaseCountdown: this.carousel.getReleaseCountdown(),
         carouselRemaining: this.carousel.getRemainingSeconds(),
@@ -14732,7 +14754,7 @@ export class CombatEngine {
       window.innerHeight <= 560 ||
       window.matchMedia?.('(pointer: coarse)').matches;
     this.isMobileDevice = isMobileViewport;
-    const maxDpr = isMobileViewport ? (this.quality === 'high' ? 1.15 : 0.9) : this.quality === 'high' ? 1.5 : 1.0;
+    const maxDpr = isMobileViewport ? (this.quality === 'high' ? 1.75 : 1.35) : this.quality === 'high' ? 1.85 : 1.35;
     this.engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, maxDpr));
     this.pipeline.sharpenEnabled = !isMobileViewport && !this.thermalDowngraded && this.quality === 'high';
     this.engine.resize();

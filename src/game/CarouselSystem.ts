@@ -289,6 +289,10 @@ export class CarouselController {
     return this.active;
   }
 
+  public setIslandVisible(visible: boolean): void {
+    this.sanctuaryRoot.setEnabled(visible);
+  }
+
   public isPlayerReleased(): boolean {
     return this.active && this.localElapsed >= this.playerReleaseDelay;
   }

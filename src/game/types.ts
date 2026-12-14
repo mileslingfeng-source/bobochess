@@ -517,6 +517,7 @@ export interface TftPlayerHudState {
     visible: boolean;
   } | null;
   carouselActive: boolean;
+  carouselViewingHome?: boolean;
   carouselReleased: boolean;
   carouselReleaseCountdown: number;
   carouselRemaining: number;
