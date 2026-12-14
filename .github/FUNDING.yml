@@ -1,0 +1,6 @@
+# GitHub Repository Sponsor Button Configuration (displays the pink "Sponsor" button on GitHub)
+# Update afdian/ko-fi handles anytime once your creator pages are live.
+custom:
+  - https://afdian.com/a/bobochess
+  - https://ko-fi.com/bobochess
+  - https://t.me/vChloem

@@ -32,6 +32,7 @@ import {
   type VipTierId,
 } from '../shared/data/liveOpsCatalog';
 import { RANK_TIERS } from '../shared/core/rankSystem';
+import { COMMUNITY_LINKS } from '../shared/data/communityLinks';
 import './StarlightVaultModal.css';
 
 export type VaultTabId = 'legends' | 'backpack' | 'vip_shop' | 'skins' | 'signin' | 'recharge' | 'rank_rules';
@@ -1471,7 +1472,7 @@ export function StarlightVaultModal({
                       </div>
                       <div className="sv-sponsor-links">
                         <a
-                          href="https://afdian.com/a/bobochess"
+                          href={COMMUNITY_LINKS.afdianUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="sv-sponsor-link is-afdian"
@@ -1479,12 +1480,28 @@ export function StarlightVaultModal({
                           ⚡ 爱发电赞助
                         </a>
                         <a
-                          href="https://ko-fi.com/bobochess"
+                          href={COMMUNITY_LINKS.kofiUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="sv-sponsor-link is-kofi"
                         >
                           ☕ Ko-fi
+                        </a>
+                        <a
+                          href={COMMUNITY_LINKS.telegramSupportUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="sv-sponsor-link is-tg-support"
+                        >
+                          💬 客服 {COMMUNITY_LINKS.telegramSupportHandle}
+                        </a>
+                        <a
+                          href={COMMUNITY_LINKS.telegramGroup}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="sv-sponsor-link is-tg-group"
+                        >
+                          ✈️ 官方玩家大群
                         </a>
                       </div>
                     </div>

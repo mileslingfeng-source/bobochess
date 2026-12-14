@@ -6,11 +6,13 @@
 *Built with Babylon.js · React · TypeScript · Node.js · Colyseus · Docker*
 
 [![Play Live](https://img.shields.io/badge/Play%20Live-bobochess.top-f5c95d?style=for-the-badge&logo=googlechrome&logoColor=081022)](https://bobochess.top)
+[![Telegram Group](https://img.shields.io/badge/Telegram-Official%20Group-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/+CN7vYwbBPEQ0MGEx)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0%20%2B%20Commercial-38bdf8?style=for-the-badge)](LICENSE)
 [![CI Gate](https://img.shields.io/badge/QA%20Tests-84%2F84%20Passing-4ade80?style=for-the-badge)](.github/workflows/ci.yml)
 [![Docker Ready](https://img.shields.io/badge/Docker-1--Command%20Deploy-2496ed?style=for-the-badge&logo=docker&logoColor=white)](docker-compose.yml)
 
 **🌐 Official Live Server / 官方体验服**: **[https://bobochess.top](https://bobochess.top)**
+**✈️ Official Telegram Community / 官方玩家大群**: **[Join Group](https://t.me/+CN7vYwbBPEQ0MGEx)** · **💬 Support & Business / 客服与商业合作**: **[@vChloem](https://t.me/vChloem)**
 
 </div>
 
@@ -70,8 +72,10 @@ BoboChess follows an **Open-Core Dual-Licensing** model to keep the engine open 
 
 Love playing on **[bobochess.top](https://bobochess.top)** or learning from the engine? Support the founder and unlock the exclusive **「星穹创始者 / Astral Founder」** badge on the official server:
 
-- **国内赞助（爱发电）**: `https://afdian.com/a/bobochess` *(配置为你的爱发电主页)*
+- **国内赞助（爱发电）**: `https://afdian.com/a/bobochess`
 - **Global Sponsors**: GitHub Sponsors / Ko-fi (`https://ko-fi.com/bobochess`)
+- **Direct Founder Support & Business (Telegram)**: [@vChloem](https://t.me/vChloem)
+- **Official Player Community (Telegram Group)**: [https://t.me/+CN7vYwbBPEQ0MGEx](https://t.me/+CN7vYwbBPEQ0MGEx)
 
 ---
 

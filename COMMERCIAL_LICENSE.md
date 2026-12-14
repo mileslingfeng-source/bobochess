@@ -18,4 +18,5 @@ You **MUST** purchase a Commercial License if you or your organization intend to
 
 ## Contact for Commercial Licensing
 - Official Live Server: https://bobochess.top
-- Commercial Inquiries: `business@bobochess.top` (or open a private inquiry via the official contact link on `bobochess.top`)
+- Official Telegram Support & Licensing: [@vChloem](https://t.me/vChloem) (`https://t.me/vChloem`)
+- Official Player Community: https://t.me/+CN7vYwbBPEQ0MGEx

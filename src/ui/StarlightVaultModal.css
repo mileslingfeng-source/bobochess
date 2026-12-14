@@ -2420,3 +2420,15 @@
   outline: none;
   border-color: #f5c95d;
 }
+
+.sv-sponsor-link.is-tg-support {
+  background: linear-gradient(135deg, #229ed9, #0284c7);
+  color: #ffffff;
+  border: 1px solid rgba(125, 211, 252, 0.5);
+}
+
+.sv-sponsor-link.is-tg-group {
+  background: linear-gradient(135deg, rgba(245, 201, 93, 0.22), rgba(217, 119, 6, 0.28));
+  color: #fde047;
+  border: 1px solid rgba(245, 201, 93, 0.55);
+}

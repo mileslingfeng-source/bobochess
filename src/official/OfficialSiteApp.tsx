@@ -11,6 +11,7 @@ import {
 } from '../game/LittleLegendPreview3D';
 import { RANK_TIERS } from '../shared/core/rankSystem';
 import { CHAMPION_SKINS } from '../shared/data/championSkins';
+import { COMMUNITY_LINKS } from '../shared/data/communityLinks';
 import './official.css';
 
 interface LiveConfigResp {
@@ -30,12 +31,12 @@ const FEATURED_LEGENDS: LittleLegendSpeciesId[] = [
 ];
 
 const FEATURED_CHAMPIONS = [
-  { id: 'Aatrox', name: '蚀剑·阿托', title: '星蚀古神剑魔 · 5费', tag: '三星灭世重劈' },
-  { id: 'Ahri', name: '九尾·灵狐', title: '九尾妖狐 · 4费', tag: '灵魄突袭法核' },
-  { id: 'Azir', name: '沙皇·阿泽', title: '沙漠皇帝 · 5费', tag: '多沙兵齐刺' },
-  { id: 'Veigar', name: '星魔·维格', title: '星灵大王 · 隐藏5费', tag: '满屏星陨毁灭' },
-  { id: 'Fizz', name: '潮灵·菲泽', title: '潮汐海灵 · 隐藏5费', tag: '三巨鲨吞天' },
-  { id: 'Kaisa', name: '星狩·卡汐', title: '虚空之女 · 4费', tag: '艾卡西亚暴雨' },
+  { id: 'aatrox', name: '蚀剑·阿托', title: '星蚀古神剑魔 · 5费', tag: '三星灭世重劈' },
+  { id: 'ahri', name: '九尾·灵狐', title: '九尾妖狐 · 4费', tag: '灵魄突袭法核' },
+  { id: 'azir', name: '沙皇·阿泽', title: '沙漠皇帝 · 5费', tag: '多沙兵齐刺' },
+  { id: 'veigar', name: '星魔·维格', title: '星灵大王 · 隐藏5费', tag: '满屏星陨毁灭' },
+  { id: 'fizz', name: '潮灵·菲泽', title: '潮汐海灵 · 隐藏5费', tag: '三巨鲨吞天' },
+  { id: 'kaisa', name: '星狩·卡汐', title: '虚空星狩 · 4费', tag: '星雨齐射' },
 ];
 
 export function OfficialSiteApp() {
@@ -261,7 +262,7 @@ export function OfficialSiteApp() {
           {FEATURED_CHAMPIONS.map((c) => (
             <div key={c.id} className="off-champ-card">
               <img
-                src={`https://game.gtimg.cn/images/lol/act/img/champion/${c.id}.png`}
+                src={`/assets/champions/${c.id}.jpg`}
                 alt={c.name}
                 loading="lazy"
               />
@@ -318,6 +319,15 @@ export function OfficialSiteApp() {
           <p>© 2026 金卜卜星穹弈境工作室 · 3D 次世代策略自走棋 · 全端免下载即点即玩</p>
           <div className="off-footer-links">
             <a href="/">进入游戏大厅</a>
+            <a href={COMMUNITY_LINKS.telegramGroup} target="_blank" rel="noopener noreferrer">
+              ✈️ 官方 Telegram 玩家大群
+            </a>
+            <a href={COMMUNITY_LINKS.telegramSupportUrl} target="_blank" rel="noopener noreferrer">
+              💬 官方客服 {COMMUNITY_LINKS.telegramSupportHandle}
+            </a>
+            <a href={COMMUNITY_LINKS.githubRepo} target="_blank" rel="noopener noreferrer">
+              ⭐ GitHub 开源仓库
+            </a>
           </div>
         </div>
       </footer>
