@@ -23472,38 +23472,77 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
   font-size: 11px !important;
 }
 
-/* (3) Larger, More Legible Top-Center Stage & Timer Arch (Fig 6) */
+/* (3) Wider & Slimmer Top-Center Stage & Timer Arch (NEVER overlaps mobile shop!) */
 .tft-center-timer-arch {
-  min-height: 38px !important;
-  padding: 4px 16px !important;
-  gap: 10px !important;
+  min-width: 248px !important;
+  min-height: 28px !important;
+  max-height: 30px !important;
+  padding: 2px 22px !important;
+  gap: 12px !important;
   transform-origin: center top !important;
 }
 
 .tft-center-timer-arch .cta-stage-code {
-  font-size: 15px !important;
+  font-size: 14px !important;
   font-weight: 900 !important;
+  line-height: 1 !important;
 }
 
 .tft-center-timer-arch .cta-clock-digits {
-  font-size: 16px !important;
+  font-size: 14px !important;
   font-weight: 900 !important;
+  line-height: 1 !important;
 }
 
-@media (min-height: 501px) {
+.tft-center-timer-arch .cta-progress-track,
+.tft-center-timer-arch .cta-bar-track {
+  height: 3px !important;
+  margin-top: 1px !important;
+}
+
+@media (min-width: 1025px) and (min-height: 561px) {
   .tft-center-timer-arch {
-    min-height: 44px !important;
-    padding: 5px 22px !important;
+    min-width: 296px !important;
+    min-height: 34px !important;
+    max-height: 36px !important;
+    padding: 3px 28px !important;
+    gap: 14px !important;
   }
   .tft-center-timer-arch .cta-stage-code {
-    font-size: 17px !important;
+    font-size: 16px !important;
   }
   .tft-center-timer-arch .cta-clock-digits {
-    font-size: 18px !important;
+    font-size: 16px !important;
   }
 }
 
-/* (4) Mobile Fullscreen Modals: Smooth Vertical Touch Scrolling (NEVER clip bottom content!) */
+/* (4) Mobile Shop Dock: lower slightly so there is a clean breathing gap below top timer arch */
+@media (orientation: landscape) and (max-width: 1024px),
+       (orientation: landscape) and (max-height: 560px) {
+  .tft-pro-dock > .tft-shop-tray {
+    top: max(50px, calc(env(safe-area-inset-top) + 46px)) !important;
+  }
+}
+
+/* (5) Global Modal Layering Authority: EVERY modal (TeamPlanner, Recipe Book, Settings, Profile, etc.)
+   MUST sit strictly ABOVE top-hud (240), DPS drawer, right player rail, and shop tray! */
+.modal-backdrop,
+.profile-modal-backdrop,
+.mt-modal-backdrop,
+.viral-modal-backdrop,
+.sv-backdrop,
+.social-modal-backdrop,
+.lo-modal-backdrop,
+.news-modal-backdrop,
+.mm-room-overlay,
+.fantasy-chamber-backdrop,
+.auth-portal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1200 !important;
+}
+
+/* (6) Mobile Fullscreen Modals: Smooth Vertical Touch Scrolling (NEVER clip bottom content!) */
 @media (max-width: 1024px), (max-height: 560px) {
   .modal-backdrop > div,
   .profile-modal-backdrop > div,
