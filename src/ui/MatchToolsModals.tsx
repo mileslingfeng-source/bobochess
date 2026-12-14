@@ -465,8 +465,7 @@ export function TeamPlannerModal({
       <div className="mt-modal-card mt-planner-card" onClick={(e) => e.stopPropagation()}>
         <div className="mt-modal-header">
           <div>
-            <div className="mt-kicker">TEAM PLANNER · 阵容推荐与商店高亮</div>
-            <h2 className="gv-heading"><GameIcon name="clipboard" size={18} /> 小队规划器（选定英雄将在商店金框高亮提醒）</h2>
+            <h2 className="gv-heading"><GameIcon name="clipboard" size={17} /> 阵容规划器</h2>
           </div>
           <button type="button" className="pc-close-btn" onClick={onClose}>
             ✕

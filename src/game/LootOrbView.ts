@@ -575,7 +575,8 @@ export class LootOrbManager {
   }
 
   public getOrbCount(): number {
-    return this.orbs.filter((o) => !o.pickedUp).length + this.flyingCoins.length;
+    // Only count real uncollected ground loot orbs (NEVER count airborne gold coins as orbs!)
+    return this.orbs.filter((o) => !o.pickedUp).length;
   }
 
   public getChampionOrbCount(): number {

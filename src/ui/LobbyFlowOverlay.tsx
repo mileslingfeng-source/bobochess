@@ -174,6 +174,19 @@ export function LobbyFlowOverlay({
   const [newsOpen, setNewsOpen] = useState(false);
   const [viralShareOpen, setViralShareOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+
+  // Close Lobby "More" dropdown automatically when clicking anywhere outside
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+    const onOutsidePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || !target.closest('.fl-more-dropdown, .fl-quest-pill')) {
+        setMoreMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onOutsidePointerDown, true);
+    return () => window.removeEventListener('pointerdown', onOutsidePointerDown, true);
+  }, [moreMenuOpen]);
   const [referralWelcomeToast, setReferralWelcomeToast] = useState('');
   const [socialOpen, setSocialOpen] = useState(false);
   const [socialTab, setSocialTab] = useState<SocialTab>('friends');
@@ -1371,7 +1384,6 @@ export function LobbyFlowOverlay({
               <polygon points="378,190 366,183 358,190 366,197" fill="#38bdf8" />
             </svg>
             <div className="mm-circle-inner">
-              <span className="mm-ready-kicker">MATCH FOUND</span>
               <h2 className="mm-ready-title">{modeTitle}</h2>
               <strong className="mm-ready-sec">{rc.secondsRemaining}s</strong>
               <div
@@ -1379,19 +1391,12 @@ export function LobbyFlowOverlay({
                 aria-label={`8人准备进度：${Math.max(0, Math.min(8, 8 - (rc.totalHumans || 0) + (rc.acceptedCount || 0)))}/8 已就绪`}
               >
                 {Array.from({ length: 8 }, (_, idx) => {
-                  // Bots fill the remaining seats and are always ready; each confirmed human lights one more pip.
-                  // This makes the progress genuinely dynamic instead of a fixed "6 lit / 2 dark".
                   const botSeats = Math.max(0, 8 - (rc.totalHumans || 0));
                   const litCount = Math.max(0, Math.min(8, botSeats + (rc.acceptedCount || 0)));
                   const lit = idx < litCount;
                   return <span key={idx} className={`mm-pip ${lit ? 'lit' : ''}`} />;
                 })}
               </div>
-              <span className="mm-ready-progress-hint">
-                {rc.hasAccepted
-                  ? '已就绪 · 等待其他玩家确认'
-                  : `${Math.max(0, Math.min(8, 8 - (rc.totalHumans || 0) + (rc.acceptedCount || 0)))}/8 玩家已就绪 · 等待你确认`}
-              </span>
               <div className="mm-ready-actions">
                 <button
                   type="button"

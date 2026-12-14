@@ -23258,3 +23258,164 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     border: 1px solid rgba(245, 201, 93, 0.45) !important;
   }
 }
+
+
+/* ==========================================================================
+   ROUND 15 AUTHORITY — ALL-MODALS EDGE-TO-EDGE MOBILE FULLSCREEN, CLEAN PLAYER LIST
+   WITHOUT BLACK EDGES/CLIPPING, SLIM DPS PANEL, COMPACT TEAM PLANNER, & TOP MENU Z-INDEX
+   ========================================================================== */
+
+/* (1) Ensure Top HUD & Right Menu Popover ALWAYS sit cleanly ABOVE Right Player Rail! */
+.top-hud {
+  z-index: 240 !important;
+}
+.top-hud-menu-pop {
+  z-index: 320 !important;
+}
+
+/* (2) Clean Player List: NO dirty dark edges, NO clipping when star-up expands leftward! */
+.tft-right-rail {
+  overflow: visible !important;
+  z-index: 38 !important;
+}
+
+.tft-right-rail .tft-hp-ladder {
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+}
+
+.tft-right-rail .tft-hp-ladder .tft-player-pill,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-me,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-opp,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-possible-opp,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-viewing-3d {
+  background: linear-gradient(
+    270deg,
+    rgba(8, 16, 30, 0.44) 0%,
+    rgba(8, 16, 30, 0.14) 60%,
+    transparent 100%
+  ) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tft-right-rail .tft-hp-ladder .tft-player-pill:has(.tp-starup-drawer) {
+  position: relative !important;
+  z-index: 60 !important;
+  width: 178px !important;
+  max-width: 178px !important;
+  margin-left: -66px !important;
+  background: linear-gradient(90deg, rgba(12, 22, 42, 0.94) 0%, rgba(18, 32, 58, 0.88) 100%) !important;
+  border: 1px solid rgba(245, 201, 93, 0.72) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* (3) Slimmer Battle Report (DPS) Panel on Mobile/Narrow Landscape */
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-dps-drawer,
+  .jcc-dps-panel,
+  .tft-right-rail .dps-panel {
+    width: 162px !important;
+    max-width: 162px !important;
+    padding: 6px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* (4) Compact, High-Usability Team Planner Layout (10-slot single row, zero bloated boxes!) */
+.mt-planner-card .mt-modal-header {
+  padding: 8px 14px !important;
+}
+
+.mt-planner-card .mt-planned-strip {
+  padding: 8px 12px !important;
+  gap: 6px !important;
+}
+
+.mt-planner-card .mt-planned-slots {
+  display: grid !important;
+  grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+
+.mt-planner-card .mt-planned-slot {
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 2px !important;
+  border-radius: 8px !important;
+}
+
+.mt-planner-card .mt-planned-slot img {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.mt-planner-card .mt-planned-slot span {
+  font-size: 9px !important;
+}
+
+.mt-planner-card .mt-share-code-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 2px !important;
+}
+
+.mt-planner-card .mt-share-code-bar input {
+  height: 30px !important;
+  font-size: 11px !important;
+}
+
+/* (5) Universal Edge-to-Edge Mobile Fullscreen for EVERY Modal (Profile, Recipes, Lobby, Quests, Mail, Share, Room, Vault, Planner!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .modal-backdrop,
+  .profile-modal-backdrop,
+  .mt-modal-backdrop,
+  .viral-modal-backdrop,
+  .sv-backdrop,
+  .social-modal-backdrop,
+  .lo-modal-backdrop,
+  .news-modal-backdrop,
+  .mm-room-overlay,
+  .fantasy-chamber-backdrop,
+  .auth-portal-backdrop {
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+
+  .modal-backdrop > div,
+  .profile-modal-backdrop > div,
+  .mt-modal-backdrop > div,
+  .viral-modal-backdrop > div,
+  .sv-backdrop > div,
+  .social-modal-backdrop > div,
+  .lo-modal-backdrop > div,
+  .news-modal-backdrop > div,
+  .mm-room-overlay > div,
+  .fantasy-chamber-panel,
+  .lobby-modal,
+  .recipe-modal,
+  .viral-modal-card,
+  .mt-modal-card,
+  .mm-room-shell,
+  .mm-room-card {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Strip redundant English eyebrow kickers globally on compact screens */
+  .mt-kicker,
+  .lo-kicker,
+  .social-kicker {
+    display: none !important;
+  }
+}
