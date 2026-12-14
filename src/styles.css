@@ -23207,3 +23207,56 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     box-shadow: none !important;
   }
 }
+
+
+/* ==========================================================================
+   ROUND 14 AUTHORITY — TFT MOBILE CLEAN SHOP (CARDS ON TOP, ODDS + 2 BUTTONS BELOW)
+   ========================================================================== */
+@media (orientation: landscape) and (max-width: 1024px), (max-height: 560px) {
+  .tft-shop-tray {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 5px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .tft-shop-tray .tft-shop-grid {
+    background: rgba(8, 16, 32, 0.92) !important;
+    border: 1px solid rgba(245, 201, 93, 0.42) !important;
+    border-radius: 10px !important;
+    padding: 5px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .tft-shop-tray .shop-tray-topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    padding: 0 4px !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .tft-shop-tray .shop-tray-topbar .odds-pill-strip {
+    background: rgba(8, 16, 34, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 999px !important;
+    padding: 4px 12px !important;
+  }
+
+  .tft-shop-tray .shop-tray-topbar .tray-icon-bar {
+    gap: 6px !important;
+  }
+
+  .tft-shop-tray .shop-tray-topbar .tray-icon-btn {
+    width: 34px !important;
+    height: 28px !important;
+    border-radius: 999px !important;
+    background: rgba(8, 16, 34, 0.9) !important;
+    border: 1px solid rgba(245, 201, 93, 0.45) !important;
+  }
+}

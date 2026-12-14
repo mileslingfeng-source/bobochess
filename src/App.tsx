@@ -372,8 +372,17 @@ export function App() {
       if (portalDetailOpen && !target.closest('.top-portal-wrap')) {
         setPortalDetailOpen(false);
       }
-      if (oddsTableOpen && !target.closest('.shop-odds-modal, .shop-odds-btn')) {
+      if (oddsTableOpen && !target.closest('.shop-odds-modal, .shop-odds-btn, .odds-pill-wrap')) {
         setOddsTableOpen(false);
+      }
+      if (
+        !shopCollapsed &&
+        (window.innerWidth <= 1024 || window.innerHeight <= 560) &&
+        !target.closest(
+          '.tft-shop-tray, .dock-right-medallions, .dock-left-medallion, .tft-econ-popover, .shop-odds-matrix-popover, .tft-minimized-orbs, .orb-pickup-pill',
+        )
+      ) {
+        setShopCollapsed(true);
       }
       if (pinnedTraitId && !target.closest('.trait-pill, .tft-trait-tooltip')) {
         setPinnedTraitId(null);
@@ -391,6 +400,7 @@ export function App() {
     econTooltipOpen,
     portalDetailOpen,
     oddsTableOpen,
+    shopCollapsed,
     pinnedTraitId,
     hoveredItemId,
   ]);
@@ -3489,10 +3499,10 @@ export function App() {
                     )}
                   </div>
                   <div className="tray-top-tools">
-                    <div className="tray-icon-bar" role="toolbar" aria-label="商店与布阵快捷操作">
+                    <div className="tray-icon-bar" role="toolbar" aria-label="商店快捷操作">
                       <button
                         type="button"
-                        className={`tray-icon-btn ${tft.shopLocked ? 'locked' : ''}`}
+                        className={`tray-icon-btn tray-lock-pill ${tft.shopLocked ? 'locked' : ''}`}
                         onClick={() => engineRef.current?.toggleShopLock()}
                         title={tft.shopLocked ? '已锁定商店（点击或按 L 解锁）' : '锁定商店（保留当前 5 张卡牌，快捷键 L）'}
                         aria-label={tft.shopLocked ? '解锁商店' : '锁定商店'}
@@ -3506,117 +3516,23 @@ export function App() {
                           )}
                         </svg>
                       </button>
-                      {hud.phase === 'prep' && (
-                        <>
-                          <button
-                            type="button"
-                            className="tray-icon-btn"
-                            onClick={() => engineRef.current?.autoArrangePlayerBoard()}
-                            title="一键智能站位（快捷键 A）：坦克战士前排承伤，射手与法师后排安全输出"
-                            aria-label="一键智能站位"
-                          >
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="3" y="4" width="7" height="7" rx="1.5" />
-                              <rect x="14" y="4" width="7" height="7" rx="1.5" />
-                              <rect x="3" y="14" width="7" height="6" rx="1.5" />
-                              <rect x="14" y="14" width="7" height="6" rx="1.5" />
-                            </svg>
-                          </button>
-                          <button
-                            type="button"
-                            className="tray-icon-btn tray-mirror-btn"
-                            onClick={() => engineRef.current?.mirrorBoardFormation()}
-                            title="一键左右镜像站位（快捷键 M）：瞬间反转全队左右阵型，反制刺客与机器人钩子"
-                            aria-label="一键左右镜像站位"
-                          >
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M12 3v18" strokeDasharray="2.5 2.5" />
-                              <path d="M9 8l-5 4 5 4V8z" />
-                              <path d="M15 8l5 4-5 4V8z" />
-                            </svg>
-                          </button>
-                          {tft.boardCount >= 2 && tft.benchCount < 9 && (
-                            <button
-                              type="button"
-                              className="tray-icon-btn"
-                              onClick={() => engineRef.current?.recallAllPlayerBoardUnits()}
-                              title="全员撤回备战席：一键将棋盘上所有弈子收回备战席，方便极速转型"
-                              aria-label="全员撤回备战席"
-                            >
-                              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M12 4v11" />
-                                <path d="M7.5 11.5L12 16l4.5-4.5" />
-                                <path d="M4 19h16" />
-                              </svg>
-                            </button>
-                          )}
-                        </>
-                      )}
-                      {tft.benchCount >= 2 && (
-                        <button
-                          type="button"
-                          className="tray-icon-btn"
-                          onClick={() => engineRef.current?.sortPlayerBench()}
-                          title="整理备战席（快捷键 B）：按星级与费用从左到右整齐排列"
-                          aria-label="整理备战席"
-                        >
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M4 7h16" />
-                            <path d="M4 12h11" />
-                            <path d="M4 17h6" />
-                            <path d="M18 13v7m0 0l-2.5-2.5M18 20l2.5-2.5" />
-                          </svg>
-                        </button>
-                      )}
-                      {tft.benchCount >= 6 && (
-                        <button
-                          type="button"
-                          className="tray-icon-btn is-warn"
-                          onClick={() => engineRef.current?.sellUnwantedBenchOneStars(plannedChampionIds)}
-                          title="一键清理板凳：安全出售无装备且不在阵容规划中的 1★ 备战席打工卡"
-                          aria-label="一键清理板凳"
-                        >
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 6h18" />
-                            <path d="M8 6V4h8v2" />
-                            <path d="M6 6l1 14h10l1-14" />
-                            <path d="M10 11v5m4-5v5" />
-                          </svg>
-                        </button>
-                      )}
                       <button
                         type="button"
-                        className="tray-icon-btn tray-collapse-shop-btn"
-                        onClick={() => setShopCollapsed(true)}
-                        title="收起商店面板（快捷键 S），释放底部棋盘观战视野"
-                        aria-label="收起商店"
+                        className="tray-icon-btn tray-planner-pill"
+                        onClick={() => setPlannerOpen(true)}
+                        title="阵容规划器（快捷键 T）"
+                        aria-label="阵容规划器"
                       >
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M6 9l6 6 6-6" />
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                          <path d="M8 9h8M8 13h8M8 17h5" />
                         </svg>
                       </button>
                     </div>
-                    {tft.matchResult !== 'playing' ? (
+                    {tft.matchResult !== 'playing' && (
                       <button className="tray-cta-btn" onClick={() => setAppScreen('room')}>
                         {tft.matchResult === 'champion' ? '👑 再开' : '🔄 重开'}
                       </button>
-                    ) : (
-                      <span
-                        className={`tray-phase-pill ph-${hud.phase}`}
-                        title={
-                          hud.phase === 'prep'
-                            ? `备战阶段剩余 ${hud.timerSeconds} 秒`
-                            : hud.phase === 'combat'
-                              ? `激战阶段剩余 ${hud.timerSeconds} 秒`
-                              : `结算阶段剩余 ${hud.timerSeconds} 秒`
-                        }
-                      >
-                        {hud.phase === 'prep'
-                          ? `⏳ ${hud.timerSeconds}s`
-                          : hud.phase === 'combat'
-                            ? `⚔️ ${hud.timerSeconds}s`
-                            : `✨ ${hud.timerSeconds}s`}
-                      </span>
                     )}
                   </div>
                 </div>
