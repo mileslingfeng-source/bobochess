@@ -73,14 +73,12 @@ export const LOL_HERO_MEDIA: Record<string, { heroId: number; alias: string }> =
   veigar: { heroId: 45, alias: 'Veigar' },
 };
 
+const PORTRAIT_ASSET_VER = 'orig220';
+
 export function getChampionArtUrls(configId: string): string[] {
   const meta = LOL_HERO_MEDIA[configId];
   if (!meta) return [];
-  return [
-    `/assets/champions/${configId}.jpg`,
-    `https://game.gtimg.cn/images/lol/act/img/skinloading/${meta.heroId}000.jpg`,
-    `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${meta.alias}_0.jpg`,
-  ];
+  return [`/assets/champions/${configId}.jpg?v=${PORTRAIT_ASSET_VER}`];
 }
 
 // Strong in-memory decoded image references so GC never evicts shop card bitmaps mid-match!
@@ -95,7 +93,7 @@ export function preloadAllChampionArt(): void {
   if (artPreloaded || typeof window === 'undefined') return;
   artPreloaded = true;
   for (const key of Object.keys(LOL_HERO_MEDIA)) {
-    const localUrl = `/assets/champions/${key}.jpg`;
+    const localUrl = `/assets/champions/${key}.jpg?v=${PORTRAIT_ASSET_VER}`;
     const img = new Image();
     img.decoding = 'async';
     img.src = localUrl;

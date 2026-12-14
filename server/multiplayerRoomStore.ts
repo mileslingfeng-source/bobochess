@@ -332,7 +332,7 @@ const ROOM_TTL_MS = 30 * 60 * 1000;
 const MATCH_TTL_MS = 90 * 60 * 1000;
 // Modeled after keldaanCommunity/pokemonAutoChess (ALLOWED_GAME_RECONNECTION_TIME & MAX_LOADING_TIME):
 // Give humans generous reconnection grace (45s) and a strict 60s all-players-100% loading barrier!
-const HUMAN_STALE_MS = 45_000;
+const HUMAN_STALE_MS = 18_000;
 const LOADING_GRACE_MS = 60_000;
 
 function generateRoomCode(): string {
@@ -1756,7 +1756,9 @@ export class MultiplayerRoomStore {
           }
         }
         const finishedCount = aliveHumans.filter((h) => h.combatFinishedRound >= match.roundIndex).length;
-        const allHumansFinished = aliveHumans.length > 0 && finishedCount >= aliveHumans.length;
+        // When all real humans are offline/minimized (including 1v7), settle as soon as Bot battles finish
+        // so 1v7 matches progress continuously in real time identically to full-human matches!
+        const allHumansFinished = aliveHumans.length === 0 || finishedCount >= aliveHumans.length;
         const scheduledBots = match.roundScheduledBotBattles.get(match.roundIndex) ?? [];
         const allScheduledBotsSettled = scheduledBots.every((b) => b.settled);
         const allBotsFinished =

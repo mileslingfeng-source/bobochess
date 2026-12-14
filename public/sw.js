@@ -1,6 +1,6 @@
 // 《金卜卜 · 星穹弈境》 Lightweight Production PWA Service Worker
 // Strategy: Cache-First for immutable hashed /assets/* & 3D .glb models; Network-First for HTML & /api/*
-const CACHE_NAME = 'jinbubu-starlight-v4';
+const CACHE_NAME = 'bobochess-starlight-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -474,6 +474,7 @@ export class CombatEngine {
   private cameraShakeBaseTarget: Vector3 | null = null;
   private webglContextLost = false;
   private lowFpsAccum = 0;
+  private tabHiddenAt = 0;
   private tabHiddenSkipNextFrame = false;
   private matchStartTimeMs = Date.now();
   private matchTotalGoldEarned = 0;
@@ -1727,12 +1728,67 @@ export class CombatEngine {
 
           if (isSkillCast) {
             s.mana = 0;
+            const casterPos = new Vector3(s.worldX, 0.45, s.worldZ);
+            const targetPos = new Vector3(target.state.worldX, 0.55, target.state.worldZ);
+            const beh = s.config.skill?.behavior ?? '';
             if (!silent) {
               unit.view.playAnim('cast', 1.15, true);
-              this.scoutVfx.spawnCastBurst(new Vector3(s.worldX, 0.4, s.worldZ), s.team === 'player' ? 'frost' : 'crimson');
+              this.scoutVfx.spawnCastBurst(casterPos, s.team === 'player' ? 'gold' : 'crimson');
+              if (beh.includes('laser') || beh.includes('lux') || beh.includes('beam')) {
+                const len = Math.max(0.01, Math.hypot(dx, dz));
+                this.scoutVfx.spawnFinalSparkBeam(new Vector3(s.worldX, 1.15, s.worldZ), dx / len, dz / len, () => {});
+              } else if (beh.includes('shark') || beh.includes('fizz')) {
+                this.scoutVfx.spawnColossalSharkEruption(targetPos, s.star >= 3 ? 3 : 1, () => {});
+              } else if (beh.includes('meteor') || beh.includes('veigar') || beh.includes('star')) {
+                this.scoutVfx.spawnGiantFallingMeteor(targetPos, s.star >= 3 ? 'gold' : 'void', 0.55, () => {});
+                this.scoutVfx.spawnArcaneExplosion(targetPos, true);
+              } else if (beh.includes('fire') || beh.includes('annie') || beh.includes('brand') || beh.includes('rocket')) {
+                this.scoutVfx.spawnFireExplosion(targetPos, true);
+              } else if (beh.includes('ice') || beh.includes('frost') || beh.includes('glacial') || beh.includes('tomb')) {
+                this.scoutVfx.spawnFrozenTomb(targetPos);
+                this.scoutVfx.spawnFrostImpact(targetPos, true);
+              } else if (beh.includes('heal') || beh.includes('soraka') || beh.includes('sona') || beh.includes('lulu')) {
+                this.scoutVfx.spawnHealWave(casterPos);
+                s.hp = Math.min(s.maxHp, s.hp + Math.round(s.maxHp * 0.16));
+              } else if (beh.includes('shadow') || beh.includes('zed') || beh.includes('mark')) {
+                this.scoutVfx.spawnDeathMarkCross(targetPos);
+                this.scoutVfx.spawnShadowEffect(targetPos, true);
+              } else if (beh.includes('slam') || beh.includes('malphite') || beh.includes('earth')) {
+                this.scoutVfx.spawnMalphiteSlam(targetPos);
+              } else if (beh.includes('spin') || beh.includes('whirl') || beh.includes('cleave') || beh.includes('darius')) {
+                this.scoutVfx.spawnWhirlwindCleave(casterPos);
+              } else if (beh.includes('shield') || s.config.role === 'tank') {
+                this.scoutVfx.spawnShieldSlam(casterPos);
+              } else if (beh.includes('void') || beh.includes('vortex')) {
+                this.scoutVfx.spawnGravityVortex(targetPos, 1.4, 'void');
+                this.scoutVfx.spawnVoidImpact(targetPos);
+              } else if (s.config.role === 'mage' || s.config.role === 'support') {
+                this.scoutVfx.spawnArcaneExplosion(targetPos, true);
+              } else {
+                this.scoutVfx.spawnWhirlwindCleave(targetPos);
+              }
+            }
+            // AoE splash damage to nearby enemies on skill casts so spectated teamfights look & feel authentic
+            for (const other of foes) {
+              if (other === target || !other.state.alive) continue;
+              const od = Math.hypot(other.state.worldX - target.state.worldX, other.state.worldZ - target.state.worldZ);
+              if (od <= 2.4) {
+                const splash = Math.max(10, Math.round(dmg * 0.45));
+                other.state.hp = Math.max(0, other.state.hp - splash);
+                if (!silent) {
+                  other.hitFlashTimer = 0.1;
+                  other.view.setHitFlash(true);
+                  this.emitScoutFloatingPopup(other, splash, 'magic');
+                }
+                if (other.state.hp <= 0) {
+                  other.state.alive = false;
+                  other.deadTimer = 0;
+                  other.view.setDeadVisual(true);
+                }
+              }
             }
           } else {
-            s.mana = Math.min(s.maxMana, s.mana + 12);
+            s.mana = Math.min(s.maxMana, s.mana + 18);
             if (!silent) {
               unit.view.playAnim('attack', 1.15, true);
             }
@@ -1747,12 +1803,12 @@ export class CombatEngine {
               arcHeight: 0.25,
               onArrive: () => {},
             });
-          } else if (!silent) {
+          } else if (!silent && !isSkillCast) {
             this.scoutVfx.spawnMeleeHit(new Vector3(target.state.worldX, 1.1, target.state.worldZ));
           }
 
           target.state.hp = Math.max(0, target.state.hp - dmg);
-          target.state.mana = Math.min(target.state.maxMana, target.state.mana + Math.round(dmg * 0.05));
+          target.state.mana = Math.min(target.state.maxMana, target.state.mana + Math.max(5, Math.round(dmg * 0.08)));
           if (!silent) {
             target.hitFlashTimer = 0.12;
             target.view.setHitFlash(true);
@@ -14689,10 +14745,26 @@ export class CombatEngine {
   };
 
   private handleVisibilityChange = (): void => {
-    if (!document.hidden) {
-      this.tabHiddenSkipNextFrame = true;
-      this.handleResize();
-      if (this.onlineMatchId && this.battleMode === 'tftMatch' && this.matchResult === 'playing' && !this.disposed) {
+    if (document.hidden) {
+      this.tabHiddenAt = Date.now();
+      return;
+    }
+    const hiddenSec =
+      this.tabHiddenAt > 0 ? Math.min(45, Math.max(0, (Date.now() - this.tabHiddenAt) / 1000)) : 0;
+    this.tabHiddenAt = 0;
+    this.tabHiddenSkipNextFrame = true;
+    this.handleResize();
+    if (this.battleMode === 'tftMatch' && this.matchResult === 'playing' && !this.disposed) {
+      // Catch up local combat simulation for the exact wall-clock seconds spent minimized/backgrounded
+      // so 1v7 & 8-human matches NEVER behave like a paused single-player game!
+      if (this.phase === 'combat' && hiddenSec >= 1.0) {
+        const steps = Math.min(600, Math.floor(hiddenSec / 0.05));
+        for (let i = 0; i < steps; i++) {
+          if (this.phase !== 'combat' || this.disposed) break;
+          this.tick(0.05);
+        }
+      }
+      if (this.onlineMatchId) {
         void onlineClient.syncServerClock(2);
         this.onlineSyncBusy = false;
         void this.syncOnlineMatchState();

@@ -22919,3 +22919,61 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     font-size: 10px !important;
   }
 }
+
+
+/* ==========================================================================
+   ROUND 11 AUTHORITY — PC/PAD/MOBILE UNIFIED TRANSPARENT PLAYER VEIL
+   + MOBILE MULTI-COLUMN NON-SCROLLING ITEM FORGE WITH CLEAN BREATHING GAPS
+   ========================================================================== */
+
+/* (1) Global PC + Pad + Mobile Transparent Player Pill Veil (fixes PC/Pad solid dark cards!) */
+.tft-right-rail .tft-hp-ladder,
+.tft-right-rail .tft-hp-ladder .tft-player-pill,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-me,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-opp,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-possible-opp,
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-viewing-3d {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.tft-right-rail .tft-hp-ladder .tft-player-pill:hover,
+.tft-right-rail .tft-hp-ladder .tft-player-pill:has(.tp-starup-drawer),
+.tft-right-rail .tft-hp-ladder .tft-player-pill.is-expanded-mobile {
+  background: linear-gradient(90deg, rgba(10, 18, 34, 0.72), rgba(14, 24, 46, 0.86)) !important;
+  border-color: rgba(236, 198, 108, 0.42) !important;
+}
+
+/* (2) Mobile Landscape Left Item Forge: NO scrollbar, clean 6px gaps, auto-wrap into multiple columns! */
+@media (orientation: landscape) and (max-width: 1024px), (max-height: 560px) {
+  .tft-left-rail .tft-item-forge,
+  .tft-left-rail .tft-item-forge.mobile-expanded,
+  .tft-left-rail .tft-item-forge.is-open {
+    width: max-content !important;
+    max-width: 160px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 4px !important;
+  }
+
+  .tft-left-rail .tft-item-forge .forge-grid {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-template-rows: repeat(6, 34px) !important;
+    grid-auto-columns: 34px !important;
+    gap: 6px !important;
+    width: max-content !important;
+    max-height: none !important;
+    overflow: visible !important;
+    align-content: start !important;
+    justify-content: start !important;
+  }
+
+  .tft-left-rail .tft-item-forge .forge-grid .forge-slot {
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+  }
+}

@@ -262,7 +262,7 @@ export function OfficialSiteApp() {
           {FEATURED_CHAMPIONS.map((c) => (
             <div key={c.id} className="off-champ-card">
               <img
-                src={`/assets/champions/${c.id}.jpg`}
+                src={`/assets/champions/${c.id}.jpg?v=orig220`}
                 alt={c.name}
                 loading="lazy"
               />
