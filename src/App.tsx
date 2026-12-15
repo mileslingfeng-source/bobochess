@@ -482,9 +482,7 @@ export function App() {
   });
   const [isMobileLandscape, setIsMobileLandscape] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return window.matchMedia(
-      '(max-height: 520px) and (orientation: landscape), (max-width: 960px) and (orientation: landscape)',
-    ).matches;
+    return window.matchMedia('(max-height: 560px), (max-width: 1024px)').matches;
   });
   const [portalWarpActive, setPortalWarpActive] = useState(false);
   const prevCarouselActiveRef = useRef(false);
@@ -886,9 +884,7 @@ export function App() {
   // Track mobile landscape viewport & auto-hide shop when combat starts / auto-show when prep starts!
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia(
-      '(max-height: 520px) and (orientation: landscape), (max-width: 960px) and (orientation: landscape)',
-    );
+    const mq = window.matchMedia('(max-height: 560px), (max-width: 1024px)');
     const sync = () => setIsMobileLandscape(mq.matches);
     sync();
     mq.addEventListener?.('change', sync);
