@@ -5774,9 +5774,12 @@ export class CombatEngine {
   ): { uid: string; configId: string; name: string; star: 1 | 2 | 3; items: ItemId[]; cannotEquipItems?: boolean } | null {
     if (this.carousel.isActive() || this.lobbyShowcaseActive) return null;
     const rect = this.canvas.getBoundingClientRect();
-    const localX = clientX - rect.left;
-    const localY = clientY - rect.top;
-    if (localX < 0 || localY < 0 || localX > rect.width || localY > rect.height) return null;
+    const isCssRotated = document.documentElement.classList.contains('force-landscape-rot');
+    const localX = isCssRotated ? clientY - rect.top : clientX - rect.left;
+    const localY = isCssRotated ? rect.right - clientX : clientY - rect.top;
+    const maxW = isCssRotated ? rect.height : rect.width;
+    const maxH = isCssRotated ? rect.width : rect.height;
+    if (localX < 0 || localY < 0 || localX > maxW || localY > maxH) return null;
 
     // IMPORTANT: Babylon's `scene.createPickingRay` expects CSS canvas logical coordinates (matching `scene.pointerX/Y`),
     // NOT multiplied by `getRenderWidth() / rect.width` (which caused severe offset on Mobile/iPad Retina DPR!).
@@ -8576,6 +8579,12 @@ export class CombatEngine {
 
     this.scene.onPointerObservable.add((pointerInfo) => {
       if (this.pinchActive) return;
+      if (document.documentElement.classList.contains('force-landscape-rot') && pointerInfo.event) {
+        const pe = pointerInfo.event as PointerEvent;
+        const rect = this.canvas.getBoundingClientRect();
+        this.scene.pointerX = pe.clientY - rect.top;
+        this.scene.pointerY = rect.right - pe.clientX;
+      }
       if (pointerInfo.type === PointerEventTypes.POINTERDOWN) {
         this.sound.unlock();
         const evt = pointerInfo.event as PointerEvent;

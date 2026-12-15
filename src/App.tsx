@@ -1152,6 +1152,34 @@ export function App() {
   }, [hud.stageLabel, tft.roundTitle, hud.phase]);
   const scheduledOppPlayer = tft.lobbyPlayers.find((p) => p.isCurrentOpponent && !p.isHuman) ?? null;
 
+  // Pure Forced-Landscape Mode: NEVER show a rotate-phone gate screen!
+  // On mobile portrait viewports, immediately rotate #root 90deg clockwise into a true full-bleed landscape stage
+  // (like a native landscape game app) and silently request hardware landscape lock on first touch when supported.
+  useEffect(() => {
+    const syncForcedLandscape = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobilePortrait = h > w && w <= 920;
+      document.documentElement.classList.toggle('force-landscape-rot', isMobilePortrait);
+    };
+    syncForcedLandscape();
+    window.addEventListener('resize', syncForcedLandscape);
+    window.addEventListener('orientationchange', syncForcedLandscape);
+    const trySilentOrientationLock = () => {
+      const ori = (screen as Screen & { orientation?: { lock?: (mode: string) => Promise<void> } }).orientation;
+      if (ori && typeof ori.lock === 'function') {
+        ori.lock('landscape').catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', trySilentOrientationLock, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('resize', syncForcedLandscape);
+      window.removeEventListener('orientationchange', syncForcedLandscape);
+      window.removeEventListener('pointerdown', trySilentOrientationLock);
+      document.documentElement.classList.remove('force-landscape-rot');
+    };
+  }, []);
+
   // Circular XP progress calculation for the TFT bottom-left XP Medallion
   const xpCircumference = 2 * Math.PI * 33;
   const xpRatio = tft.xpToNext > 0 ? Math.min(1, tft.xp / tft.xpToNext) : 1;
@@ -1160,17 +1188,6 @@ export function App() {
   return (
     <div className="game-shell">
       <canvas ref={canvasRef} className="game-canvas" />
-
-      <div className="portrait-warning">
-        <div className="portrait-rotate-icon">📱↻</div>
-        <h2>请横屏游玩《金卜卜 · 星穹弈境》</h2>
-        <p>
-          请关闭竖屏锁定并横向旋转手机，即可获得完整商店、羁绊、装备拖拽与 3D 棋盘体验。
-        </p>
-        <button className="btn btn-gold" onClick={() => void handleTryLandscapeFullscreen()}>
-          ⛶ 一键全屏横屏游玩
-        </button>
-      </div>
 
       {/* Default 3D Little Legend Lobby -> 8-Player Room -> 8-Card LoL/TFT Loading Screen */}
       <LobbyFlowOverlay

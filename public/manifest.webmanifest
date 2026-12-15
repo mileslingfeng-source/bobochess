@@ -1,7 +1,7 @@
 {
   "name": "金卜卜 · 星穹弈境",
   "short_name": "星穹弈境",
-  "description": "3D 策略自走棋 · 60位英雄 · 68件奥恩神器与光明武器 · 8人全服排位",
+  "description": "3D 策略自走棋 · 62位英雄 · 68件星锻神器与光明武器 · 8人全服排位",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "fullscreen",

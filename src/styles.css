@@ -23889,3 +23889,59 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     font-size: 13.5px !important;
   }
 }
+
+/* ==========================================================================
+   ROUND 18 AUTHORITY — PURE FORCED-LANDSCAPE APP MODE (ZERO ROTATE PROMPT!)
+   Opens directly into a crisp full-bleed landscape stage even when phone is
+   held vertically, matching native landscape mobile games.
+   ========================================================================== */
+.portrait-warning {
+  display: none !important;
+}
+
+html.force-landscape-rot,
+html.force-landscape-rot body {
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #071124 !important;
+}
+
+html.force-landscape-rot #root {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  transform: rotate(90deg) translateY(-100%) !important;
+  transform-origin: top left !important;
+  overflow: hidden !important;
+}
+
+html.force-landscape-rot .game-shell,
+html.force-landscape-rot .game-canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+html.force-landscape-rot .modal-backdrop > div,
+html.force-landscape-rot .profile-modal-backdrop > div,
+html.force-landscape-rot .mt-modal-backdrop > div,
+html.force-landscape-rot .viral-modal-backdrop > div,
+html.force-landscape-rot .sv-backdrop > div,
+html.force-landscape-rot .social-modal-backdrop > div,
+html.force-landscape-rot .lo-modal-backdrop > div,
+html.force-landscape-rot .news-modal-backdrop > div,
+html.force-landscape-rot .mm-room-overlay > div,
+html.force-landscape-rot .fantasy-chamber-panel,
+html.force-landscape-rot .lobby-modal,
+html.force-landscape-rot .recipe-modal,
+html.force-landscape-rot .viral-modal-card,
+html.force-landscape-rot .mt-modal-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+}
