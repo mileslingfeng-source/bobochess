@@ -24075,3 +24075,158 @@ html.force-landscape-rot .mm-room-controls {
     left: 46.5% !important;
   }
 }
+
+/* ==========================================================================
+   ROUND 20 AUTHORITY — 7-ITEM MOBILE & FORCED-LANDSCAPE POLISH
+   (1) Proportional lobby announcement text, (2) 0ms forced-landscape preloader,
+   (3) Single-line .fl-lp-badge, (4) Compact Room 4x2 seats + right chat room,
+   (5) Bounded lobby chat drawer, (6) Centered 4x2 loading cards, (7) Crisp Anvil 3-choice
+   ========================================================================== */
+
+/* (1) Proportional Lobby Announcement Bar Font Size */
+.fl-ann-marquee span {
+  font-size: 11.5px !important;
+  line-height: 1.25 !important;
+  font-weight: 600 !important;
+}
+.fl-ann-badge {
+  font-size: 10.5px !important;
+  padding: 2px 7px !important;
+}
+
+/* (3) Lobby Bottom-Left Rank Card LP Badge: strictly single-line pill, never wrap '25\nLP' */
+.fl-lp-badge {
+  white-space: nowrap !important;
+  width: auto !important;
+  min-width: max-content !important;
+  height: auto !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  flex-shrink: 0 !important;
+}
+
+/* (4) Mobile Room Layout: compact 4x2 player cards on left + visible Chat Room on right! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .chamber-room-body,
+  .mm-room-main,
+  .chamber-room-grid-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .chamber-room-seats-col,
+  .mm-seats-grid {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+  .chamber-seat-card {
+    padding: 5px 6px !important;
+    min-height: 0 !important;
+    max-height: 92px !important;
+  }
+  .chamber-room-chat-right {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 192px !important;
+    min-width: 172px !important;
+    max-width: 210px !important;
+    flex-shrink: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .chamber-room-chat-right .lobby-chat-drawer.is-room-inline {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+
+  /* (5) Floating Lobby Global Chat Drawer: bounded height, never overflows top of viewport */
+  .lobby-chat-drawer:not(.is-room-inline) {
+    position: fixed !important;
+    left: 10px !important;
+    bottom: 56px !important;
+    top: auto !important;
+    width: min(310px, 50%) !important;
+    height: min(225px, calc(100% - 108px)) !important;
+    max-height: calc(100% - 108px) !important;
+    z-index: 420 !important;
+  }
+
+  /* (6) 4x2 Match Loading Screen: 100% stage-relative height (fixes 100dvh overflow in force-landscape-rot!) */
+  .fantasy-loading-screen.is-tft-4x2 {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 10px 14px 28px !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  .loading-portrait-grid.is-tft-4x2-grid {
+    width: min(740px, 94%) !important;
+    height: calc(100% - 34px) !important;
+    max-height: calc(100% - 34px) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .lp-tft-card {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  /* (7) Radiant / Artifact Weapon Anvil 3-Choice Modal: balanced proportions on narrow/rotated mobile */
+  .sp-ceremony-backdrop.anvil-ceremony {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 8px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .sp-anvil-stage {
+    width: min(700px, 96%) !important;
+    max-height: 96% !important;
+    gap: 6px !important;
+  }
+  .sp-anvil-stage .sp-ceremony-header {
+    padding: 2px 0 !important;
+    margin-bottom: 2px !important;
+  }
+  .sp-anvil-stage .sp-ceremony-header h2 {
+    font-size: 14px !important;
+  }
+  .mt-anvil-grid {
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .mt-anvil-card {
+    padding: 8px 10px !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+  }
+  .mt-anvil-card .mt-anvil-desc {
+    font-size: 10.5px !important;
+    line-height: 1.3 !important;
+    -webkit-line-clamp: 3 !important;
+  }
+}
+
+/* Preloader splash screen fills rotated landscape stage cleanly from 0ms */
+html.force-landscape-rot .first-visit-preloader,
+html.force-landscape-rot .fvp-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}

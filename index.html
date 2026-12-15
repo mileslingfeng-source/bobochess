@@ -32,6 +32,17 @@
     <meta name="twitter:description" content="62位英雄 · 8人真人联机 · 免下载即开即玩，点链接加入立领新人豪礼！" />
     <meta name="twitter:image" content="https://bobochess.top/share-poster.jpg" />
     <title>BoboChess · 星穹弈境 — 3D 策略自走棋</title>
+    <script>
+      (function () {
+        function syncForcedLandscape() {
+          var isMobPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 920;
+          document.documentElement.classList.toggle('force-landscape-rot', isMobPortrait);
+        }
+        syncForcedLandscape();
+        window.addEventListener('resize', syncForcedLandscape);
+        window.addEventListener('orientationchange', syncForcedLandscape);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

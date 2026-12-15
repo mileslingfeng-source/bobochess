@@ -284,6 +284,20 @@ export function LobbyChatDock({
   const [err, setErr] = useState('');
   const [sending, setSending] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const dockRef = useRef<HTMLDivElement | null>(null);
+
+  // Auto-close floating lobby chat drawer when clicking/tapping anywhere outside
+  useEffect(() => {
+    if (inline || !expanded) return;
+    const onOutsidePointerDown = (e: PointerEvent) => {
+      if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
+        setExpanded(false);
+        setEmojiOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutsidePointerDown, true);
+    return () => document.removeEventListener('pointerdown', onOutsidePointerDown, true);
+  }, [inline, expanded]);
 
   useEffect(() => {
     let active = true;
@@ -341,7 +355,7 @@ export function LobbyChatDock({
   }
 
   return (
-    <div className={`lobby-chat-drawer ${inline ? 'is-room-inline' : ''}`}>
+    <div ref={dockRef} className={`lobby-chat-drawer ${inline ? 'is-room-inline' : ''}`}>
       <div className="lcd-head">
         <span className="gv-inline"><GameIcon name="chat" size={14} color="#72e8ff" /> {title}</span>
         {!inline && (
