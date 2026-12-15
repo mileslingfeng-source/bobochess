@@ -85,7 +85,7 @@ body,
   padding: 24px;
 }
 
-@media (max-width: 680px) and (orientation: portrait) {
+@media (max-width: 0px) {
   .portrait-warning {
     display: flex;
   }
@@ -667,7 +667,7 @@ body,
 }
 
 /* Compact mobile landscape adjustments */
-@media (max-height: 460px) {
+@media (max-height: 460px), (orientation: portrait) and (max-width: 460px) {
   .left-panel {
     width: 184px;
     top: 50px;
@@ -6025,7 +6025,7 @@ body,
   font-size: 10px;
 }
 
-@media (max-height: 520px), (max-width: 960px) {
+@media (max-height: 520px), (orientation: portrait) and (max-width: 520px), (max-width: 960px) {
   .online-sync-wait-pill {
     top: 38px;
     padding: 3px 11px;
@@ -8146,7 +8146,7 @@ body,
   45%, 65% { transform: rotate(-90deg); }
 }
 
-@media (orientation: portrait) and (max-width: 920px) {
+@media (max-width: 0px) {
   .portrait-warning {
     display: flex !important;
   }
@@ -8513,7 +8513,7 @@ body,
 }
 
 /* Fix 844x390 Mobile Horizontal Landscape Lobby Spacing (Zero Overlap!) */
-@media (max-height: 520px), (max-width: 960px) {
+@media (max-height: 520px), (orientation: portrait) and (max-width: 520px), (max-width: 960px) {
   .fl-bottom-left {
     transform: scale(0.72);
     left: max(8px, env(safe-area-inset-left));
@@ -9818,7 +9818,7 @@ body,
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
 
-@media (max-height: 520px) {
+@media (max-height: 520px), (orientation: portrait) and (max-width: 520px) {
   .fl-announcement-bar { top: 48px; padding: 3px 10px; font-size: 11px; }
   .lobby-chat-pill { bottom: 78px; left: 12px; padding: 4px 10px; font-size: 11px; }
   .lobby-chat-drawer { bottom: 78px; left: 12px; width: 270px; }
@@ -9956,7 +9956,7 @@ body,
    ULTRA-COMPACT MOBILE LANDSCAPE OVERRIDES (iPhone Safari 844x310 ~ 932x430)
    Fixes all 4 landscape screenshots: Lobby, Room, 8-Card Loading & In-Match HUD!
    ========================================================================= */
-@media (max-height: 460px) {
+@media (max-height: 460px), (orientation: portrait) and (max-width: 460px) {
   /* 1. Lobby Top Bar: single crisp non-wrapping row within safe areas */
   .fl-top-bar {
     height: 38px;
@@ -10377,7 +10377,7 @@ body,
    ADAPTIVE NON-CLIPPING HERO INSPECTOR + COMPACT COLLAPSED SHOP +
    AUTHENTIC 《金铲铲之战》 SPLIT SHOP (TOP) & XP/REROLL/GOLD ORBS (BOTTOM)
    ========================================================================= */
-@media (max-height: 520px), (max-width: 960px) {
+@media (max-height: 520px), (orientation: portrait) and (max-width: 520px), (max-width: 960px) {
   /* 0. Compact Non-Occluding Mobile Unit Health Bars (keeps 3D heroes clearly visible even in 7v7 fights!) */
   .unit-bar-anchor {
     gap: 1px !important;
@@ -11115,7 +11115,7 @@ body,
   cursor: pointer;
 }
 
-@media (max-height: 520px) {
+@media (max-height: 520px), (orientation: portrait) and (max-width: 520px) {
   .onboarding-guide-pill { display: none; }
   .lo-signin-grid { grid-template-columns: repeat(4, 1fr); }
   .lo-titles-grid { grid-template-columns: repeat(2, 1fr); }
@@ -12332,7 +12332,7 @@ body,
 }
 
 /* #36: Mobile Landscape Responsive Ergonomics for New Controls */
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   .tray-mirror-btn {
     padding: 2px 6px !important;
     font-size: 10px !important;
@@ -12383,7 +12383,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
   font-size: 9.5px;
 }
 
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   .tft-right-rail {
     gap: 3px !important;
     top: 34px !important;
@@ -16884,9 +16884,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
   .fl-secondary-row {
     gap: 4px;
   }
-  .fl-join-pill {
-    display: none;
-  }
+  .fl-join-pill { display: flex !important; }
 
   /* Full-bleed responsive modals on mobile phones */
   .lobby-modal,
@@ -22297,7 +22295,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
 }
 
 /* ---- (A2) Portrait phones: pure width-driven 4x2, compact captions ---- */
-@media (orientation: portrait) and (max-width: 600px) {
+@media (max-width: 0px) {
   .fantasy-loading-screen.is-tft-4x2 {
     padding: 10px 8px calc(30px + env(safe-area-inset-bottom, 0px)) !important;
     justify-content: center !important;
@@ -22425,7 +22423,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
 }
 
 /* Short landscape phones: reserve bottom clearance for orb-pickup-pill above gold/reroll so 8th player is never overlapped */
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   .tft-right-rail {
     bottom: 92px !important;
   }
@@ -22486,7 +22484,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
 }
 
 /* (6) Left item tray: max 8 items per column on mobile phone; Pad (min-height:600px) & PC stay 10 */
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   .tft-left-rail .tft-item-forge .forge-grid {
     display: grid !important;
     grid-auto-flow: column !important;
@@ -22695,7 +22693,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
 }
 
 /* (B) PC & Pad (min-height: 501px): push Left & Right rails cleanly BELOW top bar */
-@media (min-height: 501px) {
+@media (orientation: landscape) and (min-height: 501px) {
   .tft-left-rail,
   .tft-right-rail {
     top: max(60px, calc(env(safe-area-inset-top, 0px) + 54px)) !important;
@@ -22731,7 +22729,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
   width: 74px !important;
   height: 74px !important;
 }
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   .tft-minimized-orbs .tmo-orb {
     width: 60px !important;
     height: 60px !important;
@@ -22742,7 +22740,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
    - Mobile short landscape (max-height: 500px): bottom-center below bench
    - PC & Pad (min-height: 501px) + Shop OPEN: bottom-right ABOVE refresh & gold buttons (Fig 5)
    - PC & Pad (min-height: 501px) + Shop COLLAPSED: bottom-right to the LEFT of expand-shop orb (Fig 6) */
-@media (min-height: 501px) {
+@media (orientation: landscape) and (min-height: 501px) {
   .orb-pickup-pill.is-shop-open {
     left: auto !important;
     right: max(16px, env(safe-area-inset-right, 0px)) !important;
@@ -22913,7 +22911,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
   letter-spacing: 0.04em !important;
   cursor: pointer !important;
 }
-@media (max-height: 500px) {
+@media (max-height: 500px), (orientation: portrait) and (max-width: 500px) {
   .top-hud-menu-pop.thmp-hextech-panel {
     width: 252px !important;
     padding: 9px !important;
@@ -23027,7 +23025,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
   display: none !important;
 }
 
-@media (min-height: 501px) {
+@media (orientation: landscape) and (min-height: 501px) {
   /* Hide the screen-edge fixed pill when shop is open on PC/Pad so only the dock-anchored one renders */
   .orb-pickup-pill.is-shop-open:not(.is-dock-anchored) {
     display: none !important;
@@ -24016,4 +24014,64 @@ html.force-landscape-rot .mm-room-mode-bar,
 html.force-landscape-rot .mm-room-controls {
   padding: 4px 8px !important;
   gap: 6px !important;
+}
+
+/* ==========================================================================
+   ROUND 19 AUTHORITY — IDENTICAL FORCED-LANDSCAPE & HARDWARE-LANDSCAPE UX +
+   VISIBLE JOIN-ROOM PILL + SINGLE-LINE LOBBY RANK CARD + ZERO SHOP OVERLAP
+   ========================================================================== */
+@media (max-width: 1024px), (max-height: 560px) {
+  .fl-secondary-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .fl-join-pill {
+    display: flex !important;
+    flex-shrink: 0 !important;
+    align-items: center !important;
+    padding: 2px 3px 2px 7px !important;
+    gap: 4px !important;
+  }
+  .fl-join-pill input {
+    width: 74px !important;
+    font-size: 10px !important;
+  }
+  .fl-join-pill button {
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  .fl-room-cta-btn {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Lobby bottom-left rank card: single-line tier & LP pill (NEVER wrap '25 LP' to 2 lines!) */
+  .fl-career-card,
+  .fl-rank-card {
+    padding: 7px 10px !important;
+    gap: 8px !important;
+    max-width: 248px !important;
+  }
+  .fl-career-card *,
+  .fl-rank-card * {
+    white-space: nowrap !important;
+  }
+  .fl-rank-lp,
+  .fl-lp-pill,
+  .fl-career-card .lp-pill,
+  .fl-career-card span {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Narrow non-fullscreen mobile shop (620px-780px): fit cleanly between left items & right player rail */
+  .tft-pro-dock > .tft-shop-tray {
+    width: min(540px, calc(100% - 170px)) !important;
+    max-width: calc(100% - 170px) !important;
+    left: 46.5% !important;
+  }
 }
