@@ -4,7 +4,20 @@
 
 ---
 
-## v2.2.0 — 2026-12-15（当前线上稳定版 · 100% 版权清零商业合规 + 全套原创星穹美术/音效 + Open-Core 开源护城河）
+## v2.3.0 — 2026-12-15（三端深度打磨 + 3D 集结大厅房间 + AAA 双端结算 + 全量交互质检门禁）
+
+- **3D 集结大厅与房主匹配体系升级**：
+  - 专属 16:9 集结大厅场景 [room_gathering_hall.jpg](file:///c:/aicodex/supperzizouqi/public/assets/images/arenas/room_gathering_hall.jpg) 上线，隐藏大厅圆盘底座并校准 3D 透视相机；新增 `clampRoomFloorPoint` 严格贴合地板与墙根交界线，杜绝小小英雄踩墙或悬空；新增 60 FPS 头顶实时聊天气泡（`showRoomSpeechBubble`）。
+  - 房主免准备直控开局、未满 8 人纯真人房间支持集体进入匹配 / 排位 / 双倍快乐全模式；新增服务端 + 客户端双端铁律：房间一旦添加任意 AI 席位即禁用排位赛且不进入公开真人匹配；房间 AI 下拉菜单支持点击空白自动收起。
+- **三端（PC / Pad / Mobile）专业级界面与交互重构**：
+  - **结算界面双端差异化设计**：移动端四周留白居中收拢，PC 端升级为 1160px 居中双栏战绩总览面板（左侧 8 人完整阵容排行 + 右侧本局名次/胜点/关键指标/羁绊/MVP + 金框「再玩一次」主按钮）。
+  - **商店与局内 HUD 体验精修**：商店卡牌英雄名与羁绊名强制单行防折行；左侧羁绊/装备切换彻底互斥且自动清理选中装备态；战斗/观战切至战报后全程保留不再自动跳回玩家列表；统一移动端展开/收起态左下角「购买经验」按钮像素样式；消耗品数量角标去实心底板改为右下角极小透明描边白字；替换金色双生棱镜英雄复制器图标 [consumable-duplicator-gold.jpg](file:///c:/aicodex/supperzizouqi/public/assets/images/ui-icons/consumable-duplicator-gold.jpg)。
+  - **淘汰后观战无缝退回结算**：修复 `startSpectateMatch` 保留原 `matchResult`，新增 `exitPostEliminationSpectateToSummary()`，观战中点击设置「返回结算」或右下角返回钮均可无缝退回当时的对局结算画面。
+  - **合规与移动端专项**：新增官方 Telegram 社群入口与 [LobbyComplianceModal.tsx](file:///c:/aicodex/supperzizouqi/src/ui/LobbyComplianceModal.tsx)（客服 `@vChloem`、青少年保护、隐私协议、关于我们）；修复 iOS Safari PWA 冷启动底部黑边与北京时间（UTC+8）每日签到重置；全面落地 `QA-08` 布局隔离自动化回归门禁（**7 套件 / 86 项单测 100% 通过**）。
+
+---
+
+## v2.2.0 — 2026-12-15（100% 版权清零商业合规 + 全套原创星穹美术/音效 + Open-Core 开源护城河）
 
 - **全量视觉与音频资产 100% 原创/CC0 合规化**：
   - 62 张原创《星穹弈境》英雄立绘全部重绘并压缩优化为 `384×384` 高清 JPEG（总计 `2.19 MB`，单张 ~35 KB）；

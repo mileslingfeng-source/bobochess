@@ -248,7 +248,6 @@ export function App() {
   }, [hud.tft.spectatedPlayerId, hud.tft.spectating]);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [dpsOpen, setDpsOpen] = useState(false);
-  const prevPhaseForDpsRef = useRef<string | null>(null);
   const [dpsTab, setDpsTab] = useState<'damage' | 'taken' | 'heal'>('damage');
   const [dpsScope, setDpsScope] = useState<'current' | 'last'>('current');
   const [recipeOpen, setRecipeOpen] = useState(false);
@@ -280,50 +279,6 @@ export function App() {
     ItemId | 'magnetic_remover' | 'item_reforger' | 'champion_duplicator' | 'lesser_champion_duplicator' | null
   >(null);
   const [hoveredItemAnchor, setHoveredItemAnchor] = useState<{ left: number; top: number } | null>(null);
-  const [batteryInfo, setBatteryInfo] = useState<{ level: number; charging: boolean; supported: boolean }>({
-    level: 1,
-    charging: false,
-    supported: false,
-  });
-
-  useEffect(() => {
-    const nav = navigator as Navigator & {
-      getBattery?: () => Promise<{
-        level: number;
-        charging: boolean;
-        addEventListener: (ev: string, fn: () => void) => void;
-        removeEventListener: (ev: string, fn: () => void) => void;
-      }>;
-    };
-    if (typeof nav.getBattery !== 'function') return;
-    let alive = true;
-    let batRef: Awaited<ReturnType<NonNullable<typeof nav.getBattery>>> | null = null;
-    const syncBat = () => {
-      if (!alive || !batRef) return;
-      setBatteryInfo({
-        level: Math.max(0.05, Math.min(1, Number(batRef.level ?? 1))),
-        charging: Boolean(batRef.charging),
-        supported: true,
-      });
-    };
-    void nav
-      .getBattery()
-      .then((bat) => {
-        if (!alive) return;
-        batRef = bat;
-        syncBat();
-        bat.addEventListener('levelchange', syncBat);
-        bat.addEventListener('chargingchange', syncBat);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-      if (batRef) {
-        batRef.removeEventListener('levelchange', syncBat);
-        batRef.removeEventListener('chargingchange', syncBat);
-      }
-    };
-  }, []);
   const [xpOddsHover, setXpOddsHover] = useState(false);
   const [hoveredAugId, setHoveredAugId] = useState<AugmentId | null>(null);
   const [shopPreviewCard, setShopPreviewCard] = useState<{
@@ -346,6 +301,7 @@ export function App() {
   const [portalDetailOpen, setPortalDetailOpen] = useState(false);
   const [emoteWheelOpen, setEmoteWheelOpen] = useState(false);
   const [inMatchChatOpen, setInMatchChatOpen] = useState(false);
+  const [topLeftToolsExpanded, setTopLeftToolsExpanded] = useState(false);
 
   // Universal click-outside dismissal for ALL in-match popups/drawers (emote, chat, menu, econ, portal, item/trait tooltips)
   useEffect(() => {
@@ -384,8 +340,9 @@ export function App() {
       ) {
         setShopCollapsed(true);
       }
-      if (pinnedTraitId && !target.closest('.trait-pill, .tft-trait-tooltip')) {
+      if (pinnedTraitId && !target.closest('.trait-pill, .tft-trait-tooltip, .ttt-champ-detail-pop')) {
         setPinnedTraitId(null);
+        setHoveredTraitChampId(null);
       }
       if (hoveredItemId && !target.closest('.forge-slot, .tft-item-tooltip')) {
         setHoveredItemId(null);
@@ -404,7 +361,9 @@ export function App() {
     pinnedTraitId,
     hoveredItemId,
   ]);
-  const [combatStartBannerVisible, setCombatStartBannerVisible] = useState(false);
+  const [bugFeedbackOpen, setBugFeedbackOpen] = useState(false);
+  const [bugFeedbackText, setBugFeedbackText] = useState('');
+  const [bugFeedbackBusy, setBugFeedbackBusy] = useState(false);
   const [starUpToasts, setStarUpToasts] = useState<
     Array<{ id: string; playerId: string; configId: string; heroName: string; star: 2 | 3; cost: number }>
   >([]);
@@ -898,10 +857,7 @@ export function App() {
   useEffect(() => {
     if (appScreen !== 'match') return;
     if (hud.phase === 'combat') {
-      setCombatStartBannerVisible(true);
-      const t = window.setTimeout(() => setCombatStartBannerVisible(false), 1350);
       if (isMobileLandscape) setShopCollapsed(true);
-      return () => window.clearTimeout(t);
     } else if (hud.phase === 'prep') {
       if (tftPrefs.autoOpenShopOnPrep) {
         setShopCollapsed(false);
@@ -914,14 +870,7 @@ export function App() {
     document.documentElement.style.setProperty('--hud-scale', String((tftPrefs.uiScale || 100) / 100));
   }, [tftPrefs.uiScale]);
 
-  // Auto-return right panel from Battle Report (战报) back to Standings (排行) when combat ends!
-  useEffect(() => {
-    const prev = prevPhaseForDpsRef.current;
-    prevPhaseForDpsRef.current = hud.phase;
-    if (prev === 'combat' && hud.phase !== 'combat') {
-      setDpsOpen(false);
-    }
-  }, [hud.phase]);
+  // Respect player's manual Battle Report (战报) vs Standings (排行) selection across combat & spectate!
 
   // Live in-match network RTT monitor (shows green/yellow/red ping indicator & offline warning)
   useEffect(() => {
@@ -1022,8 +971,16 @@ export function App() {
       }
     }
     prevStarSnapshotRef.current = nextSnapshot;
+    const totalHydratedHighStar = [...nextSnapshot.values()].reduce((acc, m) => acc + m.size, 0);
     if (!starUpInitializedRef.current && hud.tft.lobbyPlayers.length > 0) {
-      starUpInitializedRef.current = true;
+      // Only lock baseline once real units are hydrated (or early Stage 1 rounds with 0 high-star units)
+      if (totalHydratedHighStar > 0 || hud.tft.roundIndex <= 1) {
+        starUpInitializedRef.current = true;
+      }
+      return;
+    }
+    // Suppress bulk hydration bursts on page reload / reconnect (4+ simultaneous star-ups in a single tick)
+    if (newlyUpgraded.length >= 4) {
       return;
     }
     if (newlyUpgraded.length > 0) {
@@ -1191,6 +1148,10 @@ export function App() {
         account={account}
         isFullscreen={isFullscreen}
         onToggleFullscreen={() => void handleToggleFullscreen()}
+        onSyncRoomLegends={(members, inRoom) => engineRef.current?.syncRoomLegends(members, inRoom)}
+        onRoomChatSpeak={(senderId, isSelf, text) =>
+          engineRef.current?.showRoomSpeechBubble(senderId, isSelf, text)
+        }
         onAccountUpdated={(acc) => {
           setAccount(acc);
           engineRef.current?.setPlayerProfile(acc.displayName, acc.elo, acc.id);
@@ -1293,7 +1254,12 @@ export function App() {
                       role="tab"
                       aria-selected={leftRailTab === 'traits'}
                       className={leftRailTab === 'traits' ? 'active' : ''}
-                      onClick={() => setLeftRailTab('traits')}
+                      onClick={() => {
+                        setLeftRailTab('traits');
+                        setMobileForgeOpen(false);
+                        engineRef.current?.selectInventoryItem(null);
+                        engineRef.current?.cancelArmedConsumable();
+                      }}
                       title="查看当前羁绊列表"
                     >
                       <img src="/assets/images/ui-icons/ui-traits.jpg" alt="羁绊" className="tdtp-icon-img" decoding="sync" />
@@ -1303,7 +1269,11 @@ export function App() {
                       role="tab"
                       aria-selected={leftRailTab === 'items'}
                       className={leftRailTab === 'items' ? 'active' : ''}
-                      onClick={() => setLeftRailTab('items')}
+                      onClick={() => {
+                        setLeftRailTab('items');
+                        setPinnedTraitId(null);
+                        setHoveredTraitId(null);
+                      }}
                       title="查看装备栏"
                     >
                       <img src="/assets/images/ui-icons/ui-items.jpg" alt="装备" className="tdtp-icon-img" decoding="sync" />
@@ -1314,58 +1284,72 @@ export function App() {
                       )}
                     </button>
                   </div>
-                  <div className="tft-emote-anchor">
+                  {isMobileLandscape && (
                     <button
                       type="button"
-                      className={`tft-emote-circle-btn ${emoteWheelOpen ? 'active' : ''}`}
-                      onClick={() => {
-                        if (tftPrefs.hapticEnabled && navigator.vibrate) navigator.vibrate(15);
-                        setInMatchChatOpen(false);
-                        setEmoteWheelOpen((v) => !v);
-                      }}
-                      title="小小英雄表情与动作"
+                      className={`tft-emote-circle-btn tft-left-tools-toggle ${topLeftToolsExpanded ? 'active' : ''}`}
+                      onClick={() => setTopLeftToolsExpanded((v) => !v)}
+                      title={topLeftToolsExpanded ? '收起快捷工具' : '展开表情/聊天/声音/科技'}
                     >
-                      ☺
+                      {topLeftToolsExpanded ? '‹' : '⋯'}
                     </button>
-                    <RichEmoteDrawer
-                      open={emoteWheelOpen}
-                      onClose={() => setEmoteWheelOpen(false)}
-                      onTriggerEmote={(ico, txt) => {
-                        engineRef.current?.triggerLittleLegendEmote();
-                        engineRef.current?.sendOnlineEmote(`${ico} ${txt}`);
-                        onlineClient.sendGameEmote(`${ico} ${txt}`);
-                        setSkillBanner({ id: Date.now(), text: `${ico} ${account.displayName}：${txt}` });
-                      }}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className={`tft-emote-circle-btn ${inMatchChatOpen ? 'active' : ''}`}
-                    onClick={() => {
-                      setEmoteWheelOpen(false);
-                      setInMatchChatOpen((v) => !v);
-                    }}
-                    title="战局聊天室（全部 / 好友）"
-                  >
-                    💬
-                  </button>
-                  <button
-                    type="button"
-                    className={`tft-emote-circle-btn ${muted ? 'is-muted' : ''}`}
-                    onClick={() => {
-                      const next = !muted;
-                      setMuted(next);
-                      engineRef.current?.setMuted(next);
-                    }}
-                    title={muted ? '开启声音' : '静音'}
-                  >
-                    {muted ? '🔇' : '🔊'}
-                  </button>
+                  )}
+                  {(!isMobileLandscape || topLeftToolsExpanded) && (
+                    <>
+                      <div className="tft-emote-anchor">
+                        <button
+                          type="button"
+                          className={`tft-emote-circle-btn ${emoteWheelOpen ? 'active' : ''}`}
+                          onClick={() => {
+                            if (tftPrefs.hapticEnabled && navigator.vibrate) navigator.vibrate(15);
+                            setInMatchChatOpen(false);
+                            setEmoteWheelOpen((v) => !v);
+                          }}
+                          title="小小英雄表情与动作"
+                        >
+                          ☺
+                        </button>
+                        <RichEmoteDrawer
+                          open={emoteWheelOpen}
+                          onClose={() => setEmoteWheelOpen(false)}
+                          onTriggerEmote={(ico, txt) => {
+                            engineRef.current?.triggerLittleLegendEmote();
+                            engineRef.current?.sendOnlineEmote(`${ico} ${txt}`);
+                            onlineClient.sendGameEmote(`${ico} ${txt}`);
+                            setSkillBanner({ id: Date.now(), text: `${ico} ${account.displayName}：${txt}` });
+                          }}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className={`tft-emote-circle-btn ${inMatchChatOpen ? 'active' : ''}`}
+                        onClick={() => {
+                          setEmoteWheelOpen(false);
+                          setInMatchChatOpen((v) => !v);
+                        }}
+                        title="战局聊天室（全部 / 好友）"
+                      >
+                        💬
+                      </button>
+                      <button
+                        type="button"
+                        className={`tft-emote-circle-btn ${muted ? 'is-muted' : ''}`}
+                        onClick={() => {
+                          const next = !muted;
+                          setMuted(next);
+                          engineRef.current?.setMuted(next);
+                        }}
+                        title={muted ? '开启声音' : '静音'}
+                      >
+                        {muted ? '🔇' : '🔊'}
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
 
-              {/* Opening Starlight Portal Badge (Always Visible After Opening Selection, Click/Hover for Full Effect!) */}
-              {tft.enabled && activePortalDef && (
+              {/* Opening Starlight Portal Badge (Collapsible with top-left tools on narrow mobile to prevent overlap!) */}
+              {tft.enabled && activePortalDef && (!isMobileLandscape || topLeftToolsExpanded) && (
                 <div
                   className="top-portal-wrap"
                   onMouseEnter={() => {
@@ -1397,59 +1381,49 @@ export function App() {
                         }}
                       />
                       <div
-                        className={`top-portal-popover rarity-${activePortalDef.rarity}`}
+                        className={`top-portal-popover is-visual-v2 rarity-${activePortalDef.rarity}`}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="tpp-pop-head">
-                          <span className="tpp-pop-icon">{activePortalDef.icon}</span>
+                          <span className="tpp-pop-crest" aria-hidden="true">
+                            <GameIcon name="sparkles" size={18} color="#fde047" />
+                          </span>
                           <div className="tpp-pop-title-box">
                             <div className="tpp-pop-title">{activePortalDef.name}</div>
-                            <div className="tpp-pop-sub">
-                              <span>🌌 开局星穹奇遇</span>
-                              <span>·</span>
-                              <span>{activePortalDef.region}</span>
-                            </div>
+                            <div className="tpp-pop-summary-chip">{activePortalDef.effectSummary}</div>
                           </div>
                           <button
                             type="button"
                             className="popover-close-x"
-                            aria-label="关闭奇遇详情"
+                            aria-label="关闭"
                             onClick={() => setPortalDetailOpen(false)}
                           >
                             ×
                           </button>
                         </div>
-                        <div className="tpp-pop-summary">{activePortalDef.effectSummary}</div>
-                        <div className="tpp-pop-desc">{activePortalDef.description}</div>
-                        {/* Hextech Augments (2-1 / 3-2 / 4-2) moved cleanly inside Opening Tech Popover! */}
-                        <div className="tpp-augments-section">
-                          <div className="tpp-aug-head">
-                            {tft.scoutedAugments && tft.spectatedPlayerName
-                              ? `👁️ ${tft.spectatedPlayerName} 星穹秘仪`
-                              : '✦ 本局星穹秘仪'}
-                          </div>
-                          <div className="tpp-aug-list">
-                            {(['2-1', '3-2', '4-2'] as const).map((stageTag, sIdx) => {
-                              const augList = tft.scoutedAugments ?? tft.ownedAugments;
-                              const augId = augList[sIdx] ?? null;
-                              const ad = augId ? AUGMENT_DEFINITIONS[augId] : null;
-                              return (
-                                <div key={stageTag} className={`tpp-aug-row ${ad ? `tier-${ad.tier}` : 'locked'}`}>
-                                  <div className="tpp-aug-ico">
-                                    {ad ? (
-                                      <AugmentEmblemSvg augmentId={ad.id} tier={ad.tier} size={28} />
-                                    ) : (
-                                      <span>{stageTag}</span>
-                                    )}
-                                  </div>
-                                  <div className="tpp-aug-info">
-                                    <strong>{ad ? ad.name : `${stageTag} 待解锁`}</strong>
-                                    {ad && <span>{ad.description}</span>}
-                                  </div>
+                        {/* Visual 3-Slot Augment Emblem Bar (2-1 / 3-2 / 4-2 — ZERO wall of prose!) */}
+                        <div className="tpp-aug-grid-v2">
+                          {(['2-1', '3-2', '4-2'] as const).map((stageTag, sIdx) => {
+                            const augList = tft.scoutedAugments ?? tft.ownedAugments;
+                            const augId = augList[sIdx] ?? null;
+                            const ad = augId ? AUGMENT_DEFINITIONS[augId] : null;
+                            return (
+                              <div
+                                key={stageTag}
+                                className={`tpp-aug-tile-v2 ${ad ? `tier-${ad.tier}` : 'locked'}`}
+                                title={ad ? `${ad.name}：${ad.description}` : `${stageTag} 阶段解锁`}
+                              >
+                                <div className="tpp-aug-emblem-v2">
+                                  {ad ? (
+                                    <AugmentEmblemSvg augmentId={ad.id} tier={ad.tier} size={34} />
+                                  ) : (
+                                    <span className="tpp-aug-stage-tag">{stageTag}</span>
+                                  )}
                                 </div>
-                              );
-                            })}
-                          </div>
+                                <strong className="tpp-aug-name-v2">{ad ? ad.name : '待解锁'}</strong>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </>
@@ -1538,53 +1512,12 @@ export function App() {
 
             {/* RIGHT ZONE: Population + Ping + Formation/Battery/Player-switch + Collapsible Match Tools & Settings Menu */}
             <div className="top-hud-right">
-              {/* TFT Mobile HUD: Team/Formation editor, device battery, and player-list ⇄ battle-report switcher */}
+              {/* TFT Mobile HUD: bare numeric ping + crisp gear settings trigger (battery removed) */}
               {tft.enabled && (
                 <div className="tft-top-right-controls">
                   <button
                     type="button"
-                    className="hud-utility-btn formation-btn"
-                    onClick={() => {
-                      setPlannerOpen(true);
-                      setTopMenuOpen(false);
-                    }}
-                    title="阵营规划器：阵容规划与商店高亮（快捷键 T）"
-                    aria-label="阵营规划器"
-                  >
-                    <img
-                      src="/assets/images/ui-icons/ui-planner.jpg"
-                      alt="阵营规划器"
-                      className="tdtp-icon-img"
-                      decoding="sync"
-                    />
-                  </button>
-                  <div
-                    className={`hud-battery ${
-                      batteryInfo.charging
-                        ? 'is-charging'
-                        : batteryInfo.level <= 0.2
-                          ? 'is-low'
-                          : batteryInfo.level <= 0.45
-                            ? 'is-mid'
-                            : 'is-high'
-                    }`}
-                    title={
-                      batteryInfo.supported
-                        ? `设备电量 ${Math.round(batteryInfo.level * 100)}%${batteryInfo.charging ? '（充电中）' : ''}`
-                        : '设备电量（外接电源）'
-                    }
-                  >
-                    <span className="hud-battery-cap" />
-                    <span className="hud-battery-shell">
-                      <span
-                        className="hud-battery-level"
-                        style={{ height: `${Math.max(10, Math.round(batteryInfo.level * 100))}%` }}
-                      />
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className={`stat-pill net-ping-pill hud-top-ping clickable top-hide-narrow q-${matchNetPing.quality}`}
+                    className={`net-ping-bare hud-top-ping clickable q-${matchNetPing.quality}`}
                     onClick={() => void engineRef.current?.forceNetworkResync()}
                     title={
                       matchNetPing.online
@@ -1592,11 +1525,7 @@ export function App() {
                         : '网络波动 · 点击立即重连并强制同步'
                     }
                   >
-                    {matchNetPing.online ? (
-                      <><span className="arch-net-dot" /><span>{matchNetPing.pingMs}ms</span></>
-                    ) : (
-                      <><GameIcon name="warning" size={11} color="#ff8a7a" /><span>重连</span></>
-                    )}
+                    {matchNetPing.online ? `${matchNetPing.pingMs}ms` : '重连'}
                   </button>
                 </div>
               )}
@@ -1606,15 +1535,15 @@ export function App() {
                   type="button"
                   className={`top-menu-trigger icon-only-gear ${topMenuOpen ? 'active' : ''}`}
                   onClick={() => setTopMenuOpen((prev) => !prev)}
-                  title="打开对局菜单（图鉴、配方、设置、全屏与退出）"
-                  aria-label="菜单"
+                  title="设置与菜单"
+                  aria-label="设置"
                 >
-                  <img
-                    src="/assets/images/ui-icons/ui-settings.jpg"
-                    alt="菜单"
-                    className="tdtp-icon-img"
-                    decoding="sync"
-                  />
+                  <svg className="hud-gear-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path
+                      d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.23-1.12.54-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.04.71 1.62.94l.36 2.54c.05.24.25.42.5.42h3.84c.25 0 .45-.18.5-.42l.36-2.54c.58-.23 1.12-.54 1.62-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"
+                      fill="currentColor"
+                    />
+                  </svg>
                 </button>
 
                 {topMenuOpen && (
@@ -1642,8 +1571,11 @@ export function App() {
                           setTopMenuOpen(false);
                         }}
                       >
-                        <span className="thmp-art-frame">
-                          <img src="/assets/images/ui-icons/ui-compendium.jpg" alt="英雄图鉴" decoding="sync" />
+                        <span className="thmp-art-frame is-vector-icon">
+                          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#72f2ff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5z" />
+                            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2V5.5z" />
+                          </svg>
                         </span>
                         <span className="thmp-art-label">英雄图鉴</span>
                       </button>
@@ -1656,8 +1588,11 @@ export function App() {
                           setTopMenuOpen(false);
                         }}
                       >
-                        <span className="thmp-art-frame">
-                          <img src="/assets/images/ui-icons/ui-recipes.jpg" alt="装备配方" decoding="sync" />
+                        <span className="thmp-art-frame is-vector-icon">
+                          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fde047" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+                            <path d="M9.5 11.5l2 2 3.5-4" />
+                          </svg>
                         </span>
                         <span className="thmp-art-label">装备配方</span>
                       </button>
@@ -1671,8 +1606,12 @@ export function App() {
                           setTopMenuOpen(false);
                         }}
                       >
-                        <span className="thmp-art-frame">
-                          <img src="/assets/images/ui-icons/ui-settings.jpg" alt="画面设置" decoding="sync" />
+                        <span className="thmp-art-frame is-vector-icon">
+                          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#72f2ff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="2.5" y="4" width="19" height="13" rx="2" />
+                            <path d="M8.5 20.5h7" />
+                            <path d="M12 17v3.5" />
+                          </svg>
                         </span>
                         <span className="thmp-art-label">画面设置</span>
                       </button>
@@ -1689,8 +1628,11 @@ export function App() {
                           setTopMenuOpen(false);
                         }}
                       >
-                        <span className="thmp-art-frame">
-                          <img src="/assets/images/ui-icons/ui-scout.jpg" alt="侦察对手" decoding="sync" />
+                        <span className="thmp-art-frame is-vector-icon">
+                          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#93c5fd" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
                         </span>
                         <span className="thmp-art-label">
                           {scheduledOppPlayer && tft.spectatedPlayerId === scheduledOppPlayer.id ? '返回己方' : '侦察对手'}
@@ -1705,10 +1647,10 @@ export function App() {
                           setTopMenuOpen(false);
                         }}
                       >
-                        <span className="thmp-art-frame">
-                          <img src="/assets/images/ui-icons/ui-fullscreen.jpg" alt="全屏沉浸" decoding="sync" />
+                        <span className="thmp-art-frame is-vector-icon">
+                          <GameIcon name={isFullscreen ? 'exitFullscreen' : 'fullscreen'} size={24} color="#72f2ff" />
                         </span>
-                        <span className="thmp-art-label">{isFullscreen ? '退出全屏' : '全屏沉浸'}</span>
+                        <span className="thmp-art-label">{isFullscreen ? '退出全屏' : '全屏'}</span>
                       </button>
 
                       <button
@@ -1717,32 +1659,47 @@ export function App() {
                         title="一键截取当前画面与对局状态上报开发者，方便快速排查 Bug"
                         onClick={() => {
                           setTopMenuOpen(false);
-                          const desc = window.prompt('简述你遇到的异常或 Bug（留空将直接附带当前画面截图上报）：', '');
-                          if (desc === null) return;
-                          void onlineClient
-                            .reportClientError(
-                              desc.trim() ? `玩家手动反馈: ${desc.trim()}` : `玩家手动截屏反馈 (${hud.stageLabel || tft.roundTitle} ${hud.phase})`,
-                              undefined,
-                              { kind: 'manual', includeScreenshot: true },
-                            )
-                            .then((ok) => {
-                              setSkillBanner({
-                                id: Date.now(),
-                                text: ok
-                                  ? '✅ 已附带当前画面截图上报云端异常中心，感谢反馈！'
-                                  : '⚠️ 上报失败，请检查网络连接后重试',
-                              });
-                            });
+                          setBugFeedbackText('');
+                          setBugFeedbackOpen(true);
                         }}
                       >
-                        <span className="thmp-art-frame">
-                          <img src="/assets/images/ui-icons/ui-feedback.jpg" alt="截屏反馈" decoding="sync" />
+                        <span className="thmp-art-frame is-vector-icon">
+                          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fcd34d" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2z" />
+                            <circle cx="12" cy="13.5" r="3.5" />
+                          </svg>
                         </span>
                         <span className="thmp-art-label">截屏反馈</span>
                       </button>
                     </div>
 
-                    {tft.enabled && tft.matchResult === 'playing' && (
+                    {tft.enabled && tft.spectating ? (
+                      <button
+                        type="button"
+                        className="thmp-hex-exit-btn"
+                        onClick={() => {
+                          setTopMenuOpen(false);
+                          if (tft.matchResult !== 'playing') {
+                            engineRef.current?.exitPostEliminationSpectateToSummary();
+                            setSettlementConfirmed(true);
+                          } else {
+                            engineRef.current?.stopSpectateAndReturnToLobby();
+                            void onlineClient
+                              .fetchMyActiveRoom()
+                              .then((activeRoom) => {
+                                setAppScreen(activeRoom ? 'room' : 'lobby');
+                              })
+                              .catch(() => {
+                                setAppScreen('lobby');
+                              });
+                          }
+                        }}
+                        title={tft.matchResult !== 'playing' ? '退出观战并返回本局结算界面' : '退出观战并返回大厅'}
+                      >
+                        <GameIcon name="surrender" size={14} color="#ffb4bc" />
+                        <span>{tft.matchResult !== 'playing' ? '返回结算' : '退出观战'}</span>
+                      </button>
+                    ) : tft.enabled && tft.matchResult === 'playing' ? (
                       <button
                         type="button"
                         className="thmp-hex-exit-btn"
@@ -1755,7 +1712,7 @@ export function App() {
                         <GameIcon name="surrender" size={14} color="#ffb4bc" />
                         <span>退出本局</span>
                       </button>
-                    )}
+                    ) : null}
                   </div>
                 )}
               </div>
@@ -1804,51 +1761,88 @@ export function App() {
             </div>
           )}
 
-          {/* Uncollected 3D Loot Orbs Quick Pickup Banner (docked above the refresh / gold medallions) */}
-          {tft.uncollectedOrbs > 0 && !tft.carouselActive && (
+          {/* Uncollected 3D Loot Orbs Quick Pickup Pill (ZERO Emoji — sleek Starlight Orb SVG!) */}
+          {tft.uncollectedOrbs > 0 && !tft.carouselActive && !tft.pendingAugmentChoices && !tft.pendingAnvil && (
             <div
               className={`orb-pickup-pill ${tft.uncollectedChampionOrbs > 0 ? 'has-champion' : ''} ${
                 shopCollapsed ? 'is-shop-collapsed' : 'is-shop-open'
               }`}
             >
+              <span className="opp-orb-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <defs>
+                    <radialGradient id="orbGradMain" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stopColor={tft.uncollectedChampionOrbs > 0 ? '#f5d0fe' : '#e0f2fe'} />
+                      <stop offset="55%" stopColor={tft.uncollectedChampionOrbs > 0 ? '#a855f7' : '#38bdf8'} />
+                      <stop offset="100%" stopColor={tft.uncollectedChampionOrbs > 0 ? '#581c87' : '#0369a1'} />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="12" cy="12" r="9" fill="url(#orbGradMain)" stroke="rgba(255,255,255,0.65)" strokeWidth="1.2" />
+                  <circle cx="9" cy="8.5" r="2.2" fill="#ffffff" opacity="0.85" />
+                </svg>
+              </span>
               <span className="opp-text">
                 {tft.uncollectedChampionOrbs > 0
                   ? tft.benchCount >= 9
-                    ? `🟣 英雄法球 ×${tft.uncollectedChampionOrbs}（备战席 9/9）`
-                    : `🟣 英雄法球 ×${tft.uncollectedChampionOrbs}`
-                  : `🎁 法球 ×${tft.uncollectedOrbs}`}
+                    ? `英雄法球 ×${tft.uncollectedChampionOrbs} (满)`
+                    : `英雄法球 ×${tft.uncollectedChampionOrbs}`
+                  : `法球 ×${tft.uncollectedOrbs}`}
               </span>
-              <button className="btn btn-primary btn-xs" onClick={() => engineRef.current?.autoPickupAllOrbs()}>
-                🧲 拾取
+              <button type="button" className="opp-pickup-btn" onClick={() => engineRef.current?.autoPickupAllOrbs()}>
+                <GameIcon name="sparkles" size={12} color="#161004" />
+                <span>拾取</span>
               </button>
             </div>
           )}
 
           {/* Global skill/round/creep banners disabled for uncluttered battlefield view */}
 
-          {/* Carousel Return-to-Home-Board / Back-to-Carousel FAB (matches spectate return FAB!) */}
+          {/* Carousel Return-to-Home-Board / Back-to-Carousel FAB (EXACT same circular board icon as scouting!) */}
           {tft.carouselActive && (
             <button
               type="button"
               className="spectate-return-fab is-carousel-toggle"
               onClick={() => engineRef.current?.toggleCarouselHomeView()}
               title={tft.carouselViewingHome ? '返回选秀岛抢卡' : '查看己方棋盘与备战席'}
+              aria-label={tft.carouselViewingHome ? '返回选秀岛' : '查看己方棋盘'}
             >
-              <span className="srf-icon">{tft.carouselViewingHome ? '🎡' : '♟️'}</span>
-              <span className="srf-label">{tft.carouselViewingHome ? '回选秀' : '回战场'}</span>
+              {tft.carouselViewingHome ? (
+                <GameIcon name="refresh" size={22} color="#fde047" />
+              ) : (
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path className="srf-board" d="M9 15 L39 15 L33 35 L15 35 Z" />
+                  <path className="srf-line" d="M15 22 H33 M17 28 H31" />
+                </svg>
+              )}
             </button>
           )}
 
-          {/* Mobile Corner Drag-to-Sell Zones (when shop is collapsed, drag hero to bottom-left or bottom-right corner!) */}
-          {tft.enabled && shopCollapsed && tft.draggingSell && (
+          {/* Strict Quarter-Circle Corner Fan Sell Zones (bottom-left & bottom-right ONLY — matches TFT Mobile!) */}
+          {tft.enabled && tft.draggingSell && (
             <>
-              <div className={`mobile-corner-sell-zone is-left ${tft.draggingSell.overZone ? 'hot' : ''}`}>
-                <span>💰 拖此出售</span>
-                <b>+{tft.draggingSell.refundGold}金</b>
+              <div className={`corner-fan-sell-zone is-left ${tft.draggingSell.overZone ? 'hot' : ''}`}>
+                <svg className="cfsz-trash" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                  <path
+                    d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9Zm4 2v7h1.6v-7H10Zm2.4 0v7H14v-7h-1.6Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span className="cfsz-price">
+                  <GameIcon name="gold" size={13} color="#ffd866" />
+                  <b>{tft.draggingSell.refundGold}</b>
+                </span>
               </div>
-              <div className={`mobile-corner-sell-zone is-right ${tft.draggingSell.overZone ? 'hot' : ''}`}>
-                <span>💰 拖此出售</span>
-                <b>+{tft.draggingSell.refundGold}金</b>
+              <div className={`corner-fan-sell-zone is-right ${tft.draggingSell.overZone ? 'hot' : ''}`}>
+                <svg className="cfsz-trash" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                  <path
+                    d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9Zm4 2v7h1.6v-7H10Zm2.4 0v7H14v-7h-1.6Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span className="cfsz-price">
+                  <GameIcon name="gold" size={13} color="#ffd866" />
+                  <b>{tft.draggingSell.refundGold}</b>
+                </span>
               </div>
             </>
           )}
@@ -1859,70 +1853,46 @@ export function App() {
 
           {/* === 60FPS GPU-LOCKED FLOATING UNIT HP / MANA / BOSS BARS (BATTLEFIELD ONLY — NEVER ON BENCH!) === */}
           <div className="unit-overlay-layer">
-            {hud.units.map(
-              (u) =>
-                !u.onBench &&
-                u.alive &&
-                u.hp > 0 && (
+            {hud.units.map((u) => {
+              if (u.onBench || !u.alive || u.hp <= 0) return null;
+              const isCombatCompact = hud.phase === 'combat' && hud.selectedUnitUid !== u.uid;
+              const hasItems = u.items.length > 0 || (u.temporaryItems && u.temporaryItems.length > 0);
+              return (
                   <div
                     key={u.uid}
                     ref={(el) => engineRef.current?.registerUnitBarElement(u.uid, el)}
-                    className={`unit-bar-anchor ${u.isBoss ? 'unit-bar-boss' : ''}`}
+                    className={`unit-bar-anchor ${u.isBoss ? 'unit-bar-boss' : ''} ${isCombatCompact ? 'is-combat-compact' : ''}`}
                     style={{
                       transform: `translate3d(${u.screenX.toFixed(1)}px, ${u.screenY.toFixed(1)}px, 0) translate(-50%, -100%)`,
                       opacity: u.visible ? 1 : 0,
                     }}
                   >
-                    <div className="unit-name-row">
-                      {u.isBoss ? (
-                        <span className="boss-crown-badge">👑 BOSS</span>
-                      ) : u.summonKind === 'trait_combat_boss' ? (
-                        <span className="summon-boss-badge">🟣魔王</span>
-                      ) : u.summonKind === 'trait_persistent' ? (
-                        <span className="summon-mech-badge">🦖0人口</span>
-                      ) : u.summonKind === 'spell_temp' ? (
-                        <span className="summon-temp-badge">✨召唤</span>
-                      ) : (
-                        <span className={`star-badge star-${u.star}`}>{'★'.repeat(u.star)}</span>
-                      )}
-                      <span className={u.isBoss ? 'boss-name-text' : ''}>{u.bossTitle || u.name}</span>
-                      {(u.items.length > 0 || (u.temporaryItems && u.temporaryItems.length > 0)) && (
-                        <span className="unit-items-inline">
-                          {u.items.map((id, idx) => (
-                            <ItemIconArt key={`it_${idx}`} itemId={id} size={12} />
-                          ))}
-                          {(u.temporaryItems ?? []).map((id, idx) => (
-                            <span key={`tmp_${idx}`} className="stolen-item-mini" title={`窃贼手套偷取：${ITEM_DEFINITIONS[id]?.name ?? id}`}>
-                              <ItemIconArt itemId={id} size={12} />
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                      {u.jumping && <span className="jump-badge">🗡️跃迁</span>}
-                      {u.zhonyasStasis && <span className="zhonya-badge">⏳金身</span>}
-                      {u.invulnerable && !u.zhonyasStasis && <span className="invuln-badge">🌙无敌</span>}
-                      {u.unstoppable && <span className="unstoppable-badge">🔥霸体</span>}
-                      {(u.titansStacks ?? 0) >= 25 ? (
-                        <span className="unstoppable-badge">⚙️25层</span>
-                      ) : (u.titansStacks ?? 0) > 0 ? (
-                        <span className="jump-badge">⚙️×{u.titansStacks}</span>
-                      ) : null}
-                      {u.nashorsActive && <span className="jump-badge">🦷狂暴</span>}
-                      {(u.gunnerStacks ?? 0) >= 3 && <span className="jump-badge">🔫×{u.gunnerStacks}</span>}
-                      {u.challengerFrenzy && <span className="jump-badge">⚡狂潮</span>}
-                      {u.shadowIslesActive && <span className="invuln-badge">👻幽魂</span>}
-                      {u.zaunOverdrive && <span className="unstoppable-badge">⚗️超载</span>}
-                      {u.darkinBlessed && <span className="burn-badge">😈星蚀古神</span>}
-                      {u.blueBuffAmp && <span className="invuln-badge">🔵蓝Buff</span>}
-                      {u.ioniaSpirit && <span className="invuln-badge">🌸灵体</span>}
-                      {(u.marksmanStacks ?? 0) >= 2 && <span className="jump-badge">🏹×{u.marksmanStacks}</span>}
-                      {u.assassinAmbush && <span className="burn-badge">🗡️伏击</span>}
-                      {u.burning && <span className="burn-badge">🔥灼烧</span>}
-                      {u.shredded && <span className="shred-badge">💔破抗</span>}
-                      {u.stunned && <span className="stun-badge">😵💫眩晕</span>}
-                      {u.deathMarked && <span className="mark-badge">☠️死印</span>}
-                      {u.slowed && !u.stunned && <span className="chill-badge">❄️减速</span>}
-                    </div>
+                    {(!isCombatCompact || hasItems) && (
+                      <div className="unit-name-row">
+                        {!isCombatCompact && (
+                          <>
+                            {u.isBoss ? (
+                              <span className="boss-crown-badge">BOSS</span>
+                            ) : !u.summonKind ? (
+                              <span className={`star-badge star-${u.star}`}>{'★'.repeat(u.star)}</span>
+                            ) : null}
+                            <span className={u.isBoss ? 'boss-name-text' : ''}>{u.bossTitle || u.name}</span>
+                          </>
+                        )}
+                        {hasItems && (
+                          <span className="unit-items-inline">
+                            {u.items.map((id, idx) => (
+                              <ItemIconArt key={`it_${idx}`} itemId={id} size={isCombatCompact ? 10 : 12} />
+                            ))}
+                            {(u.temporaryItems ?? []).map((id, idx) => (
+                              <span key={`tmp_${idx}`} className="stolen-item-mini" title={`窃贼手套偷取：${ITEM_DEFINITIONS[id]?.name ?? id}`}>
+                                <ItemIconArt itemId={id} size={isCombatCompact ? 10 : 12} />
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <div className={`hp-mana-frame ${u.isBoss ? 'hp-frame-boss' : ''}`}>
                       <div className={`hp-track ${u.isBoss ? 'hp-track-boss' : ''}`}>
                         <div
@@ -1953,7 +1923,7 @@ export function App() {
                           style={{ width: `${Math.min(100, (u.mana / u.maxMana) * 100)}%` }}
                         />
                       </div>
-                      {u.castingLabel && (
+                      {u.castingLabel && !isCombatCompact && (
                         <div className="cast-track">
                           <div
                             className="cast-fill"
@@ -1962,10 +1932,9 @@ export function App() {
                         </div>
                       )}
                     </div>
-                    {u.castingLabel && <div className="cast-caption">⚡ {u.castingLabel}</div>}
                   </div>
-                ),
-            )}
+              );
+            })}
 
             {tft.opponentLegendHud && !tft.carouselActive && (
               <div
@@ -2003,33 +1972,26 @@ export function App() {
               </div>
             )}
 
-            {tft.carouselSlots.map((slot) => (
-              <div
-                key={`cslot_${slot.slotIndex}`}
-                ref={(el) => engineRef.current?.registerCarouselTagElement(slot.slotIndex, el)}
-                className={`carousel-slot-tag cost-${slot.cost}`}
-                style={{
-                  transform: `translate3d(${slot.screenX.toFixed(1)}px, ${slot.screenY.toFixed(1)}px, 0) translate(-50%, -100%)`,
-                }}
-              >
-                <span className="cst-icons-only">
-                  <ItemIconArt itemId={slot.itemId} size={24} />
-                  {slot.extraItemId && <ItemIconArt itemId={slot.extraItemId} size={24} />}
-                </span>
-                <strong>{slot.heroName}</strong>
-              </div>
-            ))}
+            {!tft.carouselViewingHome &&
+              tft.carouselSlots.map((slot) => (
+                <div
+                  key={`cslot_${slot.slotIndex}`}
+                  ref={(el) => engineRef.current?.registerCarouselTagElement(slot.slotIndex, el)}
+                  className={`carousel-slot-tag cost-${slot.cost}`}
+                  style={{
+                    transform: `translate3d(${slot.screenX.toFixed(1)}px, ${slot.screenY.toFixed(1)}px, 0) translate(-50%, -100%)`,
+                  }}
+                >
+                  <span className="cst-icons-only">
+                    <ItemIconArt itemId={slot.itemId} size={24} />
+                    {slot.extraItemId && <ItemIconArt itemId={slot.extraItemId} size={24} />}
+                  </span>
+                  <strong>{slot.heroName}</strong>
+                </div>
+              ))}
 
             <DamagePopLayer sinkRef={damagePopSinkRef} />
           </div>
-
-          {/* Crisp Official TFT Mobile '⚔️ 战斗环节' Flash Banner (1.35s, non-blocking) */}
-          {combatStartBannerVisible && !tft.carouselActive && (
-            <div className="tft-combat-start-banner" aria-hidden="true">
-              <span className="tcsb-icon">⚔️</span>
-              <strong>战斗环节</strong>
-            </div>
-          )}
 
           {/* Official TFT Mobile 3D Center-Board Ground Population Projection (Prep ONLY & ONLY when under-deployed!) */}
           {tft.enabled &&
@@ -2129,6 +2091,7 @@ export function App() {
               );
 
               return (
+                <>
                 <div
                   className={`tft-trait-tooltip tier-${activeStyle}`}
                   onPointerEnter={(e) => {
@@ -2260,68 +2223,68 @@ export function App() {
                     );
                   })()}
 
-                  {/* Secondary Hover Detail Card for Hovered Hero inside Trait Roster! */}
-                  {hoveredTraitChampId && UNIT_CONFIG_MAP[hoveredTraitChampId] && (() => {
-                    const hc = UNIT_CONFIG_MAP[hoveredTraitChampId];
-                    const hArt = getChampionArtUrls(hc.id)[0];
-                    return (
-                      <div className={`ttt-champ-detail-pop cost-${hc.cost}`}>
-                        <div className="tcdp-head">
-                          <div className={`tcdp-portrait cost-${hc.cost}`}>
-                            {hArt ? <img src={hArt} alt={hc.name} /> : <span>{hc.name[0]}</span>}
-                          </div>
-                          <div className="tcdp-meta">
-                            <div className="tcdp-name-row">
-                              <strong>{hc.name}</strong>
-                              <span className={`tcdp-cost cost-${hc.cost}`}>💰 {hc.cost}费</span>
-                            </div>
-                            <div className="tcdp-title">{hc.title} · {hc.roleLabel}</div>
-                            <div className="tcdp-traits">
-                              {hc.traits.map((t) => (
-                                <span key={t}>
-                                  {TRAIT_DEFINITIONS[t]?.icon} {TRAIT_DEFINITIONS[t]?.name}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="tcdp-stats">
-                          <span>❤️ {hc.stats.maxHp}</span>
-                          <span>⚔️ {hc.stats.attackDamage}</span>
-                          <span>⚡ {hc.stats.attackSpeed}/s</span>
-                          <span>🛡️ {hc.stats.armor}</span>
-                          <span>🔮 {hc.stats.magicResist}</span>
-                          <span>🎯 {hc.stats.attackRange}格</span>
-                        </div>
-                        {hc.skill && (
-                          <div className="tcdp-skill">
-                            <div className="tcdp-skill-name">
-                              ✨ {hc.skill.name} <span>({hc.skill.manaCost}蓝)</span>
-                            </div>
-                            <p>{hc.skill.description}</p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
                 </div>
+                {hoveredTraitChampId && UNIT_CONFIG_MAP[hoveredTraitChampId] && (() => {
+                  const hc = UNIT_CONFIG_MAP[hoveredTraitChampId];
+                  const hArt = getChampionArtUrls(hc.id)[0];
+                  return (
+                    <div
+                      className={`ttt-champ-detail-pop is-floating-fixed cost-${hc.cost}`}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="tcdp-head">
+                        <div className={`tcdp-portrait cost-${hc.cost}`}>
+                          {hArt ? <img src={hArt} alt={hc.name} /> : <span>{hc.name[0]}</span>}
+                        </div>
+                        <div className="tcdp-meta">
+                          <div className="tcdp-name-row">
+                            <strong>{hc.name}</strong>
+                            <span className={`tcdp-cost cost-${hc.cost} gv-inline`}>
+                              <GameIcon name="gold" size={11} color="#ffd866" /> {hc.cost}费
+                            </span>
+                          </div>
+                          <div className="tcdp-title">{hc.title} · {hc.roleLabel}</div>
+                          <div className="tcdp-traits">
+                            {hc.traits.map((t) => (
+                              <span key={t} className="gv-inline">
+                                <TraitVectorIcon traitId={t} size={11} /> {TRAIT_DEFINITIONS[t]?.name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="tcdp-stats">
+                        <span className="gv-inline"><GameIcon name="heart" size={11} color="#ff6b8b" />{hc.stats.maxHp}</span>
+                        <span className="gv-inline"><GameIcon name="sword" size={11} color="#ffb957" />{hc.stats.attackDamage}</span>
+                        <span className="gv-inline"><GameIcon name="sparkles" size={11} color="#7dd3fc" />{hc.stats.attackSpeed}/s</span>
+                        <span className="gv-inline"><GameIcon name="shield" size={11} color="#fde047" />{hc.stats.armor}</span>
+                        <span className="gv-inline"><GameIcon name="mana" size={11} color="#c084fc" />{hc.stats.magicResist}</span>
+                        <span className="gv-inline"><GameIcon name="range" size={11} color="#7ef5b8" />{hc.stats.attackRange}格</span>
+                      </div>
+                      {hc.skill && (
+                        <div className="tcdp-skill">
+                          <div className="tcdp-skill-name">
+                            ✦ {hc.skill.name} <span>({hc.skill.manaCost}蓝)</span>
+                          </div>
+                          <p>{hc.skill.description}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+                </>
               );
             })()}
 
             {tft.enabled && (
               <div
                 className={`tft-item-forge ${
-                  leftRailTab !== 'items' &&
-                  tft.selectedItemIndex === null &&
-                  tft.armedConsumable === null &&
-                  !pointerItemDrag?.moved
+                  leftRailTab !== 'items' && !pointerItemDrag?.moved
                     ? 'is-tab-hidden'
                     : ''
                 } ${
                   mobileForgeOpen ||
                   leftRailTab === 'items' ||
-                  tft.selectedItemIndex !== null ||
-                  tft.armedConsumable !== null ||
                   pointerItemDrag?.moved
                     ? 'mobile-expanded'
                     : 'mobile-compact'
@@ -2883,8 +2846,11 @@ export function App() {
                           setScoutedPlayer(null);
                         } else {
                           const alreadyViewing = tft.spectatedPlayerId === p.id;
-                          void engineRef.current?.setScoutTarget(alreadyViewing ? null : p.id);
-                          setScoutedPlayer(alreadyViewing ? null : p);
+                          if (!alreadyViewing) {
+                            setDpsScope('current');
+                            void engineRef.current?.setScoutTarget(p.id);
+                          }
+                          setScoutedPlayer(p);
                         }
                       }}
                       title={
@@ -3156,7 +3122,10 @@ export function App() {
                                 : u.team === 'player'
                                   ? 'meter-fill-player'
                                   : 'meter-fill-enemy';
-                          const rawCid = 'configId' in u && typeof u.configId === 'string' ? u.configId : '';
+                          const rawCid =
+                            'configId' in u && typeof u.configId === 'string' && u.configId
+                              ? u.configId
+                              : (Object.values(UNIT_CONFIG_MAP).find((cfg) => cfg.name === u.name)?.id ?? '');
                           const hasPortrait = Boolean(rawCid && !rawCid.startsWith('creep') && !rawCid.startsWith('summon'));
                           return (
                             <div
@@ -3173,7 +3142,7 @@ export function App() {
                                   <span className={`meter-hero-avatar-wrap ${u.team === 'player' ? 'is-ally' : 'is-foe'}`}>
                                     {hasPortrait ? (
                                       <img
-                                        src={`/assets/champions/${rawCid}.jpg?v=orig220`}
+                                        src={`/assets/champions/${rawCid}.jpg?v=orig230`}
                                         alt={u.name}
                                         className="meter-hero-avatar"
                                       />
@@ -3183,7 +3152,9 @@ export function App() {
                                       </span>
                                     )}
                                     {rIdx === 0 && val > 0 && (
-                                      <i className="meter-mvp-crown" aria-hidden="true">👑</i>
+                                      <i className="meter-mvp-crown" aria-hidden="true">
+                                        <GameIcon name="crown" size={10} color="#fde047" />
+                                      </i>
                                     )}
                                     {'star' in u && u.star ? (
                                       <em className={`meter-avatar-star s${u.star}`}>{'★'.repeat(u.star)}</em>
@@ -3267,6 +3238,11 @@ export function App() {
               type="button"
               className="spectate-return-fab"
               onClick={() => {
+                if (tft.matchResult !== 'playing') {
+                  engineRef.current?.exitPostEliminationSpectateToSummary();
+                  setSettlementConfirmed(true);
+                  return;
+                }
                 engineRef.current?.stopSpectateAndReturnToLobby();
                 void onlineClient
                   .fetchMyActiveRoom()
@@ -3277,8 +3253,8 @@ export function App() {
                     setAppScreen('lobby');
                   });
               }}
-              title="返回自己的战场（退出观战）"
-              aria-label="返回自己的战场"
+              title={tft.matchResult !== 'playing' ? '退出观战并返回结算' : '退出观战并返回大厅'}
+              aria-label={tft.matchResult !== 'playing' ? '退出观战并返回结算' : '退出观战并返回大厅'}
             >
               <svg viewBox="0 0 48 48" aria-hidden="true">
                 <path className="srf-board" d="M9 15 L39 15 L33 35 L15 35 Z" />
@@ -3304,7 +3280,7 @@ export function App() {
             </button>
           ) : tft.carouselActive ? null : tft.enabled && shopCollapsed ? (
             /* Official TFT Mobile Golden-Thumb Dual Corner Orbs (Left: Circular XP w/ Ice-Blue Arc, Right: Circular Gold/Shop Toggle w/ Streak Badge!) */
-            <div className="tft-mobile-corner-orbs">
+            <div className={`tft-mobile-corner-orbs ${tft.draggingSell ? 'is-hidden-for-sell' : ''}`}>
               {(() => {
                 const xpNeeded = Math.max(1, tft.xpToNext || 1);
                 const xpPct = tft.level >= 10 ? 1 : Math.min(1, tft.xp / xpNeeded);
@@ -3334,7 +3310,7 @@ export function App() {
                     </svg>
                     <span className="tmo-xp-frac">{tft.level >= 10 ? 'MAX' : `${tft.xp}/${tft.xpToNext}`}</span>
                     <strong className="tmo-xp-lbl">购买经验</strong>
-                    <span className="tmo-xp-cost">🪙 4</span>
+                    <span className="tmo-xp-cost gv-inline"><GameIcon name="gold" size={11} color="#ffd866" /> 4</span>
                     <em className="tmo-lvl-badge">{tft.level}</em>
                   </button>
                 );
@@ -3350,18 +3326,19 @@ export function App() {
                   }}
                   title="点击展开英雄商店面板（快捷键 S）"
                 >
-                  {tft.streak !== 0 && (
-                    <em className={`tmo-streak-badge ${tft.streak > 0 ? 'win' : 'loss'}`}>
-                      {tft.streak > 0 ? `🔥${tft.streak}` : `💧${Math.abs(tft.streak)}`}
+                  {(tft.streak >= 2 || tft.streak <= -3) && (
+                    <em className={`tmo-streak-badge gv-inline ${tft.streak > 0 ? 'win' : 'loss'}`}>
+                      <GameIcon name={tft.streak > 0 ? 'flame' : 'frost'} size={10} />
+                      <span>{Math.abs(tft.streak)}</span>
                     </em>
                   )}
-                  <span className="tmo-gold-num">🪙 {tft.gold}</span>
+                  <span className="tmo-gold-num gv-inline"><GameIcon name="gold" size={12} color="#ffd866" /> {tft.gold}</span>
                   <span className="tmo-shop-hint">展开商店</span>
                 </button>
               </div>
             </div>
           ) : tft.enabled ? (
-            <div className="tft-pro-dock">
+            <div className={`tft-pro-dock ${tft.draggingSell ? 'is-hidden-for-sell' : ''}`}>
               {/* LEFT CIRCULAR BLUE-GOLD【购买经验】MEDALLION (Hover preview strictly desktop mouse-only, NEVER stuck on touch/mobile!) */}
               <div
                 className="dock-left-orb-wrap"
@@ -3413,18 +3390,10 @@ export function App() {
                     </div>
                   );
                 })()}
-                <div
-                  className="orb-xp-caption"
-                  title={
-                    tft.xpToNext > 0
-                      ? `距离 Lv.${tft.level + 1} 还差 ${Math.max(0, tft.xpToNext - tft.xp)} XP（需花费 ${Math.ceil(Math.max(0, tft.xpToNext - tft.xp) / 4) * 4} 金币）`
-                      : '已达满级 Lv.10'
-                  }
-                >
-                  {tft.xpToNext > 0 ? `${tft.xp}/${tft.xpToNext}` : 'MAX'}
-                </div>
                 <button
-                  className={`tft-circle-btn xp-medallion${tft.gold < 4 || tft.xpToNext <= 0 ? ' is-unaffordable' : ''}`}
+                  type="button"
+                  className={`tmo-orb tmo-xp-orb${tft.gold < 4 || tft.xpToNext <= 0 ? ' is-unaffordable' : ''}`}
+                  disabled={tft.level >= 10 || tft.gold < 4}
                   onClick={(e) => {
                     setXpOddsHover(false);
                     if (e.shiftKey) {
@@ -3433,22 +3402,25 @@ export function App() {
                       engineRef.current?.buyPlayerXp();
                     }
                   }}
-                  title="点击购买 4 点经验值（快捷键 F · Shift+F 或 Shift+点击 一键买满升级）"
+                  title="点击购买 4 点经验值（快捷键 F · Shift+F 一键买满升级）"
                 >
-                  <svg className="xp-ring-svg" viewBox="0 0 76 76">
-                    <circle cx="38" cy="38" r="33" className="xp-ring-bg" />
+                  <svg className="tmo-xp-ring" viewBox="0 0 78 78">
+                    <circle cx="39" cy="39" r={34} className="tmo-ring-bg" />
                     <circle
-                      cx="38"
-                      cy="38"
-                      r="33"
-                      className="xp-ring-prog"
-                      strokeDasharray={xpCircumference}
-                      strokeDashoffset={xpDashOffset}
+                      cx="39"
+                      cy="39"
+                      r={34}
+                      className="tmo-ring-fg"
+                      strokeDasharray={2 * Math.PI * 34}
+                      strokeDashoffset={
+                        2 * Math.PI * 34 * (1 - (tft.level >= 10 ? 1 : Math.min(1, tft.xp / Math.max(1, tft.xpToNext || 1))))
+                      }
                     />
                   </svg>
-                  <span className="medallion-cost gv-inline"><GameIcon name="gold" size={12} color="#ffd866" /> 4</span>
-                  <span className="medallion-label">购买经验</span>
-                  <span className="medallion-lv-badge">{tft.level}</span>
+                  <span className="tmo-xp-frac">{tft.level >= 10 ? 'MAX' : `${tft.xp}/${tft.xpToNext}`}</span>
+                  <strong className="tmo-xp-lbl">购买经验</strong>
+                  <span className="tmo-xp-cost gv-inline"><GameIcon name="gold" size={11} color="#ffd866" /> 4</span>
+                  <em className="tmo-lvl-badge">{tft.level}</em>
                 </button>
               </div>
 
@@ -3724,19 +3696,33 @@ export function App() {
 
               {/* RIGHT CIRCULAR GOLD【刷新】+【金币 / 连胜】MEDALLIONS (Matching Screenshot #2!) */}
               <div className="dock-right-medallions">
-                {tft.uncollectedOrbs > 0 && !tft.carouselActive && !shopCollapsed && (
+                {tft.uncollectedOrbs > 0 && !tft.carouselActive && !tft.pendingAugmentChoices && !tft.pendingAnvil && !shopCollapsed && (
                   <div
                     className={`orb-pickup-pill is-dock-anchored ${tft.uncollectedChampionOrbs > 0 ? 'has-champion' : ''}`}
                   >
+                    <span className="opp-orb-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          fill={tft.uncollectedChampionOrbs > 0 ? '#a855f7' : '#38bdf8'}
+                          stroke="rgba(255,255,255,0.65)"
+                          strokeWidth="1.2"
+                        />
+                        <circle cx="9" cy="8.5" r="2.2" fill="#ffffff" opacity="0.85" />
+                      </svg>
+                    </span>
                     <span className="opp-text">
                       {tft.uncollectedChampionOrbs > 0
                         ? tft.benchCount >= 9
-                          ? `🟣 英雄法球 ×${tft.uncollectedChampionOrbs}（9/9）`
-                          : `🟣 英雄法球 ×${tft.uncollectedChampionOrbs}`
-                        : `🎁 法球 ×${tft.uncollectedOrbs}`}
+                          ? `英雄法球 ×${tft.uncollectedChampionOrbs} (满)`
+                          : `英雄法球 ×${tft.uncollectedChampionOrbs}`
+                        : `法球 ×${tft.uncollectedOrbs}`}
                     </span>
-                    <button className="btn btn-primary btn-xs" onClick={() => engineRef.current?.autoPickupAllOrbs()}>
-                      🧲 拾取
+                    <button type="button" className="opp-pickup-btn" onClick={() => engineRef.current?.autoPickupAllOrbs()}>
+                      <GameIcon name="sparkles" size={12} color="#161004" />
+                      <span>拾取</span>
                     </button>
                   </div>
                 )}
@@ -3770,7 +3756,7 @@ export function App() {
                     if (e.pointerType === 'mouse') setEconTooltipOpen(false);
                   }}
                 >
-                  {tft.streak !== 0 && (
+                  {(tft.streak >= 2 || tft.streak <= -3) && (
                     <span className={`medallion-streak gv-inline ${tft.streak > 0 ? 'win' : 'loss'}`}>
                       <GameIcon name={tft.streak > 0 ? 'flame' : 'frost'} size={11} />
                       <span>{tft.streak > 0 ? `${tft.streak}连胜` : `${Math.abs(tft.streak)}连败`}</span>
@@ -3821,11 +3807,11 @@ export function App() {
                             <span>存款利息{nextInterestNeed > 0 ? `（差 ${nextInterestNeed} 金）` : ''}</span>
                             <strong>+{tft.interest} / {maxIntCap} 金</strong>
                           </div>
-                          <div className={tft.streak > 0 ? 'is-win' : tft.streak < 0 ? 'is-loss' : ''}>
+                          <div className={tft.streak >= 2 ? 'is-win' : tft.streak <= -3 ? 'is-loss' : ''}>
                             <span className="gv-inline">
-                              {tft.streak > 0 ? (
+                              {tft.streak >= 2 ? (
                                 <><GameIcon name="flame" size={12} color="#ff9b47" /> {tft.streak} 连胜</>
-                              ) : tft.streak < 0 ? (
+                              ) : tft.streak <= -3 ? (
                                 <><GameIcon name="frost" size={12} color="#7ce2ff" /> {streakAbs} 连败</>
                               ) : (
                                 '连胜/连败'
@@ -4228,7 +4214,13 @@ export function App() {
             <div className={`match-finale-overlay ${tft.matchResult === 'champion' ? 'is-victory' : 'is-defeat'}`}>
               <div className="mf-rays" />
               <div className="mf-card">
-                <div className="mf-emblem">{tft.matchResult === 'champion' ? '👑' : '⚔️'}</div>
+                <div className="mf-emblem">
+                  <GameIcon
+                    name={tft.matchResult === 'champion' ? 'crown' : 'sword'}
+                    size={36}
+                    color={tft.matchResult === 'champion' ? '#fde047' : '#f87171'}
+                  />
+                </div>
                 <div className="mf-kicker">
                   {tft.matchResult === 'champion' ? 'VICTORY · 登顶星穹' : 'DEFEATED · 弈战落幕'}
                 </div>
@@ -4260,7 +4252,9 @@ export function App() {
                           void engineRef.current?.enterPostEliminationSpectate();
                         }}
                       >
-                        👁️ 留场观战决赛圈
+                        <span className="gv-inline">
+                          <GameIcon name="eye" size={14} color="#7dd3fc" /> 留场观战决赛圈
+                        </span>
                       </button>
                     )}
                 </div>
@@ -4450,6 +4444,61 @@ export function App() {
           setAppScreen('loading');
         }}
       />
+
+      {/* Game-Native Screenshot & Bug Feedback Modal (replaces browser window.prompt) */}
+      {bugFeedbackOpen && (
+        <div className="mt-modal-backdrop" onClick={() => !bugFeedbackBusy && setBugFeedbackOpen(false)} role="dialog" aria-label="截屏反馈">
+          <div className="sim-v2-card bug-fb-card" onClick={(e) => e.stopPropagation()}>
+            <div className="sim-v2-header">
+              <div className="sim-v2-title-wrap">
+                <GameIcon name="megaphone" size={18} color="#fde047" />
+                <div>
+                  <h2 className="sim-v2-title">截屏反馈</h2>
+                  <div className="sim-v2-sub">自动附带当前画面截图与对局状态</div>
+                </div>
+              </div>
+              <button type="button" className="sim-v2-close" onClick={() => setBugFeedbackOpen(false)} aria-label="关闭">
+                ✕
+              </button>
+            </div>
+            <textarea
+              className="bug-fb-textarea"
+              rows={3}
+              maxLength={240}
+              value={bugFeedbackText}
+              onChange={(e) => setBugFeedbackText(e.target.value)}
+              placeholder="简述遇到的问题（可留空直接附带截图提交）"
+            />
+            <div className="bug-fb-actions">
+              <button type="button" className="sim-v2-pill" disabled={bugFeedbackBusy} onClick={() => setBugFeedbackOpen(false)}>
+                取消
+              </button>
+              <button
+                type="button"
+                className="sim-v2-pill gold"
+                disabled={bugFeedbackBusy}
+                onClick={() => {
+                  setBugFeedbackBusy(true);
+                  const desc = bugFeedbackText.trim();
+                  setBugFeedbackOpen(false);
+                  void onlineClient
+                    .reportClientError(
+                      desc ? `玩家手动反馈: ${desc}` : `玩家手动截屏反馈 (${hud.stageLabel || tft.roundTitle} ${hud.phase})`,
+                      undefined,
+                      { kind: 'manual', includeScreenshot: true },
+                    )
+                    .finally(() => {
+                      setBugFeedbackBusy(false);
+                      setBugFeedbackText('');
+                    });
+                }}
+              >
+                提交反馈
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -21543,8 +21543,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     z-index: 44 !important;
   }
   .tft-left-rail .tft-item-forge,
-  .tft-left-rail .tft-item-forge.mobile-expanded,
-  .tft-left-rail .tft-item-forge.is-tab-hidden.mobile-compact {
+  .tft-left-rail .tft-item-forge.mobile-expanded {
     display: flex !important;
     position: static !important;
     inset: auto !important;
@@ -22073,8 +22072,7 @@ button.net-ping-pill.clickable.q-poor { color: #fca5a5; border-color: rgba(248, 
     max-height: calc(100dvh - 126px) !important;
   }
   .tft-left-rail .tft-item-forge,
-  .tft-left-rail .tft-item-forge.mobile-expanded,
-  .tft-left-rail .tft-item-forge.is-tab-hidden.mobile-compact {
+  .tft-left-rail .tft-item-forge.mobile-expanded {
     display: flex !important;
     position: static !important;
     inset: auto !important;
@@ -24229,4 +24227,6374 @@ html.force-landscape-rot .fvp-overlay {
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
+}
+
+/* ==========================================================================
+   ROUND 21 AUTHORITY — 11-ITEM POLISH (LP INSIDE CARD, BIGGER LOBBY CORNERS,
+   VISIBLE CHAT INPUT, SMALLER ANNOUNCEMENT, BARE PING TEXT, EXTERNAL PROGRESS
+   BAR, TIGHTER STAR-UP TOAST & FULL-WIDTH SINGLE-TAP AUGMENT CARDS)
+   ========================================================================== */
+
+/* (#2 & #3) Lobby bottom-left Rank Card: 25 LP 100% INSIDE container + larger comfy mobile tap targets */
+.fl-rank-medallion,
+.fl-career-card,
+.fl-rank-card {
+  width: auto !important;
+  min-width: 218px !important;
+  max-width: none !important;
+  padding: 9px 14px !important;
+  gap: 10px !important;
+  overflow: visible !important;
+}
+.fl-rank-medallion .fl-rank-tier-row,
+.fl-rank-card .fl-rank-tier-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+.fl-lp-badge {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 7px !important;
+  font-size: 10.5px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 1024px), (max-height: 560px) {
+  .fl-play-cta-btn {
+    min-height: 46px !important;
+    padding: 8px 20px !important;
+  }
+  .fl-play-cta-btn strong {
+    font-size: 15px !important;
+  }
+  .fl-mode-seg-btn {
+    padding: 6px 11px !important;
+    font-size: 11.5px !important;
+  }
+  .fl-room-cta-btn {
+    padding: 7px 12px !important;
+    font-size: 11.5px !important;
+  }
+  .fl-join-pill {
+    padding: 3px 4px 3px 8px !important;
+  }
+  .fl-join-pill input {
+    width: 82px !important;
+    font-size: 11px !important;
+  }
+  .fl-join-pill button {
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+  }
+
+  /* (#4) Lobby Global Chat Drawer: stretch tall so input & send button are 100% ALWAYS visible */
+  .lobby-chat-drawer:not(.is-room-inline) {
+    top: 44px !important;
+    bottom: 10px !important;
+    left: 10px !important;
+    height: auto !important;
+    max-height: calc(100% - 54px) !important;
+    width: min(330px, 52%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .lobby-chat-drawer:not(.is-room-inline) .lcd-messages {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+  .lobby-chat-drawer:not(.is-room-inline) .lcd-quick-row,
+  .lobby-chat-drawer:not(.is-room-inline) .lcd-input-row {
+    flex-shrink: 0 !important;
+  }
+}
+
+/* (#5) Lobby Announcement Ticker: genuinely compact, harmonious 10.5px text */
+.fl-announcement-bar {
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 2px 10px !important;
+}
+.fl-announcement-bar .fl-ann-track,
+.fl-announcement-bar .fl-ann-marquee,
+.fl-announcement-bar .fl-ann-marquee span {
+  font-size: 10.5px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+}
+.fl-announcement-bar .fl-ann-badge {
+  font-size: 9.5px !important;
+  padding: 1px 6px !important;
+}
+
+/* (#9) Top-right Latency: pure bare colored text (NO pill container, NO dot!) */
+.net-ping-bare {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 2px !important;
+  margin: 0 2px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  color: #4ade80;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+.net-ping-bare.q-fair { color: #facc15; }
+.net-ping-bare.q-poor,
+.net-ping-bare.q-offline { color: #fb7185; }
+
+/* (#10) Top-Center Timer Arch: progress bar OUTSIDE/BELOW pill, inner row vertically centered! */
+.tft-center-timer-arch {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: visible !important;
+  min-height: 28px !important;
+  padding: 0 18px !important;
+}
+.tft-center-timer-arch .cta-progress-track {
+  position: absolute !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: -5px !important;
+  width: auto !important;
+  height: 3px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.78) !important;
+  overflow: hidden !important;
+}
+
+/* (#11) Right Player List Star-Up Toast: tighter, zero empty middle gap */
+.tft-right-rail .tft-hp-ladder .tft-player-pill:has(.tp-starup-drawer) {
+  margin-left: -30px !important;
+  padding: 2px 5px !important;
+  gap: 4px !important;
+  max-width: 162px !important;
+}
+.tft-right-rail .tft-hp-ladder .tft-player-pill .tp-starup-drawer {
+  gap: 4px !important;
+  padding: 0 !important;
+}
+
+/* (#12) Augment 3-Choice Modal: spread cleanly across full width & zero hover-lock on touch! */
+.augment-stage {
+  width: min(860px, 94%) !important;
+  max-width: 94% !important;
+}
+.augment-cards-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 12px !important;
+}
+.augment-col {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.augment-card {
+  width: 100% !important;
+  touch-action: manipulation !important;
+}
+@media (hover: none) {
+  .augment-card:hover {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 22 AUTHORITY — COMPACT COMBAT HP BARS, SNUG CHAT DRAWER, CENTERED
+   PRELOADER & COMPLETE STARLIGHT SANCTUARY ROOM V2 (ROAMING STAGE + CHAT)
+   ========================================================================== */
+
+/* (#4) Sleek Compact In-Combat Overhead HP/Mana Bars (zero screen clutter on mobile!) */
+.unit-bar-anchor.is-combat-compact .unit-name-row {
+  margin-bottom: 1px !important;
+  gap: 2px !important;
+}
+.unit-bar-anchor.is-combat-compact .hp-mana-frame {
+  width: 50px !important;
+  padding: 1px !important;
+  border-radius: 3px !important;
+}
+.unit-bar-anchor.is-combat-compact .hp-mana-frame.hp-frame-boss {
+  width: 68px !important;
+}
+.unit-bar-anchor.is-combat-compact .hp-track {
+  height: 5px !important;
+}
+.unit-bar-anchor.is-combat-compact .hp-track.hp-track-boss {
+  height: 7px !important;
+}
+.unit-bar-anchor.is-combat-compact .mana-track {
+  height: 2px !important;
+  margin-top: 1px !important;
+}
+
+@media (max-width: 1024px), (max-height: 560px) {
+  .unit-bar-anchor .hp-mana-frame {
+    width: 44px !important;
+    padding: 1px !important;
+  }
+  .unit-bar-anchor.is-combat-compact .hp-mana-frame {
+    width: 36px !important;
+    padding: 1px !important;
+    border-radius: 2px !important;
+  }
+  .unit-bar-anchor.is-combat-compact .hp-mana-frame.hp-frame-boss {
+    width: 52px !important;
+  }
+  .unit-bar-anchor.is-combat-compact .hp-track {
+    height: 4px !important;
+  }
+  .unit-bar-anchor.is-combat-compact .hp-track.hp-track-boss {
+    height: 6px !important;
+  }
+  .unit-bar-anchor.is-combat-compact .mana-track {
+    height: 2px !important;
+    margin-top: 1px !important;
+  }
+
+  /* (#5) Lobby Global Chat Drawer: fit content snugly with ZERO empty gap below input row */
+  .lobby-chat-drawer:not(.is-room-inline) {
+    top: auto !important;
+    bottom: 10px !important;
+    left: 10px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100% - 54px) !important;
+    width: min(330px, 54%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+  }
+  .lobby-chat-drawer:not(.is-room-inline) .lcd-messages {
+    flex: 0 1 auto !important;
+    min-height: 44px !important;
+    max-height: 152px !important;
+    overflow-y: auto !important;
+  }
+  .lobby-chat-drawer:not(.is-room-inline) .lcd-quick-row,
+  .lobby-chat-drawer:not(.is-room-inline) .lcd-input-row {
+    flex-shrink: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* (#6) Preloader / Boot splash always dead-center under forced-landscape */
+html.force-landscape-rot .fvp-overlay {
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px !important;
+}
+html.force-landscape-rot .fvp-center {
+  max-height: 100% !important;
+  gap: 8px !important;
+}
+
+/* (#7) STARLIGHT SANCTUARY ROOM V2 — OPEN ROAMING ARENA LEFT + DEDICATED CHAT RIGHT */
+.cv2-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 60 !important;
+  padding: 0 !important;
+  background: radial-gradient(circle at 35% 42%, #13284b 0%, #070f21 72%, #040814 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.cv2-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.cv2-topbar {
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, rgba(10, 20, 42, 0.96), rgba(7, 14, 30, 0.9));
+  border-bottom: 1px solid rgba(212, 175, 95, 0.28);
+  z-index: 12;
+}
+.cv2-top-left,
+.cv2-top-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cv2-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  background: rgba(16, 30, 58, 0.85);
+  color: #e2f1ff;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cv2-icon-btn:hover {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: rgba(26, 46, 84, 0.95);
+}
+.cv2-room-name-input {
+  width: 126px;
+  max-width: 24vw;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 197, 255, 0.2);
+  background: rgba(12, 23, 46, 0.72);
+  color: #ffe8a3;
+  font-size: 13px;
+  font-weight: 800;
+  outline: none;
+}
+.cv2-room-name-input:focus {
+  border-color: rgba(250, 204, 21, 0.7);
+}
+.cv2-code-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 4px 0 9px;
+  border-radius: 8px;
+  background: rgba(16, 33, 64, 0.88);
+  border: 1px solid rgba(114, 242, 255, 0.3);
+}
+.cv2-code-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #8cecff;
+}
+.cv2-code-copy-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.cv2-code-copy-btn:hover {
+  background: rgba(56, 189, 248, 0.32);
+  color: #ffffff;
+}
+.cv2-code-copy-btn.copied {
+  background: rgba(34, 197, 94, 0.28);
+  color: #4ade80;
+}
+.cv2-invite-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  background: linear-gradient(135deg, #f5b93b, #d98b16);
+  color: #161004;
+  font-size: 12px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cv2-mode-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(10, 20, 42, 0.9);
+  border: 1px solid rgba(148, 197, 255, 0.22);
+}
+.cv2-mode-seg button {
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cv2-mode-seg button.active {
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+  color: #ffffff;
+}
+.cv2-mode-seg button.joy.active {
+  background: linear-gradient(135deg, #db2777, #9333ea);
+  color: #ffffff;
+}
+.cv2-ai-dropdown-wrap {
+  position: relative;
+}
+.cv2-ai-trigger {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  background: rgba(24, 34, 68, 0.92);
+  color: #e9d5ff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.cv2-ai-trigger.open {
+  border-color: rgba(250, 204, 21, 0.75);
+}
+.cv2-caret {
+  font-size: 10px;
+  opacity: 0.75;
+}
+.cv2-ai-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 204px;
+  padding: 9px;
+  border-radius: 11px;
+  background: rgba(10, 18, 38, 0.98);
+  border: 1px solid rgba(212, 175, 95, 0.5);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cv2-ai-diff-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.cv2-ai-diff-chip {
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(20, 32, 60, 0.85);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cv2-ai-diff-chip.active {
+  border-color: var(--diff-color, #38bdf8);
+  color: var(--diff-color, #38bdf8);
+  background: rgba(30, 48, 86, 0.95);
+}
+.cv2-ai-act-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.cv2-ai-act-btn {
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(114, 242, 255, 0.35);
+  background: rgba(18, 42, 76, 0.9);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cv2-ai-act-btn.primary {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: linear-gradient(135deg, #f5b93b, #d97706);
+  color: #161004;
+}
+.cv2-ai-act-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.cv2-toast {
+  position: absolute;
+  top: 52px;
+  left: 33%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(15, 28, 56, 0.94);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Main 2-Column Room Split: Left Open Arena (~66%) + Right Live Chat (~34%) */
+.cv2-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(236px, 33%);
+  overflow: hidden;
+}
+.cv2-stage-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.cv2-stage-arena {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  cursor: pointer;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 52% at 50% 54%, rgba(40, 96, 178, 0.3), rgba(8, 17, 36, 0.84) 72%),
+    url('/assets/images/arenas/arena_map_celestial_v5.jpg') center/cover no-repeat;
+}
+.cv2-arena-ring {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: 72%;
+  height: 62%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 95, 0.35);
+  box-shadow:
+    inset 0 0 42px rgba(56, 189, 248, 0.2),
+    0 0 36px rgba(212, 175, 95, 0.16);
+  pointer-events: none;
+}
+.cv2-arena-count {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(8, 16, 34, 0.72);
+  border: 1px solid rgba(212, 175, 95, 0.35);
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 900;
+  pointer-events: none;
+}
+.cv2-walk-ripple {
+  position: absolute;
+  width: 34px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(114, 242, 255, 0.85);
+  animation: cv2RippleOut 0.65s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes cv2RippleOut {
+  from {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+
+/* Roaming Little Legend Avatar Node */
+.cv2-legend-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: left 1.05s cubic-bezier(0.25, 0.8, 0.25, 1), top 1.05s cubic-bezier(0.25, 0.8, 0.25, 1);
+  z-index: 5;
+  user-select: none;
+}
+.cv2-legend-node.is-self {
+  z-index: 8;
+}
+.cv2-legend-avatar-wrap {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(148, 197, 255, 0.7), rgba(56, 189, 248, 0.3));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  animation: cv2Bob 2.8s ease-in-out infinite;
+}
+.cv2-legend-node.is-host .cv2-legend-avatar-wrap {
+  background: linear-gradient(135deg, #fde047, #d97706);
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.45), 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+.cv2-legend-node.is-ready .cv2-legend-avatar-wrap {
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.55), 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+.cv2-legend-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.cv2-legend-node.is-flip .cv2-legend-avatar {
+  transform: scaleX(-1);
+}
+@keyframes cv2Bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.cv2-host-crown {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(250, 204, 21, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cv2-ready-badge {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 1.5px solid #062216;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cv2-bot-dot {
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #091326;
+  cursor: pointer;
+}
+.cv2-kick-btn {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 113, 113, 0.75);
+  background: rgba(127, 29, 29, 0.92);
+  color: #fecaca;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cv2-spectate-btn {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(114, 242, 255, 0.8);
+  background: rgba(14, 116, 144, 0.94);
+  color: #e0f2fe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cv2-legend-shadow {
+  width: 38px;
+  height: 8px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(2px);
+}
+.cv2-legend-name {
+  margin-top: 2px;
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+}
+
+/* Minimal Floating Bottom Action Dock */
+.cv2-action-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 10;
+}
+.cv2-btn-secondary,
+.cv2-btn-ready,
+.cv2-btn-start {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s, filter 0.14s;
+}
+.cv2-btn-secondary {
+  border: 1px solid rgba(114, 242, 255, 0.45);
+  background: rgba(12, 28, 56, 0.88);
+  color: #7dd3fc;
+}
+.cv2-btn-ready {
+  border: 1px solid rgba(96, 165, 250, 0.7);
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+}
+.cv2-btn-ready.is-ready {
+  border-color: rgba(74, 222, 128, 0.75);
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+.cv2-btn-start {
+  border: 1px solid rgba(250, 204, 21, 0.75);
+  background: linear-gradient(135deg, #facc15, #d97706);
+  color: #161004;
+  padding: 0 24px;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+}
+.cv2-btn-start:disabled,
+.cv2-btn-ready:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Right Dedicated Full-Height Room Chat Column */
+.cv2-chat-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  border-left: 1px solid rgba(212, 175, 95, 0.25);
+  background: rgba(7, 14, 30, 0.94);
+  overflow: hidden;
+}
+.cv2-chat-wrap .lobby-chat-drawer.is-room-inline {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.cv2-chat-wrap .lobby-chat-drawer.is-room-inline .lcd-messages {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+@media (max-width: 960px), (max-height: 540px) {
+  .cv2-topbar {
+    height: 40px;
+    padding: 0 8px;
+  }
+  .cv2-room-name-input {
+    width: 96px;
+    font-size: 12px;
+  }
+  .cv2-body {
+    grid-template-columns: minmax(0, 1fr) minmax(215px, 36%);
+  }
+  .cv2-legend-avatar-wrap {
+    width: 48px;
+    height: 48px;
+  }
+  .cv2-action-dock {
+    bottom: 8px;
+    gap: 8px;
+  }
+  .cv2-btn-secondary,
+  .cv2-btn-ready,
+  .cv2-btn-start {
+    height: 33px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   ROUND 23 AUTHORITY — MOBILE LOBBY INWARD SAFE-ZONE GATHERING, ROOM AI
+   DROPDOWN TOP-LAYER FIX, ZERO-VOID ROOM CHAT, ROAMING LITTLE LEGEND SPRITE
+   & REDESIGNED STARLIGHT FRIEND INVITE MODAL
+   ========================================================================== */
+
+/* (#1) Mobile Lobby: pull all 4 edge clusters comfortably inward so fingers NEVER miss taps! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .fl-top-bar {
+    padding: 10px 24px 4px !important;
+  }
+  .fl-announcement-bar {
+    margin-top: 6px !important;
+    max-width: min(560px, 76%) !important;
+  }
+  .fl-bottom-left-stack {
+    left: 22px !important;
+    bottom: 16px !important;
+  }
+  .fl-center-dock {
+    bottom: 16px !important;
+  }
+  .fl-bottom-right {
+    right: 22px !important;
+    bottom: 16px !important;
+  }
+}
+html.force-landscape-rot .fl-top-bar {
+  padding: 12px 26px 4px !important;
+}
+html.force-landscape-rot .fl-bottom-left-stack {
+  left: 24px !important;
+  bottom: 18px !important;
+}
+html.force-landscape-rot .fl-center-dock {
+  bottom: 18px !important;
+}
+html.force-landscape-rot .fl-bottom-right {
+  right: 24px !important;
+  bottom: 18px !important;
+}
+
+/* (#3) Room Topbar & AI Dropdown: ALWAYS stack cleanly above the room stage & chat! */
+.cv2-topbar {
+  position: relative !important;
+  z-index: 120 !important;
+  overflow: visible !important;
+}
+.cv2-top-right,
+.cv2-ai-dropdown-wrap {
+  overflow: visible !important;
+}
+.cv2-ai-popover {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  z-index: 999 !important;
+}
+
+/* (#6) Room Right Chat Column: stretch message list to fill 100% height — ZERO blank void below input! */
+.cv2-chat-wrap .lobby-chat-drawer.is-room-inline {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+.cv2-chat-wrap .lobby-chat-drawer.is-room-inline .lcd-header {
+  flex-shrink: 0 !important;
+}
+.cv2-chat-wrap .lobby-chat-drawer.is-room-inline .lcd-messages {
+  flex: 1 1 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+}
+.cv2-chat-wrap .lobby-chat-drawer.is-room-inline .lcd-quick-row,
+.cv2-chat-wrap .lobby-chat-drawer.is-room-inline .lcd-input-row {
+  flex-shrink: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* (#7) Real Roaming Little Legend Character Sprite (NO circular avatar box!) */
+.cv2-legend-sprite-wrap {
+  position: relative;
+  width: 68px;
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cv2Bob 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.cv2-legend-node.is-ready .cv2-legend-sprite-wrap {
+  filter: drop-shadow(0 0 12px rgba(74, 222, 128, 0.55)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.cv2-legend-node.is-host .cv2-legend-sprite-wrap {
+  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.5)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.cv2-legend-svg {
+  width: 68px;
+  height: 74px;
+  display: block;
+  transition: transform 0.22s ease;
+}
+.cv2-legend-node.is-flip .cv2-legend-svg {
+  transform: scaleX(-1);
+}
+@media (max-width: 960px), (max-height: 540px) {
+  .cv2-legend-sprite-wrap,
+  .cv2-legend-svg {
+    width: 56px;
+    height: 62px;
+  }
+}
+
+/* (#5) Redesigned Starlight Friend Invite Modal — Compact, Harmonious, Auto-Width Pills! */
+.sim-v2-card {
+  width: min(540px, 90%);
+  max-height: 86%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, rgba(13, 25, 52, 0.98), rgba(7, 13, 28, 0.99));
+  border: 1px solid rgba(212, 175, 95, 0.45);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 236, 179, 0.14);
+  overflow: hidden;
+}
+.sim-v2-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sim-v2-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sim-v2-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sim-v2-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffe8a3;
+  line-height: 1.2;
+}
+.sim-v2-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+.sim-v2-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  background: rgba(15, 28, 56, 0.85);
+  color: #e2e8f0;
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sim-v2-code-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(16, 33, 66, 0.78);
+  border: 1px solid rgba(114, 242, 255, 0.25);
+}
+.sim-v2-code-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sim-v2-code-label {
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+.sim-v2-code-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #7dd3fc;
+}
+.sim-v2-code-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.sim-v2-pill {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(114, 242, 255, 0.35);
+  background: rgba(18, 42, 78, 0.9);
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sim-v2-pill.gold {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: linear-gradient(135deg, #facc15, #d97706);
+  color: #161004;
+}
+.sim-v2-pill.ok {
+  border-color: rgba(74, 222, 128, 0.7);
+  background: rgba(22, 163, 74, 0.85);
+  color: #ffffff;
+}
+.sim-v2-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .sim-v2-list {
+    grid-template-columns: 1fr;
+  }
+}
+.sim-v2-friend-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(15, 27, 54, 0.82);
+  border: 1px solid rgba(148, 197, 255, 0.18);
+}
+.sim-v2-av-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.sim-v2-av-wrap img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(148, 197, 255, 0.5);
+}
+.sim-v2-f-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sim-v2-f-info strong {
+  font-size: 13px;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sim-v2-f-info span {
+  font-size: 11px;
+  font-weight: 700;
+}
+.sim-v2-invite-btn {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  background: linear-gradient(135deg, #facc15, #d97706);
+  color: #161004;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sim-v2-invite-btn.sent {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(22, 101, 52, 0.55);
+  color: #86efac;
+  cursor: default;
+}
+.sim-v2-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 10px;
+  color: #94a3b8;
+}
+
+/* ==========================================================================
+   ROUND 24 AUTHORITY — WECHAT/DOUYIN LIVE-STREAM LOBBY CHAT, COMPACT MORE
+   MENU, GAME-NATIVE GEM STORE, CRISP GEAR ICON, ORB PILL & QUARTER-CIRCLE
+   CORNER FAN SELL ZONES
+   ========================================================================== */
+
+/* (#1) WeChat / Douyin Live-Stream Translucent Always-Expanded Lobby Chat */
+.fl-bottom-left-stack.is-live-chat-only {
+  width: min(296px, 42vw) !important;
+  max-width: 310px !important;
+}
+.lobby-chat-drawer.is-live-feed {
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  background: rgba(6, 12, 26, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 6px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-messages {
+  flex: 0 1 auto !important;
+  min-height: 40px !important;
+  max-height: 112px !important;
+  padding: 2px 2px !important;
+  background: transparent !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 100%);
+}
+.lobby-chat-drawer.is-live-feed .lcd-msg {
+  background: rgba(4, 9, 20, 0.24) !important;
+  border-radius: 8px !important;
+  padding: 3px 7px !important;
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
+  color: rgba(248, 250, 252, 0.96) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92) !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-empty {
+  font-size: 11px !important;
+  color: rgba(226, 232, 240, 0.72) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+  padding: 6px 4px !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-form {
+  background: rgba(6, 12, 26, 0.26) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 999px !important;
+  padding: 3px 4px 3px 6px !important;
+  gap: 4px !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-form input {
+  background: transparent !important;
+  border: none !important;
+  font-size: 11.5px !important;
+  color: #f8fafc !important;
+  height: 26px !important;
+  padding: 0 4px !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-form input::placeholder {
+  color: rgba(226, 232, 240, 0.65) !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-form button[type='submit'] {
+  height: 26px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-emoji-toggle {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: none !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .fl-bottom-left-stack.is-live-chat-only {
+    width: min(240px, 34%) !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-messages {
+    max-height: 82px !important;
+  }
+}
+
+/* (#2) Lobby "More" Dropdown: snug fit with ZERO wasted right-side empty space */
+.fl-more-dropdown {
+  width: max-content !important;
+  min-width: 132px !important;
+  max-width: 184px !important;
+  padding: 6px !important;
+}
+.fl-more-dropdown button {
+  width: 100% !important;
+  white-space: nowrap !important;
+  padding: 8px 12px !important;
+  justify-content: flex-start !important;
+}
+
+/* (#3) Game-Native Starlight Gem Store (ZERO walls of PPT text!) */
+.sv-first-bonus-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.32), rgba(14, 116, 144, 0.24));
+  border: 1px solid rgba(250, 204, 21, 0.42);
+}
+.sv-fb-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #161004;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+.sv-fb-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  color: #fef3c7;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.sv-fb-rate {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+.sv-gem-grid-v2 {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+@media (max-width: 720px) {
+  .sv-gem-grid-v2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+.sv-gem-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 14px 10px 12px !important;
+}
+.sv-gem-art {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.42));
+}
+.sv-gem-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.sv-gem-amount strong {
+  font-size: 19px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+.sv-gem-amount em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 900;
+  color: #4ade80;
+}
+.sv-gem-buy-btn {
+  width: 100% !important;
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
+}
+.sv-compact-tools-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sv-compact-custom,
+.sv-compact-cdk {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(12, 22, 46, 0.85);
+  border: 1px solid rgba(148, 197, 255, 0.2);
+}
+.sv-compact-custom input {
+  width: 68px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  background: rgba(6, 12, 26, 0.85);
+  color: #fff;
+  font-weight: 800;
+}
+.sv-compact-custom span {
+  flex: 1 1 auto;
+  font-size: 12px;
+  color: #bae6fd;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sv-compact-cdk input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  background: rgba(6, 12, 26, 0.85);
+  color: #fff;
+  font-size: 12px;
+}
+.sv-links-compact {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* (#5) Crisp Open-Toothed Metallic Gear Button (replaces solid-looking circle) */
+.top-menu-trigger.icon-only-gear {
+  background: rgba(10, 20, 42, 0.72) !important;
+  border: 1px solid rgba(212, 175, 95, 0.55) !important;
+  color: #f8e29c !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+.top-menu-trigger.icon-only-gear .hud-gear-svg {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.25s ease;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+}
+.top-menu-trigger.icon-only-gear.active .hud-gear-svg,
+.top-menu-trigger.icon-only-gear:hover .hud-gear-svg {
+  transform: rotate(45deg);
+  color: #fde047;
+}
+
+/* (#6) Sleek Game-Native Orb Pickup Pill (ZERO Emoji!) */
+.orb-pickup-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 5px 7px 5px 11px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(13, 27, 56, 0.92), rgba(7, 15, 34, 0.95)) !important;
+  border: 1px solid rgba(114, 242, 255, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55) !important;
+}
+.opp-orb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.opp-pickup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.8);
+  background: linear-gradient(135deg, #fde047, #d97706);
+  color: #161004;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* (#9) Exact Quarter-Circle Corner Fan Sell Zones (Bottom-Left & Bottom-Right ONLY!) */
+.corner-fan-sell-zone {
+  position: fixed;
+  bottom: 0;
+  width: 104px;
+  height: 104px;
+  z-index: 620;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: radial-gradient(circle at 0% 100%, rgba(42, 16, 12, 0.92) 0%, rgba(24, 12, 10, 0.82) 72%, rgba(18, 10, 8, 0.65) 100%);
+  border: 2px solid rgba(212, 175, 95, 0.72);
+  color: #fef3c7;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.65);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.corner-fan-sell-zone.is-left {
+  left: 0;
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 100% 0 0;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 0 0 16px 18px;
+}
+.corner-fan-sell-zone.is-right {
+  right: 0;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 100% 0 0 0;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 18px 16px 0;
+  background: radial-gradient(circle at 100% 100%, rgba(42, 16, 12, 0.92) 0%, rgba(24, 12, 10, 0.82) 72%, rgba(18, 10, 8, 0.65) 100%);
+}
+.corner-fan-sell-zone.hot {
+  border-color: #ef4444;
+  background: radial-gradient(circle at 0% 100%, rgba(185, 28, 28, 0.95) 0%, rgba(127, 29, 29, 0.88) 76%, rgba(69, 10, 10, 0.78) 100%);
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.65);
+}
+.corner-fan-sell-zone.is-right.hot {
+  background: radial-gradient(circle at 100% 100%, rgba(185, 28, 28, 0.95) 0%, rgba(127, 29, 29, 0.88) 76%, rgba(69, 10, 10, 0.78) 100%);
+}
+.cfsz-trash {
+  width: 24px;
+  height: 24px;
+  color: #fde68a;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+}
+.cfsz-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* ==========================================================================
+   ROUND 25 AUTHORITY — FRAMELESS CAROUSEL TAGS, NON-OVERLAPPING ORB PILL,
+   UNIVERSAL LEFT-SIDEBAR MODAL TABS & VIDEO-PLAYER FULLSCREEN ICON BUTTONS
+   ========================================================================== */
+
+/* (#1) Carousel Hero Overhead Tags: NO outer box/border — pure floating item icon + shadowed name! */
+.carousel-slot-tag {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 2px !important;
+}
+.carousel-slot-tag .cst-icons-only {
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.85));
+}
+.carousel-slot-tag strong {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96), 0 0 8px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* (#2) Docked Orb Pickup Pill: compact & lifted cleanly ABOVE medallions + streak badge (ZERO overlap!) */
+.orb-pickup-pill.is-dock-anchored {
+  position: absolute !important;
+  bottom: calc(100% + 28px) !important;
+  right: 0 !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  padding: 3px 6px 3px 8px !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  z-index: 35 !important;
+}
+.orb-pickup-pill.is-dock-anchored .opp-pickup-btn {
+  height: 22px !important;
+  padding: 0 9px !important;
+  font-size: 11px !important;
+}
+
+/* (#4) Universal Video-Player Fullscreen Icon Buttons (Lobby Top Bar + In-Match Settings Menu) */
+.fl-fs-btn {
+  width: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+}
+.thmp-art-frame.is-vector-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 58, 108, 0.92), rgba(9, 17, 36, 0.96)) !important;
+}
+
+/* (#3) GLOBAL LEFT-SIDEBAR VERTICAL TAB LAYOUT FOR ALL TABBED MODALS */
+.sv-modal {
+  display: grid !important;
+  grid-template-columns: 136px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  position: relative !important;
+}
+.sv-modal > .sv-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.sv-modal > .sv-tabs {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  padding: 10px 8px !important;
+  border-bottom: none !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+  background: rgba(6, 12, 28, 0.72) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  min-height: 0 !important;
+}
+.sv-modal > .sv-tabs button {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  padding: 9px 10px !important;
+  border-radius: 9px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+}
+.sv-modal > .sv-tabs button.active {
+  border-left: 3px solid #facc15 !important;
+}
+.sv-modal > .sv-body {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+.sv-modal > .sv-toast {
+  position: absolute !important;
+  top: 56px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 40 !important;
+}
+
+/* Settings, Social/Friends, Quests/Mail/Titles (.mt-modal-card with .mt-tab-bar) */
+.mt-modal-card:has(> .mt-tab-bar) {
+  display: grid !important;
+  grid-template-columns: 132px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  column-gap: 14px !important;
+  row-gap: 10px !important;
+  position: relative !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > .mt-modal-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > .mt-tab-bar {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  padding: 4px 10px 4px 0 !important;
+  margin: 0 !important;
+  border-bottom: none !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > .mt-tab-bar button {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  padding: 9px 10px !important;
+  border-radius: 9px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > .mt-tab-bar button.active {
+  border-left: 3px solid #facc15 !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > :not(.mt-modal-header):not(.mt-tab-bar):not(.mt-settings-footer):not(.lo-toast) {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > .mt-settings-footer {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > .lo-toast {
+  position: absolute !important;
+  top: 56px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 40 !important;
+}
+
+/* Profile Center Modal (.pc-modal with .pc-tabs) */
+.pc-modal:has(> .pc-tabs) {
+  display: grid !important;
+  grid-template-columns: 128px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  column-gap: 14px !important;
+  row-gap: 10px !important;
+}
+.pc-modal:has(> .pc-tabs) > .pc-hero-banner,
+.pc-modal:has(> .pc-tabs) > .pc-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.pc-modal:has(> .pc-tabs) > .pc-tabs {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  padding: 4px 10px 4px 0 !important;
+  margin: 0 !important;
+  border-bottom: none !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+}
+.pc-modal:has(> .pc-tabs) > .pc-tabs .pc-tab {
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding: 9px 10px !important;
+  border-radius: 9px !important;
+}
+.pc-modal:has(> .pc-tabs) > .pc-tabs .pc-tab.active {
+  border-left: 3px solid #facc15 !important;
+}
+.pc-modal:has(> .pc-tabs) > .pc-body {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+.pc-modal:has(> .pc-tabs) > .auth-alert {
+  position: absolute !important;
+  top: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 40 !important;
+}
+
+/* Compact Left Rail Width on Mobile Forced-Landscape */
+@media (max-width: 960px), (max-height: 540px) {
+  .sv-modal,
+  .mt-modal-card:has(> .mt-tab-bar),
+  .pc-modal:has(> .pc-tabs) {
+    grid-template-columns: 106px minmax(0, 1fr) !important;
+  }
+  .sv-modal > .sv-tabs button,
+  .mt-modal-card:has(> .mt-tab-bar) > .mt-tab-bar button,
+  .pc-modal:has(> .pc-tabs) > .pc-tabs .pc-tab {
+    padding: 7px 8px !important;
+    font-size: 11.5px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 26 AUTHORITY — UNIFIED LIVE 3D ROOM SANCTUARY, FLOATING TRANSLUCENT
+   ROOM CHAT, COMPACT ROSTER CHIPS & TOP-CENTERED MATCHMAKING QUEUE PILL
+   ========================================================================== */
+
+/* (#2 & #3) Unified Full-Screen 3D Room: transparent overlay so the LIVE 3D Starlight Sanctuary shines through! */
+.cv2-backdrop.is-live-3d-room {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+.cv2-shell.is-live-3d-shell {
+  position: relative !important;
+  background: transparent !important;
+  pointer-events: none !important;
+}
+.cv2-shell.is-live-3d-shell .cv2-topbar {
+  pointer-events: auto !important;
+  background: linear-gradient(180deg, rgba(8, 16, 34, 0.82), rgba(7, 14, 30, 0.52)) !important;
+  border-bottom: 1px solid rgba(212, 175, 95, 0.24) !important;
+}
+
+/* Compact Floating Roster Strip (top-left under topbar, lets Host inspect Ready/AI/Kick without covering 3D legends!) */
+.cv2-roster-strip {
+  position: fixed;
+  top: 56px;
+  left: 14px;
+  max-width: min(360px, 52%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  z-index: 18;
+  pointer-events: auto;
+}
+.cv2-arena-count-pill {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(8, 16, 34, 0.62);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+}
+.cv2-roster-chip {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(8, 16, 34, 0.58);
+  border: 1px solid rgba(148, 197, 255, 0.26);
+  color: #f1f5f9;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cv2-roster-chip.is-host {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+.cv2-roster-chip.is-ready {
+  border-color: rgba(74, 222, 128, 0.55);
+}
+.cv2-roster-name {
+  max-width: 82px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv2-roster-bot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cv2-roster-act,
+.cv2-roster-kick {
+  border: none;
+  background: transparent;
+  color: #fca5a5;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Floating Bottom Action Dock in Unified 3D Room */
+.cv2-action-dock.is-room-floating {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 16px !important;
+  transform: translateX(-50%) !important;
+  pointer-events: auto !important;
+  z-index: 24 !important;
+}
+.cv2-btn-secondary:disabled {
+  opacity: 0.42 !important;
+  cursor: not-allowed !important;
+}
+
+/* (#3) Floating Translucent Right Room Chat (floats over the unified 3D Room!) */
+.cv2-chat-wrap.is-floating-translucent {
+  position: fixed !important;
+  right: 14px !important;
+  top: 56px !important;
+  bottom: 14px !important;
+  width: min(296px, 31%) !important;
+  height: auto !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(7, 14, 30, 0.34) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+  pointer-events: auto !important;
+  z-index: 22 !important;
+}
+.cv2-chat-wrap.is-floating-translucent .lobby-chat-drawer.is-room-inline {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.cv2-chat-wrap.is-floating-translucent .lcd-head {
+  background: rgba(8, 16, 34, 0.35) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+.cv2-chat-wrap.is-floating-translucent .lcd-messages {
+  background: transparent !important;
+}
+.cv2-chat-wrap.is-floating-translucent .lcd-msg {
+  background: rgba(5, 10, 22, 0.34) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92) !important;
+}
+.cv2-chat-wrap.is-floating-translucent .lcd-form {
+  background: rgba(6, 12, 26, 0.45) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* (#5) Matchmaking Active Queue Pill: dead-center top below topbar — NEVER jammed into top-right! */
+.cv2-backdrop .mm-queue-dock.mm-queue-compass-bar,
+.mm-queue-dock.mm-queue-compass-bar {
+  position: fixed !important;
+  top: 56px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  z-index: 160 !important;
+  pointer-events: auto !important;
+}
+.cv2-backdrop .mm-ready-backdrop {
+  pointer-events: auto !important;
+}
+
+@media (max-width: 960px), (max-height: 540px) {
+  .cv2-roster-strip {
+    top: 48px;
+    left: 10px;
+  }
+  .cv2-chat-wrap.is-floating-translucent {
+    top: 48px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    width: min(236px, 34%) !important;
+  }
+  .cv2-action-dock.is-room-floating {
+    bottom: 10px !important;
+    left: 34% !important;
+  }
+  .cv2-backdrop .mm-queue-dock.mm-queue-compass-bar,
+  .mm-queue-dock.mm-queue-compass-bar {
+    top: 48px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 27 AUTHORITY — FIX FRIENDS TAB STRETCH, PROFILE/COMPENDIUM/ARMORY
+   LEFT TABS, GAME-NATIVE BUG FEEDBACK MODAL & PC-ONLY ENLARGED COMBAT HUD
+   ========================================================================== */
+
+/* (#1) Prevent Friends / Settings / Quests left-rail tab buttons from stretching to 50% height! */
+.mt-modal-card:has(> .mt-tab-bar) > .mt-tab-bar,
+.sv-modal > .sv-tabs {
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+}
+.mt-modal-card:has(> .mt-tab-bar) > .mt-tab-bar button,
+.sv-modal > .sv-tabs button {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 36px !important;
+  align-self: stretch !important;
+}
+
+/* (#3) Profile Center (.profile-center-card): Left-Sidebar Vertical Tabs! */
+.profile-center-card:has(> .pc-tabs) {
+  display: grid !important;
+  grid-template-columns: 132px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  column-gap: 16px !important;
+  row-gap: 12px !important;
+  position: relative !important;
+}
+.profile-center-card:has(> .pc-tabs) > .pc-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.profile-center-card:has(> .pc-tabs) > .pc-tabs {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 4px 10px 4px 0 !important;
+  border-bottom: none !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+}
+.profile-center-card:has(> .pc-tabs) > .pc-tabs .pc-tab {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding: 9px 11px !important;
+  border-radius: 9px !important;
+}
+.profile-center-card:has(> .pc-tabs) > .pc-tabs .pc-tab.active {
+  border-left: 3px solid #facc15 !important;
+}
+.profile-center-card:has(> .pc-tabs) > .pc-body {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+.profile-center-card:has(> .pc-tabs) > .auth-alert {
+  position: absolute !important;
+  top: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 40 !important;
+}
+
+/* (#5) Champion Compendium (.mt-compendium-card): Left-Sidebar Cost/Trait Rail! */
+.mt-compendium-card {
+  display: grid !important;
+  grid-template-columns: 148px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  column-gap: 14px !important;
+  row-gap: 10px !important;
+}
+.mt-compendium-card > .mt-modal-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.mt-compendium-card > .compendium-filters {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding-right: 10px !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+.mt-compendium-card .mt-cost-filters {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+.mt-compendium-card .mt-cost-btn {
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding: 7px 10px !important;
+  border-radius: 8px !important;
+}
+.mt-compendium-card .mt-cost-btn.active {
+  border-left: 3px solid #facc15 !important;
+}
+.mt-compendium-card > .compendium-grid {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+/* (#5) Armory / 89-Item Recipe Modal (.recipe-modal): Left-Sidebar Category Tabs! */
+.recipe-modal:has(> .armory-cat-tabs) {
+  display: grid !important;
+  grid-template-columns: 156px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto minmax(0, 1fr) !important;
+  column-gap: 14px !important;
+  row-gap: 10px !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .recipe-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .armory-search-bar {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .armory-cat-tabs {
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding-right: 10px !important;
+  margin: 0 !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+  overflow-y: auto !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .armory-cat-tabs .armory-cat-btn {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding: 9px 10px !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .armory-cat-tabs .armory-cat-btn.active {
+  border-left: 3px solid #facc15 !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .recipe-base-tabs,
+.recipe-modal:has(> .armory-cat-tabs) > .recipe-grid {
+  grid-column: 2 !important;
+  min-width: 0 !important;
+}
+
+/* (#4) Game-Native Bug Feedback Modal */
+.bug-fb-card {
+  width: min(440px, 90%) !important;
+}
+.bug-fb-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  background: rgba(6, 12, 26, 0.85);
+  color: #f8fafc;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+.bug-fb-textarea:focus {
+  border-color: rgba(250, 204, 21, 0.72);
+}
+.bug-fb-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* (#8) PC DESKTOP ONLY (min-width: 1180px & min-height: 620px): Enlarge Top, Left & Right Combat HUD! */
+@media (min-width: 1180px) and (min-height: 620px) {
+  .tft-top-hud-shell {
+    padding: 8px 14px 0 !important;
+  }
+  .tft-center-timer-arch {
+    transform: scale(1.18) !important;
+    transform-origin: top center !important;
+  }
+  .tft-top-left-controls {
+    transform: scale(1.16) !important;
+    transform-origin: top left !important;
+  }
+  .tft-top-hud-shell > :last-child {
+    transform: scale(1.16) !important;
+    transform-origin: top right !important;
+  }
+  .tft-left-rail {
+    transform: scale(1.18) !important;
+    transform-origin: top left !important;
+  }
+  .tft-right-rail {
+    transform: scale(1.16) !important;
+    transform-origin: top right !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 28 AUTHORITY — SETTINGS MENU ABOVE DAMAGE METER, VISUAL PORTAL CARD
+   & ENLARGED/REPOSITIONED PC IN-MATCH CHAT & EMOTE DRAWERS
+   ========================================================================== */
+
+/* (#4) Settings Menu Popover ALWAYS stacks ABOVE Damage Meter & Right Rail! */
+.tft-top-hud-shell {
+  z-index: 640 !important;
+}
+.top-hud-menu-wrap {
+  position: relative !important;
+  z-index: 680 !important;
+}
+.top-hud-menu-pop {
+  z-index: 700 !important;
+}
+
+/* (#3) Visual-First Opening Portal & 3-Slot Augment Card (ZERO prose walls!) */
+.top-portal-popover.is-visual-v2 {
+  width: 286px !important;
+  padding: 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+.tpp-pop-crest {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(250, 204, 21, 0.52);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tpp-pop-summary-chip {
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  line-height: 1.3;
+}
+.tpp-aug-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.tpp-aug-tile-v2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 5px;
+  border-radius: 10px;
+  background: rgba(12, 23, 46, 0.84);
+  border: 1px solid rgba(148, 197, 255, 0.22);
+  text-align: center;
+}
+.tpp-aug-tile-v2.tier-gold {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+.tpp-aug-tile-v2.tier-prismatic {
+  border-color: rgba(192, 132, 252, 0.65);
+}
+.tpp-aug-tile-v2.locked {
+  opacity: 0.62;
+}
+.tpp-aug-emblem-v2 {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(7, 14, 30, 0.85);
+  border: 1px solid rgba(212, 175, 95, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tpp-aug-stage-tag {
+  font-size: 11px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+.tpp-aug-name-v2 {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #f1f5f9;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* (#1 & #2) PC DESKTOP ONLY: Enlarge & cleanly reposition In-Match Chat & Emote Drawer clear of Left Rail! */
+@media (min-width: 1180px) and (min-height: 620px) {
+  .in-match-chat-drawer {
+    position: fixed !important;
+    top: 72px !important;
+    left: 84px !important;
+    width: 448px !important;
+    height: 316px !important;
+    max-width: 46vw !important;
+    font-size: 13px !important;
+    z-index: 660 !important;
+  }
+  .in-match-chat-drawer .imc-msg,
+  .in-match-chat-drawer .imc-quick-btn,
+  .in-match-chat-drawer input {
+    font-size: 12.5px !important;
+  }
+  .rich-emote-drawer {
+    position: fixed !important;
+    top: 72px !important;
+    left: 84px !important;
+    width: 364px !important;
+    padding: 12px !important;
+    z-index: 660 !important;
+  }
+  .rich-emote-drawer .red-sticker-btn,
+  .rich-emote-drawer .red-emoji-btn {
+    min-height: 42px !important;
+    font-size: 18px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 29 AUTHORITY — CRISP LOBBY SEND PILL, STRICT MOBILE LEFT-TAB VAULT,
+   REDESIGNED VIRAL INVITE MODAL, POLISHED TOME CARDS & MOBILE CHAT INPUT FIX
+   ========================================================================== */
+
+/* (#2) Lobby Live-Feed Send Button: crisp single-line golden pill (NEVER wraps vertically!) */
+.lobby-chat-drawer.is-live-feed .lcd-form {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-form input {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
+.lobby-chat-drawer.is-live-feed .lcd-form button[type='submit'] {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 50px !important;
+  height: 26px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(250, 204, 21, 0.8) !important;
+  background: linear-gradient(135deg, #fde047, #d97706) !important;
+  color: #161004 !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* (#3 & #4) Mobile Starlight Vault: STRICT 2-column Left-Tab + Right-Content Grid (NEVER vertical stack!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .sv-modal {
+    display: grid !important;
+    grid-template-columns: 102px minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+  }
+  .sv-modal > .sv-header {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    padding: 7px 10px !important;
+  }
+  .sv-modal > .sv-tabs {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    width: 102px !important;
+    height: 100% !important;
+    padding: 6px 5px !important;
+    gap: 4px !important;
+    border-right: 1px solid rgba(212, 175, 95, 0.25) !important;
+    border-bottom: none !important;
+    overflow-y: auto !important;
+  }
+  .sv-modal > .sv-tabs button {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    min-height: 32px !important;
+    padding: 6px 7px !important;
+    font-size: 11px !important;
+  }
+  .sv-modal > .sv-body {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 8px 10px !important;
+  }
+  /* Mobile Little Legend Picker: compact 3D stage left + easy-tap 3-col grid right */
+  .sv-collection-layout {
+    display: grid !important;
+    grid-template-columns: 158px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    align-items: start !important;
+  }
+  .sv-stage-pane {
+    padding: 8px !important;
+  }
+  .sv-legends-grid-aaa {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+}
+
+/* (#5) Viral Share / Invite Modal: Left-Sidebar Tabs + Harmonious Balanced Action Row (PC & Mobile!) */
+.viral-modal:has(> .viral-tabs) {
+  display: grid !important;
+  grid-template-columns: 122px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  column-gap: 14px !important;
+  row-gap: 10px !important;
+  position: relative !important;
+}
+.viral-modal:has(> .viral-tabs) > .viral-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.viral-modal:has(> .viral-tabs) > .viral-tabs {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding: 4px 10px 4px 0 !important;
+  margin: 0 !important;
+  border-bottom: none !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+}
+.viral-modal:has(> .viral-tabs) > .viral-tabs .viral-tab {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  justify-content: flex-start !important;
+  padding: 9px 10px !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+}
+.viral-modal:has(> .viral-tabs) > .viral-tabs .viral-tab.active {
+  border-left: 3px solid #facc15 !important;
+}
+.viral-modal:has(> .viral-tabs) > .viral-poster-layout,
+.viral-modal:has(> .viral-tabs) > .viral-rewards-list {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+.viral-modal:has(> .viral-tabs) > .viral-toast,
+.viral-modal:has(> .viral-tabs) > .viral-feedback {
+  position: absolute !important;
+  top: 52px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 40 !important;
+}
+.viral-action-bar-v2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.viral-action-bar-v2 button {
+  height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  border-radius: 9px !important;
+  white-space: nowrap !important;
+}
+.viral-poster-img {
+  max-height: 290px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+@media (max-width: 960px), (max-height: 540px) {
+  .viral-modal:has(> .viral-tabs) {
+    grid-template-columns: 102px minmax(0, 1fr) !important;
+    column-gap: 10px !important;
+  }
+  .viral-poster-layout {
+    grid-template-columns: 132px minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .viral-poster-img {
+    max-height: 204px !important;
+  }
+}
+
+/* (#6) Emblem Tome / Anvil 4-Choice Cards: balanced, ornate, compact game-native proportions */
+.mt-anvil-grid {
+  max-width: 780px !important;
+  margin: 0 auto !important;
+  gap: 12px !important;
+}
+.mt-anvil-card {
+  padding: 14px 12px 12px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(175deg, rgba(16, 30, 62, 0.96), rgba(8, 15, 34, 0.98)) !important;
+  border: 1px solid rgba(212, 175, 95, 0.36) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 179, 0.14) !important;
+  gap: 8px !important;
+}
+.mt-anvil-card .mt-anvil-pick-btn {
+  width: 82% !important;
+  margin: 4px auto 0 !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+}
+
+/* (#8) Mobile In-Match Chat Drawer: input & send button 100% ALWAYS visible (zero bottom clipping!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .in-match-chat-drawer {
+    position: fixed !important;
+    top: 44px !important;
+    bottom: 8px !important;
+    left: 8px !important;
+    height: auto !important;
+    max-height: calc(100% - 52px) !important;
+    width: min(410px, 66%) !important;
+    display: flex !important;
+    overflow: hidden !important;
+    z-index: 660 !important;
+  }
+  .in-match-chat-drawer .imc-main,
+  .in-match-chat-drawer .imc-body-col {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .in-match-chat-drawer .imc-messages,
+  .in-match-chat-drawer .imc-msg-list {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+  .in-match-chat-drawer .imc-input-row {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 5px 6px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 30 AUTHORITY — SEMI-TRANSPARENT DAMAGE METER & ENLARGED MOBILE SHOP
+   WITH SINGLE-LINE NON-WRAPPING HERO NAMES
+   ========================================================================== */
+
+/* (#2) Semi-transparent Damage Meter / Battle Report Panel */
+.tft-dps-drawer,
+.tft-dps-drawer.is-compact-dps {
+  background: rgba(7, 14, 30, 0.44) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: none !important;
+}
+
+/* (#4) Mobile Shop Enlarged — wider 5-card row & single-line non-wrapping hero names! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-shop-dock {
+    width: min(720px, 84%) !important;
+    max-width: 84% !important;
+  }
+  .shop-strip,
+  .tft-shop-cards {
+    gap: 6px !important;
+  }
+  .shop-card {
+    min-height: 112px !important;
+    height: 112px !important;
+  }
+  .shop-card-name,
+  .shop-card-footer strong {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+  }
+  .shop-card-trait {
+    white-space: nowrap !important;
+    font-size: 9.5px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 31 AUTHORITY — 3-COLUMN LITTLE LEGEND VAULT (LEFT RAIL + CENTER 3D +
+   RIGHT SCROLLABLE 4-COL MINI GRID), ZERO-OVERLAP ARMORY MODAL & COMPENDIUM
+   MOBILE GRID FIX
+   ========================================================================== */
+
+/* (#1) Starlight Vault Little Legends: Left Nav | Center 3D Dynamic Stage | Right Scrollable 4-Col Mini Tiles */
+.sv-modal > .sv-body {
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.sv-collection-layout {
+  display: grid !important;
+  grid-template-columns: 236px minmax(0, 1fr) !important;
+  gap: 12px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  align-items: stretch !important;
+}
+.sv-stage-pane {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+.sv-grid-pane {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding-right: 4px !important;
+}
+.sv-legends-grid-aaa {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.sv-legends-grid-aaa .sv-ll-card-aaa,
+.sv-legends-grid-aaa > button,
+.sv-legends-grid-aaa > div {
+  padding: 6px !important;
+  border-radius: 10px !important;
+}
+.sv-legends-grid-aaa img,
+.sv-legends-grid-aaa .sv-ll-portrait-box {
+  height: 76px !important;
+  max-height: 76px !important;
+}
+.sv-legends-grid-aaa .sv-ll-name {
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.sv-legends-grid-aaa .sv-ll-sub {
+  font-size: 10px !important;
+}
+
+@media (max-width: 1024px), (max-height: 560px) {
+  .sv-collection-layout {
+    grid-template-columns: 168px minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+  .sv-legends-grid-aaa {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .sv-legends-grid-aaa img,
+  .sv-legends-grid-aaa .sv-ll-portrait-box {
+    height: 60px !important;
+    max-height: 60px !important;
+  }
+  .sv-legends-grid-aaa .sv-ll-name {
+    font-size: 10.5px !important;
+  }
+}
+
+/* (#2a) Armory / 89-Item Recipe Modal: 4-Row Grid so .recipe-base-tabs NEVER overlaps .recipe-grid! */
+.recipe-modal:has(> .armory-cat-tabs) {
+  display: grid !important;
+  grid-template-columns: 146px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto minmax(0, 1fr) !important;
+  column-gap: 12px !important;
+  row-gap: 8px !important;
+  overflow: hidden !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .recipe-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .armory-search-bar {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .armory-cat-tabs {
+  grid-column: 1 !important;
+  grid-row: 3 / 5 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  padding-right: 8px !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .recipe-base-tabs {
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding-bottom: 4px !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+}
+.recipe-modal:has(> .armory-cat-tabs) > .recipe-grid {
+  grid-column: 2 !important;
+  grid-row: 4 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+/* When artifacts/radiants/emblems tab is active (no .recipe-base-tabs), .recipe-grid spans rows 3..5 */
+.recipe-modal:has(> .armory-cat-tabs):not(:has(> .recipe-base-tabs)) > .recipe-grid {
+  grid-row: 3 / 5 !important;
+}
+
+@media (max-width: 1024px), (max-height: 560px) {
+  .recipe-modal:has(> .armory-cat-tabs) {
+    grid-template-columns: 112px minmax(0, 1fr) !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding: 8px 10px !important;
+  }
+  .recipe-modal:has(> .armory-cat-tabs) > .armory-cat-tabs .armory-cat-btn {
+    padding: 7px 8px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* (#2b) Champion Compendium Modal (.mt-compendium-card): STRICT 2-Column Left Rail + Right Scrollable Grid on Mobile! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .mt-compendium-card {
+    display: grid !important;
+    grid-template-columns: 116px minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    column-gap: 10px !important;
+    row-gap: 6px !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    padding: 8px 10px !important;
+    overflow: hidden !important;
+  }
+  .mt-compendium-card > .mt-modal-header {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    padding-bottom: 4px !important;
+  }
+  .mt-compendium-card > .compendium-filters {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 116px !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    padding-right: 8px !important;
+    border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+    overflow-y: auto !important;
+    min-height: 0 !important;
+  }
+  .mt-compendium-card .armory-search-input {
+    height: 28px !important;
+    min-height: 28px !important;
+    font-size: 11px !important;
+    padding: 0 7px !important;
+  }
+  .mt-compendium-card .mt-cost-btn {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+  }
+  .mt-compendium-card .compendium-trait-select {
+    height: 28px !important;
+    font-size: 10.5px !important;
+  }
+  .mt-compendium-card > .compendium-grid {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    align-content: start !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 32 AUTHORITY — HIDE CORNER ORBS WHILE SELLING, CENTERED MOBILE AUTH
+   MODAL, VISIBLE MOBILE CHAT INPUT (.imc-drawer) & UNIFIED CLOSE BUTTONS
+   ========================================================================== */
+
+/* (#1) Hide bottom-left XP & bottom-right Shop/Gold corners cleanly while dragging to sell */
+.tft-mobile-corner-orbs.is-hidden-for-sell,
+.tft-pro-dock.is-hidden-for-sell .dock-left-orb-wrap,
+.tft-pro-dock.is-hidden-for-sell .dock-right-orb-stack {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.12s ease !important;
+}
+
+/* (#3) Login / Register Portal Modal: dead-center on Mobile & Desktop with Left-Sidebar Tabs! */
+.auth-portal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  z-index: 1250 !important;
+}
+.auth-portal-card {
+  position: relative !important;
+  margin: 0 auto !important;
+  width: min(560px, 92%) !important;
+  max-height: 92% !important;
+  overflow-y: auto !important;
+  display: grid !important;
+  grid-template-columns: 118px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  column-gap: 14px !important;
+  row-gap: 10px !important;
+}
+.auth-portal-card > .auth-brand-head,
+.auth-portal-card > .auth-current-banner {
+  grid-column: 1 / -1 !important;
+}
+.auth-portal-card > .auth-tabs {
+  grid-column: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  padding: 4px 10px 4px 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+}
+.auth-portal-card > .auth-tabs button {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+}
+.auth-portal-card > .auth-tabs button.active {
+  border-left: 3px solid #facc15 !important;
+}
+.auth-portal-card > form,
+.auth-portal-card > .auth-form {
+  grid-column: 2 !important;
+  min-width: 0 !important;
+}
+.auth-portal-card > .auth-alert {
+  grid-column: 2 !important;
+}
+
+/* (#4) In-Match Chat Drawer (.imc-drawer): ALWAYS show Input & Send Button on Mobile + Enlarge on PC! */
+.imc-drawer .imc-main {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.imc-drawer .imc-feed {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+.imc-drawer .imc-input-row {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+}
+.imc-drawer .imc-input-row input {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
+.imc-drawer .imc-input-row button[type='submit'] {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .imc-drawer {
+    position: fixed !important;
+    top: 44px !important;
+    bottom: 8px !important;
+    left: 8px !important;
+    height: auto !important;
+    max-height: calc(100% - 52px) !important;
+    width: min(460px, 74%) !important;
+    display: flex !important;
+    overflow: hidden !important;
+    z-index: 660 !important;
+  }
+}
+@media (min-width: 1180px) and (min-height: 620px) {
+  .imc-drawer {
+    position: fixed !important;
+    top: 72px !important;
+    left: 84px !important;
+    width: 468px !important;
+    height: 320px !important;
+    z-index: 660 !important;
+  }
+}
+
+/* (#5) UNIFIED GLOBAL CLOSE BUTTON STYLE ACROSS ALL MODALS & POPOVERS */
+.pc-close-btn,
+.sv-close-btn,
+.sim-v2-close,
+.viral-close-btn,
+.popover-close-x,
+.xod-close-btn,
+.imc-close,
+.auth-close-x {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(212, 175, 95, 0.48) !important;
+  background: rgba(11, 22, 46, 0.9) !important;
+  color: #e2e8f0 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease !important;
+}
+.pc-close-btn:hover,
+.sv-close-btn:hover,
+.sim-v2-close:hover,
+.viral-close-btn:hover,
+.popover-close-x:hover,
+.xod-close-btn:hover,
+.imc-close:hover,
+.auth-close-x:hover {
+  border-color: #fde047 !important;
+  background: rgba(24, 44, 84, 0.96) !important;
+  color: #fde047 !important;
+}
+
+/* ==========================================================================
+   ROUND 33 AUTHORITY — TRUE TRANSLUCENT DAMAGE METER, IDENTICAL CAROUSEL
+   RETURN FAB & DEAD-CENTERED LOBBY LITTLE LEGEND DOCK
+   ========================================================================== */
+
+/* (#1) Force Damage Meter to be genuinely semi-transparent (overrides .glass-card gradient!) */
+.tft-right-rail .glass-card.tft-dps-drawer,
+.tft-right-rail .glass-card.tft-dps-drawer.is-compact-dps,
+.glass-card.tft-dps-drawer {
+  background: rgba(7, 14, 30, 0.34) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* (#7) Center Lobby Little Legend Dock dead-center under the 3D Golden Sanctuary Platform */
+.fl-center-dock {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  right: auto !important;
+}
+
+/* ==========================================================================
+   ROUND 34 AUTHORITY — STRICT LEFT RAIL MUTUAL EXCLUSION, ULTRA-TRANSLUCENT
+   DAMAGE METER, CLEAN IN-MATCH CHAT LAYER, COMPACT CENTER DOCK, CRISP LIVE
+   CHAT & STRUCTURAL 2-COLUMN COMPENDIUM WORKSPACE
+   ========================================================================== */
+
+/* (#1) CRITICAL: Strict Left-Rail Mutual Exclusion — NEVER show Traits AND Items together! */
+.tft-left-rail .hex-synergy-column.is-tab-hidden,
+.tft-left-rail .tft-item-forge.is-tab-hidden,
+.tft-left-rail .tft-item-forge.is-tab-hidden.mobile-compact,
+.tft-left-rail .tft-item-forge.is-tab-hidden.mobile-expanded,
+.tft-left-rail.mode-traits .tft-item-forge.is-tab-hidden,
+.tft-left-rail.mode-items .hex-synergy-column.is-tab-hidden {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* (#2) Battle Report (.tft-dps-drawer): Ultra-translucent glass so 3D arena clearly shows through */
+.tft-right-rail .glass-card.tft-dps-drawer,
+.tft-right-rail .glass-card.tft-dps-drawer.is-compact-dps,
+.glass-card.tft-dps-drawer {
+  background: rgba(7, 14, 30, 0.16) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
+}
+.tft-dps-drawer .meter-list,
+.tft-dps-drawer .meter-row,
+.tft-dps-drawer .meter-empty {
+  background: transparent !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92) !important;
+}
+
+/* (#4) In-Match Chat (.imc-drawer): Always ABOVE every persistent HUD orb & compact mobile height */
+.imc-drawer {
+  z-index: 1200 !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .imc-drawer {
+    position: fixed !important;
+    top: 46px !important;
+    bottom: auto !important;
+    left: 8px !important;
+    height: min(232px, calc(100% - 126px)) !important;
+    max-height: calc(100% - 126px) !important;
+    width: min(440px, 72%) !important;
+    z-index: 1200 !important;
+  }
+}
+
+/* (#5) Lobby Little Legend Dock (.fl-center-dock): restore compact mobile size while staying dead-center */
+@media (max-width: 1024px), (max-height: 560px) {
+  .fl-center-dock {
+    left: 50% !important;
+    transform: translateX(-50%) scale(0.62) !important;
+    transform-origin: bottom center !important;
+  }
+}
+html.force-landscape-rot .fl-center-dock {
+  left: 50% !important;
+  transform: translateX(-50%) scale(0.62) !important;
+  transform-origin: bottom center !important;
+}
+
+/* (#6) Lobby Live Chat Feed: Remove top blur/fade mask & slightly taller message area */
+.lobby-chat-drawer.is-live-feed .lcd-messages {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  max-height: 138px !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .lobby-chat-drawer.is-live-feed .lcd-messages {
+    max-height: 112px !important;
+  }
+}
+
+/* (#7) Champion Compendium (.mt-modal-card.mt-compendium-card): Rock-Solid 2-Column Flex Layout! */
+.mt-modal-card.mt-compendium-card {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  gap: 8px !important;
+}
+.mt-modal-card.mt-compendium-card > .mt-modal-header {
+  flex: 0 0 auto !important;
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 0 6px !important;
+  background: transparent !important;
+}
+.mt-modal-card.mt-compendium-card > .compendium-lr-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  overflow: hidden !important;
+}
+.mt-modal-card.mt-compendium-card .compendium-lr-body > .compendium-filters {
+  flex: 0 0 144px !important;
+  width: 144px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding-right: 10px !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+.mt-modal-card.mt-compendium-card .compendium-lr-body > .compendium-grid {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+  gap: 8px !important;
+  overflow-y: auto !important;
+  align-content: start !important;
+  padding-right: 2px !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .mt-modal-card.mt-compendium-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding: 8px 10px !important;
+  }
+  .mt-modal-card.mt-compendium-card .compendium-lr-body {
+    gap: 8px !important;
+  }
+  .mt-modal-card.mt-compendium-card .compendium-lr-body > .compendium-filters {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    padding-right: 8px !important;
+    gap: 5px !important;
+  }
+  .mt-modal-card.mt-compendium-card .compendium-lr-body > .compendium-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 35 AUTHORITY — FULLSCREEN MOBILE AUTH & ROCK-SOLID ROOM CHAT PANEL
+   ========================================================================== */
+
+/* (#1) Mobile Login / Register Portal: Fullscreen Native Page (ZERO floating popup margins!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .auth-portal-backdrop {
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+  .auth-portal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    box-shadow: none !important;
+    grid-template-columns: 112px minmax(0, 1fr) !important;
+  }
+}
+html.force-landscape-rot .auth-portal-backdrop {
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+}
+html.force-landscape-rot .auth-portal-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  box-shadow: none !important;
+  grid-template-columns: 112px minmax(0, 1fr) !important;
+}
+
+/* (#3) Room Right-Side Chat Panel: Zero Overflow, Always-Visible Send Button & Floating Closeable Emoji Picker */
+.cv2-chat-float {
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+.lobby-chat-drawer.is-room-inline {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-head {
+  flex: 0 0 auto !important;
+  padding: 7px 10px !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-messages {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 6px 8px !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-emotes {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding: 4px 6px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-emotes::-webkit-scrollbar {
+  display: none !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-emotes button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-size: 10.5px !important;
+  padding: 3px 8px !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-form {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-form .lcd-emoji-toggle {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 7px !important;
+  font-size: 14px !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-form input {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+  font-size: 11.5px !important;
+  box-sizing: border-box !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-form button[type='submit'] {
+  flex: 0 0 auto !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  border-radius: 7px !important;
+}
+/* Floating Emoji Popover inside Room Chat — overlays messages, NEVER pushes input off-screen, ALWAYS closeable! */
+.lobby-chat-drawer.is-room-inline .lcd-emoji-popover {
+  position: absolute !important;
+  left: 6px !important;
+  right: 6px !important;
+  bottom: 44px !important;
+  max-height: calc(100% - 86px) !important;
+  overflow-y: auto !important;
+  z-index: 30 !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  border-radius: 10px !important;
+  background: rgba(8, 16, 36, 0.96) !important;
+  border: 1px solid rgba(212, 175, 95, 0.48) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62) !important;
+  box-sizing: border-box !important;
+}
+.lcd-ep-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-bottom: 6px !important;
+}
+.lcd-ep-tabs > button:not(.lcd-ep-close) {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 4px 6px !important;
+  font-size: 11px !important;
+}
+.lcd-ep-close {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(212, 175, 95, 0.45) !important;
+  background: rgba(15, 28, 56, 0.92) !important;
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+}
+.lcd-ep-close:hover {
+  border-color: #fde047 !important;
+  color: #fde047 !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-sticker-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+.lobby-chat-drawer.is-room-inline .lcd-sticker-pick {
+  padding: 5px 6px !important;
+  font-size: 10.5px !important;
+  gap: 4px !important;
+}
+
+/* ==========================================================================
+   ROUND 36 AUTHORITY — CHAT INPUT FONT SIZE, BLURRED PRO SETTLEMENT MODAL,
+   ZERO-OVERLAP PC TOP-LEFT HUD & SPACIOUS CENTERED PC LEFT/RIGHT RAILS
+   ========================================================================== */
+
+/* (#1) In-Match Chat Input: crisp compact font & placeholder size */
+.imc-drawer .imc-input-row input {
+  font-size: 11.5px !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+}
+.imc-drawer .imc-input-row input::placeholder {
+  font-size: 11px !important;
+  color: rgba(203, 213, 225, 0.55) !important;
+}
+
+/* (#2) End-of-Match Settlement (.msm-tft-backdrop): Frosted Blur Over Battlefield + Clean Centered Pro Panel */
+.msm-tft-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1350 !important;
+  background: rgba(5, 10, 24, 0.72) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+}
+.msm-tft-shell {
+  width: min(860px, 92%) !important;
+  max-width: 860px !important;
+  height: auto !important;
+  max-height: min(590px, 90%) !important;
+  background: linear-gradient(180deg, rgba(11, 20, 42, 0.94), rgba(7, 14, 30, 0.96)) !important;
+  border: 1px solid rgba(212, 175, 95, 0.42) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65) !important;
+  padding: 14px 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+.msm-tft-topbar {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 0 0 8px !important;
+  border-bottom: 1px solid rgba(212, 175, 95, 0.2) !important;
+  font-size: 13px !important;
+}
+.msm-tft-rows {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  overflow-y: auto !important;
+  padding-right: 2px !important;
+}
+.msm-tft-row {
+  flex: 0 0 auto !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  padding: 4px 12px 4px 6px !important;
+  border-radius: 999px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: rgba(16, 28, 54, 0.72) !important;
+  border: 1px solid rgba(148, 197, 255, 0.14) !important;
+  box-sizing: border-box !important;
+}
+.msm-tft-row.is-me {
+  background: rgba(34, 48, 82, 0.88) !important;
+  border-color: rgba(250, 204, 21, 0.68) !important;
+}
+.msm-rank-pill {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 8px 0 10px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+.msm-ll-thumb {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+.msm-player-meta {
+  width: 118px !important;
+  min-width: 118px !important;
+  flex-shrink: 0 !important;
+}
+.msm-player-name {
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.msm-player-sub {
+  font-size: 10px !important;
+}
+.msm-units-strip {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+.msm-unit-tile {
+  width: 34px !important;
+  height: 34px !important;
+  flex-shrink: 0 !important;
+}
+.msm-tft-footer {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid rgba(212, 175, 95, 0.16) !important;
+  position: static !important;
+}
+.msm-btn-ghost {
+  height: 36px !important;
+  padding: 0 18px !important;
+  font-size: 13px !important;
+}
+.msm-btn-play-again {
+  height: 38px !important;
+  padding: 0 26px !important;
+  font-size: 14px !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .msm-tft-backdrop {
+    padding: 8px 10px !important;
+  }
+  .msm-tft-shell {
+    width: min(740px, 96%) !important;
+    max-height: 94% !important;
+    padding: 8px 12px !important;
+    gap: 6px !important;
+    border-radius: 12px !important;
+  }
+  .msm-tft-topbar {
+    padding: 0 0 5px !important;
+    font-size: 11.5px !important;
+    gap: 7px !important;
+  }
+  .msm-tft-rows {
+    gap: 3px !important;
+  }
+  .msm-tft-row {
+    height: 33px !important;
+    min-height: 33px !important;
+    max-height: 33px !important;
+    padding: 2px 8px 2px 4px !important;
+    gap: 7px !important;
+  }
+  .msm-rank-pill {
+    height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
+    padding: 0 6px 0 8px !important;
+  }
+  .msm-ll-thumb {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .msm-player-meta {
+    width: 92px !important;
+    min-width: 92px !important;
+  }
+  .msm-player-name {
+    font-size: 11px !important;
+  }
+  .msm-player-sub {
+    display: none !important;
+  }
+  .msm-unit-tile {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .msm-tft-footer {
+    padding-top: 4px !important;
+    gap: 8px !important;
+  }
+  .msm-btn-ghost {
+    height: 30px !important;
+    padding: 0 14px !important;
+    font-size: 11.5px !important;
+  }
+  .msm-btn-play-again {
+    height: 32px !important;
+    padding: 0 20px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* (#3 & #4) PC DESKTOP ONLY (min-width: 1180px & min-height: 620px):
+   Fix Top-Left Overlap + Generous Vertically-Centered Left & Right HUD Rails! */
+@media (min-width: 1180px) and (min-height: 620px) {
+  /* (#3) Remove transform overlap on .tft-top-left-controls; scale .top-hud-left cleanly as one flex row */
+  .tft-top-left-controls {
+    transform: none !important;
+    gap: 8px !important;
+  }
+  .top-hud-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    transform: scale(1.12) !important;
+    transform-origin: top left !important;
+  }
+
+  /* (#4) Left Rail: Vertically Centered & Spacious PC Proportions */
+  .tft-left-rail {
+    top: 50% !important;
+    bottom: auto !important;
+    left: 16px !important;
+    transform: translateY(-50%) !important;
+    width: auto !important;
+    max-width: 220px !important;
+    max-height: calc(100vh - 230px) !important;
+  }
+  .tft-left-rail .tft-item-forge {
+    padding: 7px !important;
+    border-radius: 12px !important;
+  }
+  .tft-left-rail .tft-item-forge .forge-grid {
+    grid-auto-columns: 44px !important;
+    grid-template-rows: repeat(8, 44px) !important;
+    gap: 6px !important;
+  }
+  .tft-left-rail .tft-item-forge .forge-grid .forge-slot {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 9px !important;
+  }
+  .tft-left-rail .hex-synergy-column {
+    width: 176px !important;
+    gap: 6px !important;
+  }
+  .tft-left-rail .hex-synergy-pill {
+    padding: 6px 10px !important;
+    min-height: 42px !important;
+    font-size: 13px !important;
+  }
+
+  /* (#4) Right Rail: Vertically Centered & Spacious PC Proportions */
+  .tft-right-rail {
+    top: 50% !important;
+    bottom: auto !important;
+    right: 16px !important;
+    transform: translateY(-50%) !important;
+    width: 186px !important;
+    max-width: 214px !important;
+    max-height: calc(100vh - 210px) !important;
+  }
+  .tft-right-rail.mode-dps {
+    width: 214px !important;
+  }
+  .tft-right-rail .tft-player-pill {
+    min-height: 46px !important;
+    padding: 5px 8px 5px 10px !important;
+    gap: 8px !important;
+  }
+  .tft-right-rail .tft-player-pill .tp-name {
+    font-size: 12.5px !important;
+  }
+  .tft-right-rail .tft-player-pill .tp-hp {
+    font-size: 13.5px !important;
+  }
+  .tft-right-rail .tft-player-pill .tp-avatar-ring {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 37 AUTHORITY — PC DESKTOP SPACIOUS LOADING 4x2 CARDS, OPENING PORTAL
+   & AUGMENT / HEXTECH 3-CHOICE SELECTION (PC ONLY — ZERO MOBILE IMPACT)
+   ========================================================================== */
+@media (min-width: 1180px) and (min-height: 620px) {
+  /* 1. 8-Player Splash Portrait Loading Screen: Heroic PC Widescreen Scale */
+  .loading-portrait-grid.is-tft-4x2-grid {
+    width: min(1220px, 84vw) !important;
+    max-width: 1220px !important;
+    height: min(760px, 78vh) !important;
+    max-height: 78vh !important;
+    gap: 18px !important;
+  }
+  .lp-tft-card .lp-tft-ll-name {
+    font-size: 13.5px !important;
+  }
+  .lp-tft-card .lp-tft-player-name {
+    font-size: 14px !important;
+  }
+  .lp-tft-card .lp-tft-avatar-ring {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .lp-tft-card .lp-tft-tag {
+    font-size: 11.5px !important;
+    padding: 3px 9px !important;
+  }
+
+  /* 2. Opening Starlight Portal 3-Choice Picker: Grand PC Presentation */
+  .sp-ceremony-stage {
+    width: min(1140px, 84vw) !important;
+    max-width: 1140px !important;
+    gap: 24px !important;
+  }
+  .sp-title-core {
+    padding: 12px 28px !important;
+  }
+  .sp-title-stack h2 {
+    font-size: 22px !important;
+  }
+  .sp-cards-row,
+  .sp-ceremony-grid {
+    gap: 22px !important;
+  }
+  .sp-portal-card {
+    min-height: 360px !important;
+    padding: 24px 20px !important;
+    border-radius: 18px !important;
+  }
+  .sp-portal-card h3 {
+    font-size: 20px !important;
+  }
+  .sp-portal-card p {
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+  }
+  .sp-emblem-ring,
+  .sp-card-emblem {
+    width: 82px !important;
+    height: 82px !important;
+  }
+  .sp-vote-cta {
+    height: 44px !important;
+    font-size: 15px !important;
+  }
+
+  /* 3. Augment / Hextech 3-Choice Selection: Grand PC Presentation */
+  .augment-cards-row {
+    width: min(1160px, 86vw) !important;
+    max-width: 1160px !important;
+    gap: 22px !important;
+  }
+  .augment-card {
+    min-height: 340px !important;
+    padding: 26px 22px !important;
+    border-radius: 18px !important;
+  }
+  .augment-card h3,
+  .augment-card .aug-title {
+    font-size: 20px !important;
+  }
+  .augment-card p,
+  .augment-card .aug-desc {
+    font-size: 14.5px !important;
+    line-height: 1.6 !important;
+  }
+  .augment-modal-header h2,
+  .augment-title-banner {
+    font-size: 24px !important;
+  }
+}
+
+/* ==========================================================================
+   3-TIER RESPONSIVE ARCHITECTURE (STRICT ISOLATION: MOBILE / PAD / PC)
+   --------------------------------------------------------------------------
+   - Tier 1: Mobile Phone (<=960px or <=520px height or .force-landscape-rot)
+             -> Handled by mobile rules above; NEVER touched by Pad/PC blocks!
+   - Tier 2: Pad / Tablet Landscape (961px..1279px & height >= 521px)
+   - Tier 3: PC Desktop Widescreen (>=1280px & height >= 620px)
+   ========================================================================== */
+
+/* ---------- TIER 2: PAD / TABLET LANDSCAPE (961px .. 1279px) ---------- */
+@media (min-width: 961px) and (max-width: 1279px) and (min-height: 521px) {
+  .fl-top-bar {
+    padding: 10px 18px 4px !important;
+    min-height: 54px !important;
+  }
+  .fl-brand-name {
+    font-size: 17px !important;
+  }
+  .fl-icon-pill,
+  .fl-profile-pill {
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
+    min-height: 34px !important;
+  }
+  .fl-announcement-bar {
+    max-width: min(600px, 60vw) !important;
+    padding: 5px 14px !important;
+    margin-top: 8px !important;
+  }
+  .fl-announcement-bar .fl-ann-track,
+  .fl-announcement-bar .fl-ann-marquee,
+  .fl-announcement-bar .fl-ann-marquee span {
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+  }
+  .fl-announcement-bar .fl-ann-badge {
+    font-size: 11px !important;
+    padding: 2px 8px !important;
+  }
+  .fl-bottom-left-stack.is-live-chat-only {
+    left: 18px !important;
+    bottom: 18px !important;
+    width: 300px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-messages {
+    max-height: 148px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-msg {
+    font-size: 12.5px !important;
+  }
+  .fl-center-dock {
+    bottom: 18px !important;
+    left: 50% !important;
+    transform: translateX(-50%) scale(1.0) !important;
+    transform-origin: bottom center !important;
+  }
+  .fl-bottom-right {
+    right: 18px !important;
+    bottom: 18px !important;
+    width: 324px !important;
+  }
+}
+
+/* ---------- TIER 3: PC DESKTOP WIDESCREEN (>=1280px & >=620px) ---------- */
+@media (min-width: 1280px) and (min-height: 620px) {
+  /* Lobby Top Navigation Bar */
+  .fl-top-bar {
+    padding: 14px 28px 6px !important;
+    min-height: 64px !important;
+    gap: 14px !important;
+  }
+  .fl-brand-name {
+    font-size: 21px !important;
+    letter-spacing: 0.04em !important;
+  }
+  .fl-brand-sub {
+    font-size: 12px !important;
+  }
+  .fl-nav-right {
+    gap: 8px !important;
+  }
+  .fl-icon-pill,
+  .fl-profile-pill,
+  .fl-net-pill {
+    padding: 7px 14px !important;
+    font-size: 13.5px !important;
+    min-height: 38px !important;
+    gap: 6px !important;
+  }
+
+  /* Lobby Announcement Marquee Bar */
+  .fl-announcement-bar {
+    max-width: min(820px, 58vw) !important;
+    padding: 7px 16px !important;
+    margin-top: 10px !important;
+    gap: 10px !important;
+    border-radius: 999px !important;
+  }
+  .fl-announcement-bar .fl-ann-badge {
+    font-size: 12px !important;
+    padding: 2px 10px !important;
+    font-weight: 800 !important;
+  }
+  .fl-announcement-bar .fl-ann-track,
+  .fl-announcement-bar .fl-ann-marquee,
+  .fl-announcement-bar .fl-ann-marquee span {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Lobby Bottom-Left Live Stream Chat */
+  .fl-bottom-left-stack.is-live-chat-only {
+    left: 28px !important;
+    bottom: 24px !important;
+    width: 368px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-messages {
+    max-height: 192px !important;
+    gap: 6px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-msg {
+    font-size: 13.5px !important;
+    line-height: 1.48 !important;
+    padding: 5px 10px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-form {
+    padding: 4px 6px 4px 8px !important;
+    gap: 6px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-form input {
+    height: 34px !important;
+    font-size: 13.5px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-emoji-toggle {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 16px !important;
+  }
+  .lobby-chat-drawer.is-live-feed .lcd-form button[type='submit'] {
+    height: 32px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+  }
+
+  /* Lobby Bottom-Center Little Legend Dock */
+  .fl-center-dock {
+    bottom: 24px !important;
+    left: 50% !important;
+    transform: translateX(-50%) scale(1.16) !important;
+    transform-origin: bottom center !important;
+  }
+
+  /* Lobby Bottom-Right Mode Switcher + Play CTA + Room Join Bar */
+  .fl-bottom-right {
+    right: 28px !important;
+    bottom: 24px !important;
+    width: 382px !important;
+    gap: 10px !important;
+  }
+  .jcc-mode-switcher {
+    padding: 5px !important;
+    gap: 6px !important;
+  }
+  .jcc-mode-tab {
+    padding: 8px 10px !important;
+  }
+  .jcc-mode-tab strong {
+    font-size: 14px !important;
+  }
+  .jcc-mode-tab span {
+    font-size: 11.5px !important;
+  }
+  .fl-play-cta,
+  .jcc-start-btn {
+    min-height: 64px !important;
+    padding: 12px 24px !important;
+    font-size: 18px !important;
+  }
+  .fl-room-quick-bar,
+  .fl-room-join-row {
+    gap: 8px !important;
+  }
+  .fl-room-quick-bar button,
+  .fl-room-quick-bar input,
+  .fl-room-join-row button,
+  .fl-room-join-row input {
+    height: 38px !important;
+    font-size: 13px !important;
+  }
+
+  /* Custom Gathering Room PC Proportions */
+  .cv2-topbar {
+    padding: 10px 22px !important;
+    min-height: 56px !important;
+  }
+  .cv2-chat-wrap.is-floating-translucent {
+    width: 344px !important;
+    right: 20px !important;
+    top: 70px !important;
+    bottom: 20px !important;
+  }
+  .lobby-chat-drawer.is-room-inline .lcd-msg {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+  .lobby-chat-drawer.is-room-inline .lcd-form input {
+    height: 34px !important;
+    font-size: 13px !important;
+  }
+  .lobby-chat-drawer.is-room-inline .lcd-form .lcd-emoji-toggle {
+    width: 34px !important;
+    height: 34px !important;
+    flex-basis: 34px !important;
+  }
+  .lobby-chat-drawer.is-room-inline .lcd-form button[type='submit'] {
+    height: 34px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+  }
+  .cv2-action-dock.is-room-floating {
+    bottom: 24px !important;
+  }
+  .cv2-btn-start,
+  .cv2-btn-ready {
+    height: 46px !important;
+    padding: 0 28px !important;
+    font-size: 15px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 38 AUTHORITY — LOWERED QUEUE TIMER, OFFICIAL TELEGRAM & 12+ BADGE,
+   AND COMMERCIAL COMPLIANCE & SUPPORT CENTER MODAL (LEFT-TAB WORKSPACE)
+   ========================================================================== */
+
+/* (#1) Lower Matchmaking Queue Timer Pill gracefully below Top Nav Bar across all 3 tiers */
+.mm-queue-dock.mm-queue-compass-bar {
+  top: 66px !important;
+}
+@media (min-width: 961px) and (max-width: 1279px) and (min-height: 521px) {
+  .mm-queue-dock.mm-queue-compass-bar {
+    top: 84px !important;
+  }
+}
+@media (min-width: 1280px) and (min-height: 620px) {
+  .mm-queue-dock.mm-queue-compass-bar {
+    top: 102px !important;
+  }
+}
+
+/* (#2) Lobby Brand + 12+ CADPA Age Badge + Official Telegram Community Pill */
+.fl-brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.fl-age-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  background: linear-gradient(180deg, rgba(16, 62, 42, 0.88), rgba(8, 36, 26, 0.92));
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.fl-age-badge:hover {
+  transform: translateY(-1px);
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+.fl-tg-pill {
+  text-decoration: none !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  background: linear-gradient(180deg, rgba(12, 34, 64, 0.88), rgba(8, 22, 44, 0.92)) !important;
+  color: #e0f2fe !important;
+}
+.fl-tg-pill:hover {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28) !important;
+}
+
+/* (#2) Commercial Legal / Compliance / Support Modal (.mt-compliance-card): Rock-Solid Left-Tab + Right-Workspace */
+.mt-modal-card.mt-compliance-card {
+  width: min(760px, 92%) !important;
+  max-width: 760px !important;
+  height: min(490px, 86%) !important;
+  max-height: 86% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  gap: 10px !important;
+  padding: 14px 18px !important;
+}
+.mt-modal-card.mt-compliance-card > .mt-modal-header {
+  flex: 0 0 auto !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid rgba(212, 175, 95, 0.2) !important;
+}
+.compliance-lr-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+  overflow: hidden;
+}
+.compliance-nav {
+  flex: 0 0 132px;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(212, 175, 95, 0.2);
+  overflow-y: auto;
+}
+.compliance-nav button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 197, 255, 0.14);
+  background: rgba(13, 24, 48, 0.72);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.compliance-nav button.active {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(24, 42, 78, 0.92));
+  border-color: rgba(250, 204, 21, 0.55);
+  border-left: 3px solid #fde047;
+  color: #fef08a;
+}
+.compliance-workspace {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.comp-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.comp-cards-grid.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.comp-card {
+  background: rgba(14, 26, 52, 0.78);
+  border: 1px solid rgba(148, 197, 255, 0.18);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.comp-card.is-highlight {
+  background: linear-gradient(135deg, rgba(16, 36, 72, 0.9), rgba(10, 22, 46, 0.88));
+  border-color: rgba(56, 189, 248, 0.42);
+}
+.comp-card.is-youth-banner {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, rgba(14, 52, 40, 0.85), rgba(10, 26, 44, 0.9));
+  border-color: rgba(74, 222, 128, 0.42);
+}
+.comp-age-shield {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #16a34a, #14532d);
+  border: 2px solid #86efac;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+.comp-age-shield strong {
+  font-size: 22px;
+  line-height: 1;
+}
+.comp-age-shield span {
+  font-size: 10px;
+  opacity: 0.92;
+  margin-top: 2px;
+}
+.comp-youth-meta strong {
+  display: block;
+  font-size: 13.5px;
+  color: #dcfce7;
+  margin-bottom: 4px;
+}
+.comp-youth-meta p,
+.comp-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+.comp-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.comp-card-head > div > strong {
+  display: block;
+  font-size: 13.5px;
+  color: #f8fafc;
+}
+.comp-card-head > div > span {
+  display: block;
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+.comp-icon-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.comp-icon-circle.support {
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.38);
+}
+.comp-icon-circle.web {
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(167, 139, 250, 0.38);
+}
+.comp-btn-row {
+  display: flex;
+  gap: 8px;
+}
+.comp-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 197, 255, 0.3);
+  background: rgba(20, 38, 72, 0.85);
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  width: fit-content;
+}
+.comp-action-btn.primary {
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  border-color: #7dd3fc;
+  color: #061325;
+}
+.comp-card-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fde047;
+}
+.comp-bullet-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.comp-health-quote {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #fef08a;
+  font-weight: 600;
+}
+.comp-card.two-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.comp-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.comp-kv span {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.comp-kv strong {
+  font-size: 12.5px;
+  color: #f1f5f9;
+}
+@media (max-width: 960px), (max-height: 520px) {
+  .mt-modal-card.mt-compliance-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding: 8px 12px !important;
+  }
+  .compliance-nav {
+    flex: 0 0 108px;
+    width: 108px;
+    padding-right: 8px;
+  }
+  .compliance-nav button {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+  .comp-cards-grid.two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   ROUND 39 AUTHORITY — NEWS MODAL ISOLATION, ZERO-FLASH POSTER BOX,
+   COMPENDIUM SEARCH HEIGHT, & HORIZONTAL TOP TABS FOR LOGIN PORTAL
+   ========================================================================== */
+
+/* (#1) News Center Modal (.sv-modal.is-news-center): Isolated 2-Column Article List + Detail (NEVER hijacked by .sv-tabs grid!) */
+.sv-modal.is-news-center {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.sv-modal.is-news-center > .sv-header {
+  flex: 0 0 auto !important;
+}
+.sv-modal.is-news-center > .sv-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: 320px minmax(0, 1fr) !important;
+  gap: 16px !important;
+  overflow: hidden !important;
+  padding: 16px 20px !important;
+}
+@media (max-width: 960px), (max-height: 520px) {
+  .sv-modal.is-news-center > .sv-body {
+    grid-template-columns: 210px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 8px 12px !important;
+  }
+}
+
+/* (#2) Viral Share Modal Poster Box: Fixed 9:16 dimensions so placeholder -> image has ZERO flash / layout jump! */
+.viral-poster-preview-wrap {
+  flex: 0 0 176px !important;
+  width: 176px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.viral-poster-loading,
+.viral-poster-img {
+  width: 176px !important;
+  height: 312px !important;
+  min-height: 312px !important;
+  max-height: 312px !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 960px), (max-height: 520px) {
+  .viral-poster-preview-wrap {
+    flex: 0 0 132px !important;
+    width: 132px !important;
+  }
+  .viral-poster-loading,
+  .viral-poster-img {
+    width: 132px !important;
+    height: 234px !important;
+    min-height: 234px !important;
+    max-height: 234px !important;
+  }
+}
+
+/* (#4) Champion Compendium Search Input: Fixed crisp 34px height (NEVER flex-stretches vertically!) */
+.mt-modal-card.mt-compendium-card .armory-search-input {
+  flex: 0 0 auto !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  box-sizing: border-box !important;
+}
+
+/* (#7) Login / Register Portal (.auth-portal-card): Restore Horizontal Top Tabs (Other modals remain Left-Tab!) */
+.auth-portal-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: min(460px, 92%) !important;
+  max-width: 460px !important;
+}
+.auth-portal-card > .auth-tabs {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px !important;
+  margin: 0 !important;
+  border-right: none !important;
+  border-radius: 10px !important;
+  background: rgba(8, 16, 36, 0.78) !important;
+  border: 1px solid rgba(148, 197, 255, 0.18) !important;
+}
+.auth-portal-card > .auth-tabs button {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  text-align: center !important;
+  justify-content: center !important;
+  padding: 8px 10px !important;
+  border-left: none !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+}
+.auth-portal-card > .auth-tabs button.active {
+  border-left: none !important;
+  border-bottom: 2px solid #facc15 !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .auth-portal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+}
+html.force-landscape-rot .auth-portal-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+
+/* ==========================================================================
+   ROUND 40 AUTHORITY — ZERO-OVERLAP PC 4x2 LOADING CARDS, TOP-ALIGNED LEFT &
+   RIGHT RAILS, ALIGNED CHAT/EMOTE TOP EDGE, COMPACT VAULT GRID, UNIFIED
+   RANKED CLOSE BUTTON & DEDICATED FORGOT-PASSWORD SUBVIEW
+   ========================================================================== */
+
+/* (#1) PC 8-Player Loading 4x2 Grid: Strictly equal 2 rows — ZERO row overlap! */
+@media (min-width: 1180px) and (min-height: 620px) {
+  .loading-portrait-grid.is-tft-4x2-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    width: min(1140px, 80vw) !important;
+    max-width: 1140px !important;
+    height: min(740px, 78vh) !important;
+    max-height: 78vh !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  .loading-portrait-grid.is-tft-4x2-grid .lp-tft-card {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    aspect-ratio: auto !important;
+    overflow: hidden !important;
+  }
+}
+
+/* (#2 & #3) Left & Right HUD Rails: STRICT TOP ALIGNMENT on ALL viewports + Higher PC Position! */
+.tft-left-rail,
+.tft-right-rail {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+}
+.tft-right-rail {
+  align-items: flex-end !important;
+}
+@media (min-width: 1180px) and (min-height: 620px) {
+  .tft-left-rail {
+    top: 96px !important;
+    bottom: auto !important;
+    left: 16px !important;
+    transform: none !important;
+    max-height: calc(100vh - 220px) !important;
+  }
+  .tft-right-rail {
+    top: 96px !important;
+    bottom: auto !important;
+    right: 16px !important;
+    transform: none !important;
+    max-height: calc(100vh - 220px) !important;
+  }
+}
+
+/* (#5) In-Match Chat (.imc-drawer): Exact same top edge as Emote Drawer (NO transform Y drift!) */
+.imc-drawer {
+  transform: none !important;
+}
+@media (min-width: 1180px) and (min-height: 620px) {
+  .imc-drawer {
+    top: 72px !important;
+    left: 84px !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .imc-drawer {
+    top: 46px !important;
+    transform: none !important;
+  }
+}
+
+/* (#7) Starlight Vault Little Legends Grid: Compact Half-Size Tiles so way more fit cleanly! */
+.sv-legends-grid-aaa {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+  gap: 8px !important;
+}
+.sv-legend-tile {
+  padding: 6px !important;
+  gap: 4px !important;
+  border-radius: 10px !important;
+}
+.sv-legend-tile .sv-tile-thumb,
+.sv-legend-tile .sv-tile-img-wrap,
+.sv-legend-tile img {
+  height: 64px !important;
+  max-height: 64px !important;
+  object-fit: contain !important;
+}
+.sv-legend-tile .sv-tile-name {
+  font-size: 11.5px !important;
+}
+.sv-legend-tile .sv-tile-sub {
+  font-size: 10px !important;
+}
+@media (max-width: 960px), (max-height: 520px) {
+  .sv-legends-grid-aaa {
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .sv-legend-tile .sv-tile-thumb,
+  .sv-legend-tile .sv-tile-img-wrap,
+  .sv-legend-tile img {
+    height: 48px !important;
+    max-height: 48px !important;
+  }
+}
+
+/* (#8) Ranked / Lobby Modal (.lobby-modal): Keep circular Close Button INSIDE modal top-right! */
+.lobby-modal {
+  position: relative !important;
+}
+.lobby-modal .lobby-header {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+.lobby-modal .lobby-header .pc-close-btn {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  margin-left: auto !important;
+}
+
+/* (#9) Auth Forgot-Password Subview Header */
+.auth-forgot-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(148, 197, 255, 0.16);
+}
+.auth-forgot-header strong {
+  font-size: 14px;
+  color: #fde047;
+}
+.auth-back-login-btn {
+  background: rgba(18, 34, 66, 0.85);
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.auth-back-login-btn:hover {
+  border-color: #fde047;
+  color: #fde047;
+}
+
+/* ==========================================================================
+   ROUND 41 AUTHORITY — COMPACT 1-SCREEN MOBILE HERO INSPECTOR, CENTERED ROOM
+   CTA DOCK & PRO 2-COLUMN SQUAD ROSTER PANEL
+   ========================================================================== */
+
+/* (#3) Mobile Hero Inspector (.tft-mobile-inspector): Fits 100% in 1 Screen INCLUDING Equipped Items! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-mobile-inspector {
+    top: 40px !important;
+    bottom: auto !important;
+    max-height: calc(100% - 46px) !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+    width: 212px !important;
+  }
+  .tft-mobile-inspector .tmi-header {
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+  }
+  .tft-mobile-inspector .tmi-portrait {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .tft-mobile-inspector .tmi-name {
+    font-size: 12px !important;
+  }
+  .tft-mobile-inspector .tmi-traits {
+    gap: 4px !important;
+    font-size: 10px !important;
+  }
+  .tft-mobile-inspector .tmi-bars {
+    gap: 2px !important;
+  }
+  .tft-mobile-inspector .tmi-hp-bar,
+  .tft-mobile-inspector .tmi-mp-bar {
+    height: 13px !important;
+    font-size: 9.5px !important;
+  }
+  .tft-mobile-inspector .tmi-stats-10 {
+    gap: 2px !important;
+    padding: 3px 2px !important;
+  }
+  .tft-mobile-inspector .tmi-stat-cell {
+    padding: 2px 1px !important;
+    gap: 1px !important;
+    font-size: 9.5px !important;
+  }
+  .tft-mobile-inspector .tmi-skill-btn,
+  .tft-mobile-inspector .tmi-role-btn {
+    padding: 4px 7px !important;
+    font-size: 10.5px !important;
+    min-height: 24px !important;
+  }
+  .tft-mobile-inspector .tmi-items-row {
+    gap: 4px !important;
+    padding-top: 2px !important;
+  }
+  .tft-mobile-inspector .tmi-item-slot {
+    width: 30px !important;
+    height: 30px !important;
+  }
+}
+
+/* (#4a) Room Action Dock: Dead-Center over the visible Left-Center 3D Gathering Floor! */
+.cv2-action-dock.is-room-floating {
+  position: fixed !important;
+  left: calc((100% - 260px) / 2) !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  bottom: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: auto !important;
+  z-index: 90 !important;
+}
+.cv2-action-dock.is-room-floating .cv2-btn-start,
+.cv2-action-dock.is-room-floating .cv2-btn-ready {
+  min-width: 136px !important;
+  justify-content: center !important;
+}
+@media (min-width: 1280px) and (min-height: 620px) {
+  .cv2-action-dock.is-room-floating {
+    left: calc((100% - 364px) / 2) !important;
+    bottom: 26px !important;
+  }
+  .cv2-action-dock.is-room-floating .cv2-btn-start,
+  .cv2-action-dock.is-room-floating .cv2-btn-ready {
+    min-width: 164px !important;
+  }
+}
+
+/* (#4b) Room Top-Left Squad Roster (.cv2-roster-strip.is-pro-squad): Sleek Aligned 2-Col Game Panel */
+.cv2-roster-strip.is-pro-squad {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  width: fit-content !important;
+  max-width: 288px !important;
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+  background: rgba(8, 15, 32, 0.56) !important;
+  border: 1px solid rgba(212, 175, 95, 0.28) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+}
+.cv2-squad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(212, 175, 95, 0.16);
+}
+.cv2-squad-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(226, 232, 240, 0.85);
+}
+.cv2-squad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 124px);
+  gap: 5px;
+}
+.cv2-roster-strip.is-pro-squad .cv2-roster-chip {
+  width: 124px !important;
+  height: 26px !important;
+  padding: 0 7px !important;
+  border-radius: 7px !important;
+  background: rgba(14, 26, 50, 0.72) !important;
+  border: 1px solid rgba(148, 197, 255, 0.18) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  box-sizing: border-box !important;
+}
+.cv2-roster-strip.is-pro-squad .cv2-roster-chip.is-host {
+  border-color: rgba(250, 204, 21, 0.52) !important;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.16), rgba(14, 26, 50, 0.78)) !important;
+}
+.cv2-roster-strip.is-pro-squad .cv2-roster-chip.is-ready:not(.is-host) {
+  border-color: rgba(74, 222, 128, 0.36) !important;
+}
+.cv2-roster-strip.is-pro-squad .cv2-roster-name {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+@media (min-width: 1280px) and (min-height: 620px) {
+  .cv2-roster-strip.is-pro-squad {
+    max-width: 320px !important;
+    padding: 10px 12px !important;
+  }
+  .cv2-squad-grid {
+    grid-template-columns: repeat(2, 138px);
+    gap: 6px;
+  }
+  .cv2-roster-strip.is-pro-squad .cv2-roster-chip {
+    width: 138px !important;
+    height: 30px !important;
+  }
+  .cv2-roster-strip.is-pro-squad .cv2-roster-name {
+    font-size: 12px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 42 AUTHORITY — MOBILE TRAIT POPOVER FIT, PIXEL-LOCKED CORNER ORBS
+   ON SHOP TOGGLE & FULLSCREEN MOBILE SETTLEMENT PAGE
+   ========================================================================== */
+
+/* (#2) Mobile Trait Detail Popover (.tft-trait-tooltip): Never clips bottom champion row! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-trait-tooltip {
+    position: fixed !important;
+    top: 40px !important;
+    bottom: 8px !important;
+    max-height: calc(100% - 48px) !important;
+    overflow-y: auto !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    width: min(300px, 56%) !important;
+    box-sizing: border-box !important;
+  }
+  .tft-trait-tooltip .ttt-desc {
+    font-size: 10.5px !important;
+    line-height: 1.38 !important;
+  }
+  .tft-trait-tooltip .ttt-tiers {
+    gap: 4px !important;
+  }
+  .tft-trait-tooltip .ttt-tier-row {
+    padding: 4px 7px !important;
+    font-size: 10.5px !important;
+    line-height: 1.32 !important;
+  }
+  .tft-trait-tooltip .ttt-roster-grid {
+    gap: 5px !important;
+    padding-bottom: 4px !important;
+  }
+  .tft-trait-tooltip .ttt-champ-tile {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
+
+/* (#3) Mobile Corner Orbs: EXACT SAME Pixel Coordinates whether Shop is Collapsed OR Expanded! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-mobile-corner-orbs {
+    left: max(10px, env(safe-area-inset-left)) !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+  .tft-mobile-corner-orbs .tmo-orb {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .tft-pro-dock > .dock-left-orb-wrap {
+    position: fixed !important;
+    left: max(10px, env(safe-area-inset-left)) !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 62 !important;
+  }
+  .tft-pro-dock > .dock-left-orb-wrap .dock-medallion-btn,
+  .tft-pro-dock > .dock-left-orb-wrap .dock-xp-orb {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+  }
+  .tft-pro-dock > .dock-right-medallions,
+  .tft-pro-dock > .dock-right-orb-stack {
+    position: fixed !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+    z-index: 62 !important;
+  }
+  .tft-pro-dock > .dock-right-medallions .dock-medallion-btn,
+  .tft-pro-dock > .dock-right-orb-stack .dock-medallion-btn {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+  }
+}
+
+/* (#5) Mobile Settlement Screen (.msm-tft-shell): Fullscreen Native Page (ZERO floating popup margins!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .msm-tft-backdrop {
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+  .msm-tft-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 8px 14px !important;
+  }
+}
+html.force-landscape-rot .msm-tft-backdrop {
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+}
+html.force-landscape-rot .msm-tft-shell {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 8px 14px !important;
+}
+
+/* ==========================================================================
+   ROUND 43 AUTHORITY — AAA TFT-GRADE END-OF-MATCH SETTLEMENT (PC/PAD/MOBILE),
+   NON-OVERLAPPING ROOM NOTICE & SNUG COMPENDIUM SEARCH INPUT
+   ========================================================================== */
+
+/* (#1-#5) Full-Screen Pro Settlement Screen (.msm-pro-backdrop) — All 3 Tiers! */
+.msm-pro-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1360;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 12, 24, 0.88) 0%,
+    rgba(8, 16, 32, 0.78) 62%,
+    rgba(6, 12, 24, 0.46) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.msm-pro-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 24px 16px;
+  box-sizing: border-box;
+  gap: 10px;
+}
+.msm-pro-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(212, 175, 95, 0.18);
+}
+.msm-pro-top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.msm-pro-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 95, 0.32);
+  background: rgba(12, 22, 42, 0.72);
+  color: #fde68a;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.msm-pro-back-btn:hover {
+  border-color: #fde047;
+  background: rgba(24, 40, 72, 0.9);
+}
+.msm-pro-mode {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+.msm-pro-divider {
+  width: 1px;
+  height: 15px;
+  background: rgba(212, 175, 95, 0.3);
+}
+.msm-pro-place {
+  font-size: 16px;
+  font-weight: 900;
+  color: #e2e8f0;
+}
+.msm-pro-place.is-top4 {
+  color: #fde047;
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+}
+.msm-pro-lp {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.msm-pro-lp.pos {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+.msm-pro-lp.neg {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+.msm-pro-stage {
+  font-size: 13px;
+  color: rgba(203, 213, 225, 0.85);
+}
+.msm-pro-copied-tag {
+  font-size: 11.5px;
+  color: #7dd3fc;
+  background: rgba(14, 116, 144, 0.28);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.msm-pro-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.msm-pro-tool-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 95, 0.26);
+  background: rgba(12, 22, 42, 0.65);
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.msm-pro-tool-icon:hover {
+  border-color: #fde047;
+  color: #fde047;
+}
+.msm-pro-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+}
+.msm-pro-rows {
+  flex: 1 1 auto;
+  max-width: min(920px, 74%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 0;
+}
+.msm-pro-row {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(12, 20, 36, 0.88) 0%, rgba(16, 26, 46, 0.72) 70%, rgba(12, 20, 36, 0.45) 100%);
+  border: 1px solid rgba(148, 197, 255, 0.14);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.msm-pro-row.is-me {
+  border-color: rgba(250, 204, 21, 0.72);
+  background: linear-gradient(90deg, rgba(32, 42, 68, 0.92) 0%, rgba(28, 40, 66, 0.8) 70%, rgba(20, 30, 52, 0.55) 100%);
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.18);
+}
+
+/* Rank Banner with Masked Little Legend Card Splash + Framed Avatar (Matches Fig 1!) */
+.msm-pro-banner {
+  position: relative;
+  width: 118px;
+  height: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 14px;
+  border-radius: 999px 0 0 999px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.msm-pro-banner.r-1 { background: linear-gradient(90deg, #b47b16, #eab308); }
+.msm-pro-banner.r-2 { background: linear-gradient(90deg, #475569, #94a3b8); }
+.msm-pro-banner.r-3 { background: linear-gradient(90deg, #7c3a19, #c26d3a); }
+.msm-pro-banner.r-4 { background: linear-gradient(90deg, #4c2a6b, #8b5cf6); }
+.msm-pro-banner.r-other { background: linear-gradient(90deg, rgba(15, 25, 44, 0.95), rgba(26, 38, 62, 0.85)); }
+.msm-pro-ll-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: 0.78;
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, rgba(0, 0, 0, 0.9) 55%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 8%, rgba(0, 0, 0, 0.9) 55%, #000 100%);
+}
+.msm-pro-ll-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, transparent 55%, rgba(8, 16, 32, 0.55) 100%);
+}
+.msm-pro-rank-num {
+  position: relative;
+  z-index: 2;
+  font-size: 24px;
+  font-weight: 900;
+  font-style: italic;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  line-height: 1;
+}
+.msm-pro-banner.r-other .msm-pro-rank-num {
+  font-size: 20px;
+  color: #cbd5e1;
+}
+.msm-pro-avatar-ring {
+  position: relative;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(250, 204, 21, 0.72);
+  overflow: hidden;
+  background: #0b1324;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.msm-pro-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.msm-pro-meta {
+  width: 122px;
+  min-width: 104px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.msm-pro-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.msm-pro-row.is-me .msm-pro-name {
+  color: #fde047;
+}
+.msm-pro-sub {
+  font-size: 10.5px;
+  color: rgba(148, 163, 184, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.msm-pro-hex-lv {
+  position: relative;
+  width: 24px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.msm-pro-hex-lv span {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+.msm-pro-units {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.msm-pro-units::-webkit-scrollbar { display: none; }
+.msm-pro-unit {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  overflow: visible;
+  flex-shrink: 0;
+  background: #0b1426;
+}
+.msm-pro-unit.cost-2 { border-color: #22c55e; }
+.msm-pro-unit.cost-3 { border-color: #38bdf8; }
+.msm-pro-unit.cost-4 { border-color: #c084fc; }
+.msm-pro-unit.cost-5 { border-color: #facc15; }
+.msm-pro-u-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.msm-pro-u-art img,
+.msm-pro-u-art svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.msm-pro-stars {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  line-height: 1;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  z-index: 3;
+}
+.msm-pro-stars.s-2 { color: #93c5fd; }
+.msm-pro-stars.s-3 { color: #fde047; }
+.msm-pro-u-items {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  z-index: 3;
+}
+.msm-pro-add-friend {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 197, 255, 0.34);
+  background: rgba(15, 30, 58, 0.82);
+  color: #93c5fd;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.msm-pro-add-friend:hover:not(:disabled) {
+  border-color: #fde047;
+  color: #fde047;
+  background: rgba(30, 50, 88, 0.95);
+}
+.msm-pro-add-friend.is-sent {
+  border-color: rgba(74, 222, 128, 0.6);
+  color: #4ade80;
+  background: rgba(16, 62, 42, 0.72);
+  cursor: default;
+}
+
+/* Bottom-Right Pro Double-Gold-Frame Crystal Play-Again Button (Matches Fig 1!) */
+.msm-pro-cta-dock {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+}
+.msm-pro-play-again {
+  position: relative;
+  padding: 3px;
+  border-radius: 999px 10px 10px 999px;
+  border: 2px solid #eab308;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.35), rgba(14, 165, 233, 0.3));
+  box-shadow: 0 10px 28px rgba(14, 165, 233, 0.35), inset 0 0 12px rgba(250, 204, 21, 0.25);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.msm-pro-play-again:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.08);
+}
+.msm-pro-play-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 196px;
+  height: 48px;
+  padding: 0 34px;
+  border-radius: 999px 7px 7px 999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 52%, #0369a1 100%);
+  border: 1px solid rgba(186, 230, 253, 0.72);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Mobile & Compact Landscape Tier for Settlement */
+@media (max-width: 1024px), (max-height: 560px) {
+  .msm-pro-shell {
+    padding: 6px 12px 8px;
+    gap: 5px;
+  }
+  .msm-pro-topbar {
+    padding-bottom: 4px;
+  }
+  .msm-pro-back-btn,
+  .msm-pro-tool-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .msm-pro-mode,
+  .msm-pro-place {
+    font-size: 13px;
+  }
+  .msm-pro-stage {
+    font-size: 11px;
+  }
+  .msm-pro-rows {
+    max-width: 72%;
+    gap: 3px;
+  }
+  .msm-pro-row {
+    max-height: 36px;
+    gap: 7px;
+    padding-right: 8px;
+  }
+  .msm-pro-banner {
+    width: 82px;
+    padding: 0 5px 0 10px;
+  }
+  .msm-pro-rank-num {
+    font-size: 18px;
+  }
+  .msm-pro-avatar-ring {
+    width: 28px;
+    height: 28px;
+  }
+  .msm-pro-meta {
+    width: 86px;
+    min-width: 80px;
+  }
+  .msm-pro-name {
+    font-size: 11px;
+  }
+  .msm-pro-sub {
+    font-size: 9px;
+  }
+  .msm-pro-unit {
+    width: 28px;
+    height: 28px;
+  }
+  .msm-pro-add-friend {
+    width: 24px;
+    height: 24px;
+  }
+  .msm-pro-play-inner {
+    min-width: 128px;
+    height: 36px;
+    padding: 0 20px;
+    font-size: 13.5px;
+  }
+}
+
+/* (#6) Room Notice Toast: Centered Clear of Squad Roster & Top Bar (NEVER overlaps other widgets!) */
+.cv2-backdrop .fl-lobby-notice {
+  position: fixed !important;
+  top: 66px !important;
+  left: calc((100% - 260px) / 2) !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  pointer-events: none !important;
+  z-index: 140 !important;
+}
+
+/* (#7) Champion Compendium Search Input: Snug Fit Inside Left Rail (Zero Overflow!) */
+.mt-modal-card.mt-compendium-card .compendium-filters .armory-search-input {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 0 7px !important;
+  font-size: 11px !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   ROUND 44 AUTHORITY — ROCK-SOLID 2-COLUMN STARLIGHT VAULT (.sv-lr-shell),
+   1-ROW MOBILE PROFILE STATS & SYMMETRIC CENTERED MOBILE AUTH FORM
+   ========================================================================== */
+
+/* (#1) Starlight Vault (.sv-modal:not(.is-news-center)): Structural Flex 2-Column Shell (NEVER stacks vertically!) */
+.sv-modal:not(.is-news-center) {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.sv-modal:not(.is-news-center) > .sv-header {
+  flex: 0 0 auto !important;
+}
+.sv-modal:not(.is-news-center) > .sv-lr-shell {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+  gap: 0 !important;
+}
+.sv-lr-shell > .sv-tabs {
+  flex: 0 0 144px !important;
+  width: 144px !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+  padding: 10px 10px 10px 12px !important;
+  border-right: 1px solid rgba(212, 175, 95, 0.22) !important;
+  border-bottom: none !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+.sv-lr-shell > .sv-tabs button {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  flex: 0 0 auto !important;
+}
+.sv-lr-shell > .sv-body {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 12px 14px !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .sv-lr-shell > .sv-tabs {
+    flex: 0 0 108px !important;
+    width: 108px !important;
+    padding: 6px 6px 8px 8px !important;
+    gap: 4px !important;
+  }
+  .sv-lr-shell > .sv-tabs button {
+    padding: 6px 7px !important;
+    font-size: 11px !important;
+    min-height: 30px !important;
+  }
+  .sv-lr-shell > .sv-body {
+    padding: 8px 10px !important;
+  }
+  /* Compact Little Legends Stage Pane so 3D Model + Buttons fit cleanly in 1 mobile screen */
+  .sv-collection-layout {
+    gap: 8px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .sv-stage-pane {
+    flex: 0 0 176px !important;
+    width: 176px !important;
+    padding: 8px !important;
+    gap: 5px !important;
+    overflow-y: auto !important;
+  }
+  .sv-stage-canvas-wrap {
+    height: 108px !important;
+    min-height: 108px !important;
+  }
+  .sv-stage-title {
+    font-size: 13px !important;
+  }
+  .sv-stage-lore {
+    font-size: 10px !important;
+    line-height: 1.32 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+}
+
+/* (#2) Profile Center Mobile: All 5 Career Stats in ONE Clean Row! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .pc-stats-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .pc-stat-card {
+    padding: 7px 4px !important;
+  }
+  .pc-stat-card strong {
+    font-size: 15px !important;
+  }
+  .pc-stat-card span {
+    font-size: 10px !important;
+  }
+}
+
+/* (#3) Mobile Fullscreen Auth Portal: Symmetrical Dead-Center Form (ZERO empty right half!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .auth-portal-card {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px 18px !important;
+    gap: 8px !important;
+  }
+  .auth-portal-card > .auth-brand-head,
+  .auth-portal-card > .auth-tabs,
+  .auth-portal-card > .auth-forgot-header,
+  .auth-portal-card > .auth-form,
+  .auth-portal-card > .auth-alert {
+    width: min(440px, 88%) !important;
+    max-width: 440px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+html.force-landscape-rot .auth-portal-card {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px 18px !important;
+  gap: 8px !important;
+}
+html.force-landscape-rot .auth-portal-card > .auth-brand-head,
+html.force-landscape-rot .auth-portal-card > .auth-tabs,
+html.force-landscape-rot .auth-portal-card > .auth-forgot-header,
+html.force-landscape-rot .auth-portal-card > .auth-form,
+html.force-landscape-rot .auth-portal-card > .auth-alert {
+  width: min(440px, 88%) !important;
+  max-width: 440px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* ==========================================================================
+   ROUND 45 AUTHORITY — COMPACT 1-SCREEN MOBILE AUTH/REGISTER, 3D ROOM SPEECH
+   BUBBLES & SLIM 1-COLUMN ROOM SQUAD ROSTER
+   ========================================================================== */
+
+/* (#2) Compact 1-Screen Mobile Login & Register Portal (Comfortable Breathing Room!) */
+@media (max-width: 1024px), (max-height: 560px) {
+  .auth-portal-card {
+    padding: 8px 14px !important;
+    gap: 6px !important;
+  }
+  .auth-portal-card > .auth-brand-head,
+  .auth-portal-card > .auth-tabs,
+  .auth-portal-card > .auth-forgot-header,
+  .auth-portal-card > .auth-form,
+  .auth-portal-card > .auth-alert {
+    width: min(380px, 84%) !important;
+    max-width: 380px !important;
+  }
+  .auth-portal-card .auth-brand-head {
+    gap: 8px !important;
+  }
+  .auth-portal-card .auth-brand-head svg {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .auth-portal-card .auth-brand-head h2 {
+    font-size: 16px !important;
+  }
+  .auth-portal-card .auth-brand-head p {
+    font-size: 10.5px !important;
+  }
+  .auth-portal-card > .auth-tabs button {
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+  }
+  .auth-portal-card .auth-form {
+    gap: 6px !important;
+  }
+  .auth-portal-card .auth-grid-2 {
+    gap: 8px !important;
+  }
+  .auth-portal-card .auth-field span {
+    font-size: 11px !important;
+  }
+  .auth-portal-card .auth-field input {
+    height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+  .auth-portal-card .auth-submit-btn,
+  .auth-portal-card .auth-guest-btn {
+    height: 36px !important;
+    font-size: 13px !important;
+    padding: 0 14px !important;
+  }
+}
+
+/* (#3) 3D Overhead Speech Bubble above Little Legends in the Gathering Room */
+.room-ll-speech-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 68;
+  pointer-events: none;
+  max-width: 190px;
+  padding: 5px 11px;
+  border-radius: 14px;
+  background: rgba(10, 19, 38, 0.9);
+  border: 1.5px solid rgba(125, 211, 252, 0.72);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  word-break: break-word;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  will-change: transform, opacity;
+  transition: opacity 0.16s linear;
+}
+.room-ll-speech-bubble.is-self {
+  border-color: rgba(250, 204, 21, 0.85);
+  color: #fef9c3;
+}
+.room-ll-speech-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid rgba(10, 19, 38, 0.92);
+}
+
+/* (#4) Slim 1-Column Room Squad Roster Panel (Maximizes 3D Gathering Hall Space!) */
+.cv2-roster-strip.is-pro-squad {
+  max-width: 144px !important;
+  padding: 6px 8px !important;
+  gap: 4px !important;
+}
+.cv2-squad-grid {
+  grid-template-columns: 1fr !important;
+  gap: 3px !important;
+}
+.cv2-roster-strip.is-pro-squad .cv2-roster-chip {
+  width: 122px !important;
+  height: 23px !important;
+  padding: 0 6px !important;
+  font-size: 10.5px !important;
+}
+@media (min-width: 1280px) and (min-height: 620px) {
+  .cv2-roster-strip.is-pro-squad {
+    max-width: 168px !important;
+    padding: 8px 10px !important;
+    gap: 5px !important;
+  }
+  .cv2-squad-grid {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+  .cv2-roster-strip.is-pro-squad .cv2-roster-chip {
+    width: 142px !important;
+    height: 27px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 46 AUTHORITY — UNIFORM COMPACT ROOM TOPBAR, COMPACT MOBILE PORTAL
+   PICKER, FLOATING TRAIT HERO POPUP & IDENTICAL LEFT XP ORB ON SHOP TOGGLE
+   ========================================================================== */
+
+/* (#1) Room Topbar: Uniform crisp font sizes & full-width room name (never truncated!) */
+.cv2-topbar {
+  min-height: 40px !important;
+  padding: 4px 10px !important;
+  gap: 8px !important;
+}
+.cv2-top-left,
+.cv2-top-right {
+  gap: 6px !important;
+}
+.cv2-room-name-input {
+  width: auto !important;
+  min-width: 132px !important;
+  max-width: 240px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+  padding: 0 8px !important;
+}
+.cv2-icon-btn,
+.cv2-code-group,
+.cv2-invite-btn,
+.cv2-mode-seg,
+.cv2-mode-seg button,
+.cv2-ai-trigger {
+  height: 28px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
+}
+.cv2-code-text {
+  font-size: 12px !important;
+}
+@media (min-width: 1280px) and (min-height: 620px) {
+  .cv2-topbar {
+    min-height: 48px !important;
+    padding: 6px 18px !important;
+  }
+  .cv2-room-name-input {
+    min-width: 168px !important;
+    max-width: 280px !important;
+    height: 32px !important;
+    font-size: 13px !important;
+  }
+  .cv2-icon-btn,
+  .cv2-code-group,
+  .cv2-invite-btn,
+  .cv2-mode-seg,
+  .cv2-mode-seg button,
+  .cv2-ai-trigger,
+  .cv2-code-text {
+    height: 32px !important;
+    min-height: 32px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* (#2) Mobile Opening Portal Picker (.sp-ceremony-stage): Match Augment 3-Choice Compact Proportions! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .sp-ceremony-stage {
+    width: min(630px, 84%) !important;
+    max-width: 630px !important;
+    gap: 8px !important;
+    padding: 0 !important;
+  }
+  .sp-title-core {
+    padding: 4px 14px !important;
+    gap: 8px !important;
+  }
+  .sp-title-stack h2 {
+    font-size: 13.5px !important;
+  }
+  .sp-hotkey-bar {
+    font-size: 10px !important;
+  }
+  .sp-cards-row,
+  .sp-ceremony-grid {
+    gap: 8px !important;
+  }
+  .sp-portal-card {
+    min-height: 0 !important;
+    padding: 10px 10px 8px !important;
+    gap: 6px !important;
+    border-radius: 12px !important;
+  }
+  .sp-emblem-ring,
+  .sp-card-emblem {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  .sp-portal-card h3 {
+    font-size: 13px !important;
+  }
+  .sp-portal-card p {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+  .sp-vote-cta {
+    height: 30px !important;
+    font-size: 11.5px !important;
+    padding: 0 10px !important;
+  }
+}
+
+/* (#3) Floating Champion Detail Card outside Trait Popover (NEVER clipped by overflow-y: auto!) */
+.ttt-champ-detail-pop.is-floating-fixed {
+  position: fixed !important;
+  left: 344px !important;
+  top: 72px !important;
+  width: 248px !important;
+  z-index: 690 !important;
+  pointer-events: auto !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72) !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .ttt-champ-detail-pop.is-floating-fixed {
+    left: calc(min(300px, 56%) + 76px) !important;
+    top: 44px !important;
+    width: min(230px, 38%) !important;
+    max-height: calc(100% - 56px) !important;
+    overflow-y: auto !important;
+    padding: 8px 10px !important;
+  }
+}
+
+/* (#4) Unified Mobile Left XP Orb: Exact SAME visual style & size whether Shop is Collapsed OR Expanded! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-pro-dock > .dock-left-orb-wrap .dock-medallion-btn,
+  .tft-pro-dock > .dock-left-orb-wrap .dock-xp-orb,
+  .tft-mobile-corner-orbs .tmo-xp-orb {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+    border-radius: 50% !important;
+    border: 2px solid rgba(56, 189, 248, 0.78) !important;
+    background: radial-gradient(circle at 35% 30%, #162b3b, #09131c 85%) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.62) !important;
+    padding: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 47 AUTHORITY — FULL-HEIGHT MOBILE FRIENDS, 1-SCREEN MOBILE SIGN-IN,
+   UNCLIPPED 3D LITTLE LEGEND STAGE, SAFE TAB BADGES, AAA RANK CRESTS &
+   ZERO-WASTE SINGLE-ROW VIRAL SHARE HEADER
+   ========================================================================== */
+
+/* (#1) Mobile Friends & Private Chat (.social-modal-card): Fullscreen 100% Height — ZERO bottom blank void! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .social-modal-backdrop {
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+  .social-modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding: 8px 10px !important;
+  }
+  .social-friends-layout,
+  .sf-split-layout {
+    flex: 1 1 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+  }
+  .sf-list-col,
+  .sf-chat-col,
+  .sf-chat-pane {
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .sf-chat-messages,
+  .sf-dm-feed {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* (#2) Mobile Daily Sign-In: Compact 7-Day Grid so Sign-In Button is IMMEDIATELY visible on Screen 1! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .sv-signin-shell,
+  .sv-signin-layout {
+    gap: 8px !important;
+    padding: 6px !important;
+  }
+  .sv-signin-art-col,
+  .sv-signin-hero {
+    width: 126px !important;
+    min-width: 126px !important;
+  }
+  .sv-signin-grid {
+    gap: 5px !important;
+  }
+  .sv-signin-day-card,
+  .sv-day-tile {
+    padding: 4px 5px !important;
+    min-height: 0 !important;
+    gap: 2px !important;
+  }
+  .sv-signin-day-card img,
+  .sv-day-tile img {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .sv-signin-day-card strong,
+  .sv-day-tile strong {
+    font-size: 10.5px !important;
+  }
+  .sv-signin-day-card span,
+  .sv-day-tile span {
+    font-size: 9.5px !important;
+  }
+  .sv-signin-footer,
+  .sv-signin-action-bar {
+    margin-top: 4px !important;
+    padding: 4px 6px !important;
+  }
+}
+
+/* (#4) Mobile Little Legends Stage Pane: Tall Unclipped 3D Preview + Crisp 1-Line Buttons! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .sv-stage-pane {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    padding: 6px !important;
+  }
+  .sv-stage-canvas-wrap {
+    flex: 1 1 0 !important;
+    min-height: 152px !important;
+    height: auto !important;
+  }
+  .sv-stage-meta {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  .sv-stage-meta h3 {
+    font-size: 13px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .sv-stage-prog {
+    font-size: 10px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .sv-stage-actions {
+    display: flex !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+  .sv-stage-actions button {
+    flex: 1 1 0 !important;
+    padding: 5px 6px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+    min-height: 28px !important;
+  }
+}
+
+/* (#5) Vault Left Tab Badges: NEVER overflow right edge of button! */
+.sv-lr-shell > .sv-tabs button {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+.sv-lr-shell > .sv-tabs .sv-dot {
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+  font-size: 9px !important;
+  padding: 1px 5px !important;
+  line-height: 1.2 !important;
+}
+
+/* (#6) AAA Vector Crest Ranked Hall of Fame (.sv-rank-view.is-pro-crests) */
+.sv-rank-hero.is-pro-hero {
+  background: linear-gradient(135deg, rgba(14, 26, 52, 0.92), rgba(8, 16, 34, 0.94)) !important;
+  border: 1px solid rgba(250, 204, 21, 0.35) !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+.sv-rh-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.sv-rank-emblem-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 10px var(--tier-col, #fde047));
+  flex-shrink: 0;
+}
+.sv-rt-card.is-pro-tier {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 9px 11px !important;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, rgba(14, 24, 48, 0.88), rgba(9, 16, 34, 0.92)) !important;
+  border: 1px solid rgba(148, 197, 255, 0.16) !important;
+  border-top: 2px solid var(--tier-col, #94a3b8) !important;
+}
+.sv-rt-card.is-pro-tier.current {
+  border-color: var(--tier-col, #fde047) !important;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.22) !important;
+}
+.sv-rt-crest-col {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+.sv-rt-info-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sv-rt-card.is-pro-tier .sv-rt-top {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+.sv-rt-card.is-pro-tier .sv-rt-top strong {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+.sv-rt-card.is-pro-tier .sv-rt-top em {
+  font-size: 10px !important;
+  font-style: normal !important;
+  color: rgba(148, 163, 184, 0.85) !important;
+}
+.sv-rt-card.is-pro-tier .sv-rt-reward {
+  margin: 0 !important;
+  font-size: 10.5px !important;
+  line-height: 1.35 !important;
+  color: rgba(203, 213, 225, 0.86) !important;
+}
+
+/* (#7) Viral Share Modal: Compact Single-Row Header (Title + Tabs + Close) — Zero Wasted Top Void! */
+.viral-modal-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+.viral-modal-head .viral-tabs {
+  margin: 0 auto 0 10px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+@media (max-width: 1024px), (max-height: 560px) {
+  .viral-modal-backdrop {
+    padding: 0 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+  .viral-modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  .viral-modal-head {
+    padding-bottom: 6px !important;
+  }
+  .viral-head-title span {
+    display: none !important;
+  }
+  .viral-modal-head .viral-tab {
+    padding: 5px 10px !important;
+    font-size: 11.5px !important;
+  }
+}
+
+/* ==========================================================================
+   ROUND 48 AUTHORITY — ROOM QUEUE TIMER CENTERED ABOVE CTA, FULLSCREEN
+   READY-CHECK OVER TOPBAR, SYMMETRIC 8-CARD LOADER & iOS PWA FULLSCREEN FIX
+   ========================================================================== */
+
+/* (#1) Room Matchmaking Timer: Horizontally aligned directly above bottom Start/Matching CTA! */
+.cv2-backdrop .mm-queue-dock.mm-queue-compass-bar {
+  left: calc((100% - 260px) / 2) !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  top: 50px !important;
+}
+@media (min-width: 1280px) and (min-height: 620px) {
+  .cv2-backdrop .mm-queue-dock.mm-queue-compass-bar {
+    left: calc((100% - 364px) / 2) !important;
+    top: 66px !important;
+  }
+}
+
+/* (#2) Matchmaking Ready-Check Overlay: ALWAYS Full-Screen above Room Topbar (.cv2-topbar)! */
+.mm-ready-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1450 !important;
+}
+
+/* (#3) 8-Player Loading Screen: Mathematically Dead-Center Left-to-Right! */
+.fantasy-loading-screen.is-tft-4x2 {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.loading-portrait-grid.is-tft-4x2-grid {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  justify-content: center !important;
+  justify-items: stretch !important;
+}
+
+/* (#5) iOS Safari PWA Standalone Cold-Start Fullscreen Fix: Eliminate bottom empty gap immediately! */
+html:not(.force-landscape-rot),
+html:not(.force-landscape-rot) body,
+html:not(.force-landscape-rot) #root {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* ==========================================================================
+   ROUND 49 AUTHORITY — 100% IDENTICAL MOBILE XP ORB & CLEAN TRANSPARENT
+   CONSUMABLE COUNT NUMBERS (NO SOLID PILL COVERING ITEM ART!)
+   ========================================================================== */
+
+/* (#2) Match BOTH collapsed (.tft-mobile-corner-orbs .tmo-xp-orb) AND expanded (.dock-left-orb-wrap .tmo-xp-orb) identically! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-pro-dock > .dock-left-orb-wrap .tmo-orb.tmo-xp-orb,
+  .tft-mobile-corner-orbs .tmo-orb.tmo-xp-orb {
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+    max-width: 56px !important;
+    max-height: 56px !important;
+    border-radius: 50% !important;
+    border: 2px solid rgba(56, 189, 248, 0.78) !important;
+    background: radial-gradient(circle at 35% 30%, #162b3b, #09131c 85%) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.62) !important;
+    padding: 0 !important;
+  }
+  .tft-pro-dock > .dock-left-orb-wrap .tmo-xp-orb .tmo-xp-lbl,
+  .tft-mobile-corner-orbs .tmo-xp-orb .tmo-xp-lbl {
+    font-size: 9.5px !important;
+  }
+  .tft-pro-dock > .dock-left-orb-wrap .tmo-xp-orb .tmo-xp-frac,
+  .tft-mobile-corner-orbs .tmo-xp-orb .tmo-xp-frac {
+    font-size: 8.5px !important;
+  }
+  .tft-pro-dock > .dock-left-orb-wrap .tmo-xp-orb .tmo-xp-cost,
+  .tft-mobile-corner-orbs .tmo-xp-orb .tmo-xp-cost {
+    font-size: 9px !important;
+  }
+}
+
+/* (#3) Consumable Count Badges (.remover-count-pip): Zero solid background, tiny crisp bottom-right text! */
+.tft-item-forge .remover-count-pip,
+.remover-count-pip,
+.remover-count-pip.pip-rem,
+.remover-count-pip.pip-ref,
+.remover-count-pip.pip-dup,
+.remover-count-pip.pip-ldup {
+  position: absolute !important;
+  right: 2px !important;
+  bottom: 1px !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  line-height: 1 !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px #000000, 0 0 4px #000000, 1px 0 2px #000000 !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   ROUND 50 AUTHORITY — SINGLE-LINE SHOP CARD NAMES & TRAITS + CENTERED
+   PC DASHBOARD & BREATHING-MARGIN MOBILE SETTLEMENT SCREEN
+   ========================================================================== */
+
+/* (#2) Shop Card Champion Name & Trait Labels: Crisp single-line, zero ugly multi-line wrapping! */
+.tft-pro-card .pro-card-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 3px !important;
+  padding: 2px 5px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+.tft-pro-card .pro-card-name {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em !important;
+}
+.tft-pro-card .pro-card-traits {
+  max-width: calc(100% - 6px) !important;
+  gap: 2px !important;
+}
+.tft-pro-card .pro-trait-line {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+  padding: 1px 4px !important;
+  letter-spacing: -0.01em !important;
+}
+.tft-pro-card .pro-trait-line .pro-trait-ic {
+  flex-shrink: 0 !important;
+}
+.tft-pro-card .pro-trait-line .trait-cnt-mini {
+  flex-shrink: 0 !important;
+  font-size: 9px !important;
+}
+
+@media (max-width: 1024px), (max-height: 560px) {
+  .tft-pro-card .pro-card-footer {
+    padding: 2px 4px !important;
+    gap: 2px !important;
+  }
+  .tft-pro-card .pro-card-name {
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.03em !important;
+  }
+  .tft-pro-card .pro-card-cost {
+    font-size: 9.5px !important;
+    flex-shrink: 0 !important;
+  }
+  .tft-pro-card .pro-trait-line {
+    font-size: 8.5px !important;
+    line-height: 1.1 !important;
+    padding: 1px 3px !important;
+  }
+  .tft-pro-card .pro-trait-line .pro-trait-ic svg {
+    width: 9px !important;
+    height: 9px !important;
+  }
+  .tft-pro-card .pro-trait-line .trait-cnt-mini {
+    font-size: 8px !important;
+  }
+}
+
+/* (#3 & #4) Settlement Screen: Centered PC AAA Dashboard + Breathing-Margin Mobile Frame */
+.msm-pro-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(circle at 50% 42%, rgba(12, 22, 44, 0.72) 0%, rgba(5, 10, 22, 0.88) 100%) !important;
+  padding: 24px 32px !important;
+  box-sizing: border-box !important;
+}
+.msm-pro-shell {
+  width: min(1160px, 100%) !important;
+  height: min(720px, 100%) !important;
+  margin: auto !important;
+  padding: 16px 22px 18px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(160deg, rgba(10, 18, 36, 0.92) 0%, rgba(7, 13, 27, 0.94) 100%) !important;
+  border: 1px solid rgba(212, 175, 95, 0.28) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 236, 179, 0.14) !important;
+}
+.msm-pro-body {
+  gap: 18px !important;
+}
+.msm-pro-rows {
+  flex: 1 1 0 !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+.msm-pro-side-col {
+  width: 268px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+}
+.msm-pro-pc-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(16, 28, 52, 0.84) 0%, rgba(10, 18, 36, 0.78) 100%);
+  border: 1px solid rgba(148, 197, 255, 0.16);
+  overflow-y: auto;
+}
+.msm-pc-rank-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(30, 46, 78, 0.75) 0%, rgba(14, 24, 44, 0.6) 100%);
+  border: 1px solid rgba(148, 197, 255, 0.18);
+  text-align: center;
+}
+.msm-pc-rank-hero.is-top4 {
+  border-color: rgba(250, 204, 21, 0.42);
+  background: linear-gradient(180deg, rgba(72, 54, 20, 0.42) 0%, rgba(18, 26, 48, 0.7) 100%);
+}
+.msm-pc-rank-hero.is-first {
+  border-color: rgba(250, 204, 21, 0.78);
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.22);
+}
+.msm-pc-rank-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(203, 213, 225, 0.75);
+}
+.msm-pc-rank-hero.is-top4 .msm-pc-rank-kicker {
+  color: #fde68a;
+}
+.msm-pc-rank-big {
+  font-size: 28px;
+  font-weight: 900;
+  color: #f8fafc;
+  line-height: 1.1;
+}
+.msm-pc-rank-hero.is-top4 .msm-pc-rank-big {
+  color: #fde047;
+  text-shadow: 0 0 14px rgba(250, 204, 21, 0.42);
+}
+.msm-pc-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.msm-pc-stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(8, 15, 30, 0.66);
+  border: 1px solid rgba(148, 197, 255, 0.12);
+}
+.msm-pc-stat-box span {
+  font-size: 10.5px;
+  color: rgba(148, 163, 184, 0.88);
+}
+.msm-pc-stat-box strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+.msm-pc-traits-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.msm-pc-block-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(203, 213, 225, 0.78);
+}
+.msm-pc-trait-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.msm-pc-trait-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(30, 58, 108, 0.55);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+}
+.msm-pc-mvp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  font-size: 11.5px;
+}
+.msm-pc-mvp-tag {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f59e0b;
+  color: #111827;
+}
+.msm-pc-mvp-name {
+  color: #fef08a;
+  font-weight: 800;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.msm-pc-mvp-dmg {
+  font-style: normal;
+  font-size: 10.5px;
+  color: rgba(226, 232, 240, 0.85);
+  white-space: nowrap;
+}
+.msm-pro-side-col .msm-pro-cta-dock {
+  width: 100%;
+  display: flex;
+  justify-content: stretch;
+}
+.msm-pro-side-col .msm-pro-play-again {
+  width: 100%;
+}
+.msm-pro-side-col .msm-pro-play-inner {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Mobile & Compact Landscape Settlement: Inward breathing margins around all 4 edges! */
+@media (max-width: 1024px), (max-height: 560px) {
+  .msm-pro-backdrop {
+    padding: 12px 22px !important;
+  }
+  .msm-pro-shell {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 8px 14px 10px !important;
+    border-radius: 14px !important;
+    gap: 5px !important;
+  }
+  .msm-pro-side-col {
+    width: auto !important;
+    justify-content: flex-end !important;
+  }
+  .msm-pro-pc-panel {
+    display: none !important;
+  }
+  .msm-pro-rows {
+    flex: 1 1 0 !important;
+    max-width: none !important;
+    gap: 3px !important;
+  }
+  .msm-pro-side-col .msm-pro-play-again {
+    width: auto !important;
+  }
+  .msm-pro-side-col .msm-pro-play-inner {
+    width: auto !important;
+    min-width: 124px !important;
+    height: 36px !important;
+    padding: 0 20px !important;
+    font-size: 13.5px !important;
+  }
 }

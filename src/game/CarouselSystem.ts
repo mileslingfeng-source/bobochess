@@ -59,6 +59,9 @@ interface ActiveCarouselBot {
   released: boolean;
   claimedSlot: CarouselSlotItem | null;
   targetSlotIdx: number | null;
+  postClaimStyle?: 'calm' | 'chill' | 'playful';
+  postClaimNextMoveAt?: number;
+  postClaimMovesLeft?: number;
 }
 
 const BOT_BEAST_ROTATION: LittleLegendSpeciesId[] = [
@@ -291,6 +294,9 @@ export class CarouselController {
 
   public setIslandVisible(visible: boolean): void {
     this.sanctuaryRoot.setEnabled(visible);
+    for (const bot of this.botParticipants) {
+      bot.avatar.root.setEnabled(visible);
+    }
   }
 
   public isPlayerReleased(): boolean {
@@ -744,8 +750,17 @@ export class CarouselController {
             if (Math.hypot(sp.x - bPos.x, sp.z - bPos.z) <= 1.85) {
               this.detachHeroToFollow(targetSlot, bot.id);
               bot.claimedSlot = targetSlot;
-              bot.avatar.moveTo(bot.gatePos.x, bot.gatePos.z, 11.4);
-              bot.avatar.triggerEmote();
+              const styleRoll = Math.random();
+              bot.postClaimStyle = styleRoll < 0.58 ? 'calm' : styleRoll < 0.86 ? 'chill' : 'playful';
+              bot.postClaimMovesLeft =
+                bot.postClaimStyle === 'calm' ? 0 : bot.postClaimStyle === 'chill' ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 2);
+              // Staggered organic return to outer sector (some return immediately, some pause briefly or pick a nearby rim spot)
+              const jitterAngle = (Math.random() - 0.5) * 0.45;
+              const baseAngle = Math.atan2(bot.gatePos.z, bot.gatePos.x) + jitterAngle;
+              const rimR = 9.2 + Math.random() * 1.6;
+              bot.avatar.moveTo(Math.cos(baseAngle) * rimR, Math.sin(baseAngle) * rimR, 11.4);
+              bot.postClaimNextMoveAt = this.elapsed + 3.8 + Math.random() * 5.2;
+              if (Math.random() < 0.55) bot.avatar.triggerEmote();
               botDrafted = {
                 botId: bot.id,
                 botName: bot.name,
@@ -760,6 +775,19 @@ export class CarouselController {
         }
       } else if (bot.claimedSlot) {
         this.updateFollowingHero(bot.claimedSlot, bot.avatar.getPosition(), dt);
+        if (
+          !bot.isRemoteHuman &&
+          bot.postClaimStyle &&
+          bot.postClaimStyle !== 'calm' &&
+          (bot.postClaimMovesLeft ?? 0) > 0 &&
+          this.elapsed >= (bot.postClaimNextMoveAt ?? 999)
+        ) {
+          bot.postClaimMovesLeft = (bot.postClaimMovesLeft ?? 1) - 1;
+          bot.postClaimNextMoveAt = this.elapsed + 4.2 + Math.random() * 5.6;
+          const a = Math.atan2(bot.gatePos.z, bot.gatePos.x) + (Math.random() - 0.5) * 0.7;
+          const r = 8.4 + Math.random() * 2.3;
+          bot.avatar.moveTo(Math.cos(a) * r, Math.sin(a) * r, 11.4);
+        }
       }
     }
 

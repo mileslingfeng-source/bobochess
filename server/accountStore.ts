@@ -571,7 +571,8 @@ export class AccountStore {
   }
 
   private todayDateStr(): string {
-    return new Date().toISOString().slice(0, 10);
+    // Use Asia/Shanghai (UTC+8) calendar date so daily sign-in & quests reset cleanly at 00:00 Beijing time!
+    return new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
   }
 
   private ensureAccountExtras(acc: AccountRecord): void {

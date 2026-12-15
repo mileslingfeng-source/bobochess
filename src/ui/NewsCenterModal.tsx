@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { GameIcon } from './GameVectorIcons';
 
 export interface NewsArticleDto {
   id: string;
@@ -64,13 +65,13 @@ export function NewsCenterModal({ open, onClose }: NewsCenterModalProps) {
       aria-label="星穹新闻资讯中心"
     >
       <div
-        className="sv-modal"
+        className="sv-modal is-news-center"
         style={{ width: 'min(1080px, 95vw)', height: 'min(720px, 88vh)' }}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="sv-header">
           <div className="sv-title-group">
-            <h2>📰 星穹新闻资讯中心</h2>
+            <h2 className="gv-heading"><GameIcon name="sparkles" size={18} color="#fde047" /> 星穹新闻资讯中心</h2>
             <div className="sv-filter-bar" style={{ marginBottom: 0 }}>
               {['全部', '公告', '版本', '活动', '攻略'].map((c) => (
                 <button

@@ -1053,7 +1053,7 @@ export function buildTftArena(scene: Scene, isMobile = false): ArenaBuildResult 
       boardArtMat.alpha = 1.0;
     } else {
       arenaWorldBg.layerMask = 0;
-      boardArtPlane.scaling.set(3.71, 1, 2.22); // Exact 16:9 unified 3D arena world (56.0 x 31.5)
+      boardArtPlane.scaling.set(5.3, 1, 3.45); // Oversized 16:9 unified 3D arena world (80m x 49m) — ZERO black edges even in High View!
       boardArtPlane.position.set(0, -0.02, 0.5);
       boardArtMat.opacityTexture = null;
       boardArtMat.transparencyMode = PBRMaterial.PBRMATERIAL_OPAQUE;

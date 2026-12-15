@@ -152,4 +152,25 @@ describe('Automated QA Regression Gate (Pre-Release Quality Assurance)', () => {
     const css = fs.readFileSync(path.resolve('src/styles.css'), 'utf8');
     expect(css).toContain('z-index: 1200 !important;');
   });
+
+  it('QA-08: Modal Isolation, 3-Tier Responsive Guard & Left-Rail Mutual Exclusion Gate', () => {
+    const css = fs.readFileSync(path.resolve('src/styles.css'), 'utf8');
+    const newsSrc = fs.readFileSync(path.resolve('src/ui/NewsCenterModal.tsx'), 'utf8');
+    const lobbyOverlaySrc = fs.readFileSync(path.resolve('src/ui/LobbyOverlay.tsx'), 'utf8');
+
+    // 1. News modal must be isolated from StarlightVault's .sv-tabs left-column grid
+    expect(newsSrc).toContain('sv-modal is-news-center');
+    expect(css).toContain('.sv-modal.is-news-center > .sv-body');
+    // 2. Left rail must enforce strict mutual exclusion on .is-tab-hidden
+    expect(css).toContain('.tft-left-rail .tft-item-forge.is-tab-hidden');
+    // 3. Compendium search input must stay fixed height (never flex-stretch)
+    expect(css).toContain('.mt-modal-card.mt-compendium-card .armory-search-input');
+    // 4. Ranked / Lobby modal uses unified circular close button (never custom text close button)
+    expect(lobbyOverlaySrc).not.toContain('返回棋盘 ✕');
+    expect(lobbyOverlaySrc).toContain('className="pc-close-btn"');
+    // 5. Compliance card icons stay centered (subtitle selector scoped to > div > span)
+    expect(css).toContain('.comp-card-head > div > span');
+    // 6. Auth portal uses horizontal top tabs
+    expect(css).toContain('.auth-portal-card > .auth-tabs');
+  });
 });

@@ -131,8 +131,17 @@ export const AugmentPickerModal = React.memo(function AugmentPickerModal({
             return (
               <div key={`${slot.id}_${idx}`} className="augment-col">
                 <button
+                  type="button"
                   className={`augment-card tier-${def.tier}`}
-                  onClick={() => onPick(idx)}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    onPick(idx);
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPick(idx);
+                  }}
                 >
                   <div className="augment-emblem-holder">
                     <AugmentEmblemSvg augmentId={def.id} tier={def.tier} size={82} />

@@ -103,7 +103,7 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     label: '1-2',
     title: '野怪热身 · 暗影斥候',
     kind: 'pve',
-    prepSeconds: 15,
+    prepSeconds: 18,
     combatSeconds: 30,
     overtimeSeconds: 10,
     transitionSeconds: 5,
@@ -119,7 +119,7 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     label: '1-3',
     title: '野怪热身 · 骷髅哨兵',
     kind: 'pve',
-    prepSeconds: 18,
+    prepSeconds: 22,
     combatSeconds: 30,
     overtimeSeconds: 10,
     transitionSeconds: 5,
@@ -136,7 +136,7 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     label: '1-4',
     title: '野怪热身 · 暗影精英队',
     kind: 'pve',
-    prepSeconds: 20,
+    prepSeconds: 26,
     combatSeconds: 35,
     overtimeSeconds: 10,
     transitionSeconds: 6,
@@ -148,13 +148,13 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     ],
   },
 
-  // === Stage 2: Official Duel Stage 1 (7 Rounds) ===
-  makePvpRound(3, 2, 1, 28),
-  makePvpRound(4, 2, 2, 25),
-  makePvpRound(5, 2, 3, 25),
+  // === Stage 2: Official Duel Stage 1 (7 Rounds — TFT Official Pacing: 2-1 Augment 48s, Std PvP 30s) ===
+  makePvpRound(3, 2, 1, 48),
+  makePvpRound(4, 2, 2, 30),
+  makePvpRound(5, 2, 3, 30),
   makeCarouselRound(6, 2, false),
-  makePvpRound(7, 2, 5, 25),
-  makePvpRound(8, 2, 6, 25),
+  makePvpRound(7, 2, 5, 30),
+  makePvpRound(8, 2, 6, 30),
   {
     index: 9,
     stageNumber: 2,
@@ -162,7 +162,7 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     label: '2-7',
     title: '强力首领 · 石甲虫巨像',
     kind: 'pve',
-    prepSeconds: 22,
+    prepSeconds: 28,
     combatSeconds: 35,
     overtimeSeconds: 10,
     transitionSeconds: 6,
@@ -181,13 +181,13 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     ],
   },
 
-  // === Stage 3: Official Duel Stage 2 (7 Rounds) ===
-  makePvpRound(10, 3, 1, 28),
-  makePvpRound(11, 3, 2, 26),
-  makePvpRound(12, 3, 3, 26),
+  // === Stage 3: Official Duel Stage 2 (7 Rounds — 3-2 Augment 44s, Std PvP 30s) ===
+  makePvpRound(10, 3, 1, 30),
+  makePvpRound(11, 3, 2, 44),
+  makePvpRound(12, 3, 3, 30),
   makeCarouselRound(13, 3, false),
-  makePvpRound(14, 3, 5, 26),
-  makePvpRound(15, 3, 6, 26),
+  makePvpRound(14, 3, 5, 30),
+  makePvpRound(15, 3, 6, 30),
   {
     index: 16,
     stageNumber: 3,
@@ -195,7 +195,7 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     label: '3-7',
     title: '强力首领 · 暗影噬魂狼王',
     kind: 'pve',
-    prepSeconds: 22,
+    prepSeconds: 28,
     combatSeconds: 35,
     overtimeSeconds: 10,
     transitionSeconds: 6,
@@ -217,13 +217,13 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     ],
   },
 
-  // === Stage 4: Official Duel Stage 3 (7 Rounds) ===
-  makePvpRound(17, 4, 1, 28),
-  makePvpRound(18, 4, 2, 26),
-  makePvpRound(19, 4, 3, 26),
+  // === Stage 4: Official Duel Stage 3 (7 Rounds — 4-2 Augment 45s, Std PvP 32s) ===
+  makePvpRound(17, 4, 1, 32),
+  makePvpRound(18, 4, 2, 45),
+  makePvpRound(19, 4, 3, 32),
   makeCarouselRound(20, 4, false),
-  makePvpRound(21, 4, 5, 26),
-  makePvpRound(22, 4, 6, 26),
+  makePvpRound(21, 4, 5, 32),
+  makePvpRound(22, 4, 6, 32),
   {
     index: 23,
     stageNumber: 4,
@@ -231,7 +231,7 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     label: '4-7',
     title: '强力首领 · 炽焰锋喙领主',
     kind: 'pve',
-    prepSeconds: 22,
+    prepSeconds: 30,
     combatSeconds: 35,
     overtimeSeconds: 10,
     transitionSeconds: 6,
@@ -253,13 +253,13 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     ],
   },
 
-  // === Stage 5: Finals Stage (7 Rounds) ===
-  makePvpRound(24, 5, 1, 28),
-  makePvpRound(25, 5, 2, 26),
-  makePvpRound(26, 5, 3, 26),
+  // === Stage 5: Finals Stage (7 Rounds — Late-Game High-APM PvP 35s) ===
+  makePvpRound(24, 5, 1, 35),
+  makePvpRound(25, 5, 2, 35),
+  makePvpRound(26, 5, 3, 35),
   makeCarouselRound(27, 5, true),
-  makePvpRound(28, 5, 5, 26),
-  makePvpRound(29, 5, 6, 26),
+  makePvpRound(28, 5, 5, 35),
+  makePvpRound(29, 5, 6, 35),
   {
     index: 30,
     stageNumber: 5,
@@ -267,7 +267,7 @@ export const STAGE_ROUNDS: StageRoundDef[] = [
     label: '5-7',
     title: '史诗首领 · 远古灭世巨龙',
     kind: 'pve',
-    prepSeconds: 24,
+    prepSeconds: 32,
     combatSeconds: 40,
     overtimeSeconds: 15,
     transitionSeconds: 6,
@@ -311,7 +311,7 @@ export function getStageRoundDef(roundIndex: number): StageRoundDef {
       label: `${stageNumber}-7`,
       title: '史诗首领 · 虚空纳什巨兽',
       kind: 'pve',
-      prepSeconds: 24,
+      prepSeconds: 32,
       combatSeconds: 40,
       overtimeSeconds: 15,
       transitionSeconds: 6,
@@ -333,7 +333,7 @@ export function getStageRoundDef(roundIndex: number): StageRoundDef {
       ],
     };
   }
-  return makePvpRound(roundIndex, stageNumber, subRound, 25);
+  return makePvpRound(roundIndex, stageNumber, subRound, 35);
 }
 
 /**

@@ -611,7 +611,7 @@ export const InMatchChatDrawer: React.FC<InMatchChatDrawerProps> = ({
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={tab === 'all' ? '向本局全部 8 名玩家发言…' : '给好友发送私聊消息…'}
+            placeholder={tab === 'all' ? '输入消息…' : '私聊好友…'}
             maxLength={120}
             disabled={tab === 'friends' && !selectedFriendId}
           />

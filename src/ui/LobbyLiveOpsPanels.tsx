@@ -271,12 +271,16 @@ export function LobbyChatDock({
   channel = 'lobby',
   title = '全服大厅聊天',
   inline = false,
+  liveFeed = false,
+  onChatSpeak,
 }: {
   channel?: string;
   title?: string;
   inline?: boolean;
+  liveFeed?: boolean;
+  onChatSpeak?: (msg: ChatMessageDto) => void;
 }) {
-  const [expanded, setExpanded] = useState(inline);
+  const [expanded, setExpanded] = useState(inline || liveFeed);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [emojiTab, setEmojiTab] = useState<'stickers' | 'emoji'>('stickers');
   const [messages, setMessages] = useState<ChatMessageDto[]>([]);
@@ -285,10 +289,14 @@ export function LobbyChatDock({
   const [sending, setSending] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
+  const seenMsgIdsRef = useRef<Set<string>>(new Set());
+  const seededChannelRef = useRef<string | null>(null);
+  const onChatSpeakRef = useRef(onChatSpeak);
+  onChatSpeakRef.current = onChatSpeak;
 
-  // Auto-close floating lobby chat drawer when clicking/tapping anywhere outside
+  // Auto-close floating lobby chat drawer when clicking/tapping anywhere outside (liveFeed stays open!)
   useEffect(() => {
-    if (inline || !expanded) return;
+    if (inline || liveFeed || !expanded) return;
     const onOutsidePointerDown = (e: PointerEvent) => {
       if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
         setExpanded(false);
@@ -303,7 +311,19 @@ export function LobbyChatDock({
     let active = true;
     const poll = async () => {
       const msgs = await onlineClient.fetchChatMessages(channel);
-      if (active) setMessages(msgs);
+      if (!active) return;
+      if (seededChannelRef.current !== channel) {
+        seededChannelRef.current = channel;
+        seenMsgIdsRef.current = new Set(msgs.map((m) => m.id));
+      } else if (onChatSpeakRef.current) {
+        for (const m of msgs) {
+          if (!seenMsgIdsRef.current.has(m.id)) {
+            seenMsgIdsRef.current.add(m.id);
+            onChatSpeakRef.current(m);
+          }
+        }
+      }
+      setMessages(msgs);
     };
     void poll();
     const timer = window.setInterval(() => void poll(), inline ? 2500 : expanded ? 3500 : 12000);
@@ -326,7 +346,9 @@ export function LobbyChatDock({
     setErr('');
     try {
       const msg = await onlineClient.sendChatMessage(text, channel);
+      seenMsgIdsRef.current.add(msg.id);
       setMessages((prev) => [...prev.slice(-49), msg]);
+      onChatSpeakRef.current?.(msg);
       if (!textOverride) setDraft('');
     } catch (e) {
       setErr((e as Error).message || '发送失败');
@@ -335,7 +357,7 @@ export function LobbyChatDock({
     }
   };
 
-  if (!inline && !expanded) {
+  if (!inline && !liveFeed && !expanded) {
     const latest = messages[messages.length - 1];
     return (
       <button
@@ -355,15 +377,17 @@ export function LobbyChatDock({
   }
 
   return (
-    <div ref={dockRef} className={`lobby-chat-drawer ${inline ? 'is-room-inline' : ''}`}>
-      <div className="lcd-head">
-        <span className="gv-inline"><GameIcon name="chat" size={14} color="#72e8ff" /> {title}</span>
-        {!inline && (
-          <button type="button" className="lcd-min-btn" onClick={() => setExpanded(false)}>
-            收起 ▾
-          </button>
-        )}
-      </div>
+    <div ref={dockRef} className={`lobby-chat-drawer ${inline ? 'is-room-inline' : ''} ${liveFeed ? 'is-live-feed' : ''}`}>
+      {!liveFeed && (
+        <div className="lcd-head">
+          <span className="gv-inline"><GameIcon name="chat" size={14} color="#72e8ff" /> {title}</span>
+          {!inline && (
+            <button type="button" className="lcd-min-btn" onClick={() => setExpanded(false)}>
+              收起 ▾
+            </button>
+          )}
+        </div>
+      )}
       <div className="lcd-messages" ref={listRef}>
         {messages.length === 0 ? (
           <div className="lcd-empty">暂无消息，发一条打个招呼吧！</div>
@@ -385,14 +409,23 @@ export function LobbyChatDock({
               className={emojiTab === 'stickers' ? 'active' : ''}
               onClick={() => setEmojiTab('stickers')}
             >
-              ✨ 动态表情包
+              动态表情
             </button>
             <button
               type="button"
               className={emojiTab === 'emoji' ? 'active' : ''}
               onClick={() => setEmojiTab('emoji')}
             >
-              😄 Emoji
+              Emoji
+            </button>
+            <button
+              type="button"
+              className="lcd-ep-close"
+              onClick={() => setEmojiOpen(false)}
+              title="关闭表情面板"
+              aria-label="关闭表情面板"
+            >
+              ✕
             </button>
           </div>
           {emojiTab === 'stickers' ? (
@@ -429,13 +462,15 @@ export function LobbyChatDock({
           )}
         </div>
       )}
-      <div className="lcd-emotes">
-        {QUICK_EMOTES.map((em) => (
-          <button key={em} type="button" onClick={() => void handleSend(em)} disabled={sending}>
-            {em}
-          </button>
-        ))}
-      </div>
+      {!liveFeed && (
+        <div className="lcd-emotes">
+          {QUICK_EMOTES.map((em) => (
+            <button key={em} type="button" onClick={() => void handleSend(em)} disabled={sending}>
+              {em}
+            </button>
+          ))}
+        </div>
+      )}
       {err && <div className="lcd-err">{err}</div>}
       <form
         className="lcd-form"
@@ -459,9 +494,11 @@ export function LobbyChatDock({
           placeholder="输入消息，回车发送…"
           maxLength={140}
         />
-        <button type="submit" disabled={sending || !draft.trim()}>
-          发送
-        </button>
+        {(!liveFeed || draft.trim().length > 0) && (
+          <button type="submit" disabled={sending || !draft.trim()}>
+            发送
+          </button>
+        )}
       </form>
     </div>
   );

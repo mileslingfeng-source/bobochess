@@ -280,6 +280,22 @@ export class CombatEngine {
 
   // === M1-M4 Full Scheduled TFT Match State ===
   private lobbyShowcaseActive = true;
+  private roomModeActive = false;
+  private roomSelfNextRoamAt = 0;
+  private roomSpeechBubbles = new Map<
+    string,
+    { el: HTMLDivElement; isSelf: boolean; accountId: string; expiresAt: number }
+  >();
+  private roomCompanionLegends = new Map<
+    string,
+    {
+      view: LittleLegendView;
+      species: LittleLegendSpeciesId;
+      nextRoamAt: number;
+      anchorX: number;
+      anchorZ: number;
+    }
+  >();
   private matchClockPaused = false;
   private pool: SharedChampionPool = new SharedChampionPool(BUYABLE_CHAMPIONS);
   private economy: PlayerEconomyState = { gold: 3, level: 1, xp: 0, streak: 0 };
@@ -359,6 +375,7 @@ export class CombatEngine {
   private scoutSimTargetId: string | null = null;
   private scoutSimRand: () => number = Math.random;
   private scoutSimAccum = 0;
+  private lastScoutHudEmitAt = 0;
   private lastScoutBoardSig = '';
   private scoutRefreshBusy = false;
   private scoutGeneration = 0;
@@ -817,6 +834,33 @@ export class CombatEngine {
         this.opponentLegendTagEl.style.opacity = '0';
       }
     }
+
+    // 3D Overhead Speech Bubbles above Little Legends in the Gathering Room (60 FPS smooth tracking!)
+    if (this.roomSpeechBubbles.size > 0) {
+      const nowMs = performance.now();
+      for (const [key, b] of this.roomSpeechBubbles.entries()) {
+        const remaining = b.expiresAt - nowMs;
+        if (!this.lobbyShowcaseActive || !this.roomModeActive || remaining <= 0) {
+          b.el.remove();
+          this.roomSpeechBubbles.delete(key);
+          continue;
+        }
+        const legend = b.isSelf ? this.littleLegend : this.roomCompanionLegends.get(b.accountId)?.view;
+        if (!legend) {
+          b.el.style.opacity = '0';
+          continue;
+        }
+        const wp = legend.getPosition().add(new Vector3(0, 2.45, 0));
+        const proj = this.projectToScreen(wp);
+        if (!proj.visible) {
+          b.el.style.opacity = '0';
+        } else {
+          const fade = remaining < 650 ? Math.max(0, remaining / 650) : 1;
+          b.el.style.opacity = fade.toFixed(2);
+          b.el.style.transform = `translate3d(${proj.x.toFixed(1)}px, ${proj.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        }
+      }
+    }
   }
 
   public async initUnits(): Promise<void> {
@@ -828,7 +872,163 @@ export class CombatEngine {
    * Lobby Showcase Mode: hides the combat chessboard completely and places the 3D Little Legend
    * on the dedicated floating Fantasy Starlight Sanctuary Pedestal in front of the Hextech Citadel!
    */
+  public clearRoomLegends(): void {
+    for (const comp of this.roomCompanionLegends.values()) {
+      comp.view.dispose();
+    }
+    this.roomCompanionLegends.clear();
+    for (const b of this.roomSpeechBubbles.values()) {
+      b.el.remove();
+    }
+    this.roomSpeechBubbles.clear();
+  }
+
+  public showRoomSpeechBubble(accountId: string, isSelf: boolean, rawText: string): void {
+    if (!this.lobbyShowcaseActive || !this.roomModeActive) return;
+    const host = this.canvas.parentElement;
+    if (!host) return;
+    // Map animated sticker tokens cleanly to readable Chinese text
+    const stickerMap: Record<string, string> = {
+      '[stk:fire]': '冲分吃鸡！',
+      '[stk:star]': '三星五费！',
+      '[stk:crown]': '房主快开！',
+      '[stk:luck]': '欧皇附体！',
+      '[stk:laugh]': '哈哈笑死！',
+      '[stk:gg]': '精彩对决！',
+      '[stk:bolt]': '准备好了！',
+      '[stk:boom]': '必吃鸡！',
+    };
+    const cleaned = (stickerMap[rawText.trim()] ?? rawText.trim()).slice(0, 32);
+    if (!cleaned) return;
+    const key = isSelf ? '__self__' : accountId;
+    const existing = this.roomSpeechBubbles.get(key);
+    if (existing) {
+      existing.el.textContent = cleaned;
+      existing.expiresAt = performance.now() + 4500;
+      existing.el.classList.remove('is-pop');
+      void existing.el.offsetWidth;
+      existing.el.classList.add('is-pop');
+      return;
+    }
+    const el = document.createElement('div');
+    el.className = `room-ll-speech-bubble is-pop ${isSelf ? 'is-self' : ''}`;
+    el.textContent = cleaned;
+    host.appendChild(el);
+    this.roomSpeechBubbles.set(key, {
+      el,
+      isSelf,
+      accountId,
+      expiresAt: performance.now() + 4500,
+    });
+  }
+
+  /**
+   * Strictly clamps any 3D position (x, z) inside the marble floor area of room_gathering_hall.jpg
+   * BELOW the wall/stairs baseboard line and strictly LEFT of the right chat overlay.
+   * Prevents Little Legends from ever stepping onto the stairs/walls or floating in mid-air!
+   */
+  private clampRoomFloorPoint(rawX: number, rawZ: number): [number, number] {
+    // Near foreground floor edge (bottom of screen)
+    const minZ = -4.2;
+    // Initial X clamp to keep within left column & strictly left of the right chat panel
+    const approxZ = Math.max(minZ, Math.min(3.4, rawZ));
+    const approxDepth = approxZ + 18.5;
+    const x = Math.max(-0.43 * approxDepth, Math.min(0.19 * approxDepth, rawX));
+
+    // Exact perspective baseboard horizon (wall-meets-floor line):
+    // - Center/left (x in [-5.5, -0.8]): stops right at the bottom of the marble steps (z <= +3.2)
+    // - Right wing (x > -0.8): right wooden wall angles closer toward camera, sloping zMax down to +0.15
+    // - Far-left pillar (x < -5.5): left column plinth nudges zMax down smoothly to +1.9
+    let maxZ = 3.2;
+    if (x > -0.8) {
+      maxZ = Math.max(-0.2, 3.2 - (x + 0.8) * 0.62);
+    } else if (x < -5.5) {
+      maxZ = Math.max(1.6, 3.2 - (-5.5 - x) * 0.34);
+    }
+    const z = Math.max(minZ, Math.min(maxZ, rawZ));
+    // Re-clamp X cleanly at the final clamped Z so corners never drift behind chat or off-screen
+    const finalDepth = z + 18.5;
+    const clampedX = Math.max(-0.43 * finalDepth, Math.min(0.19 * finalDepth, x));
+    return [clampedX, z];
+  }
+
+  public syncRoomLegends(
+    members: Array<{ id: string; species: LittleLegendSpeciesId; isSelf: boolean }>,
+    inRoom = false,
+  ): void {
+    const enteringRoom = inRoom && !this.roomModeActive;
+    const leavingRoom = !inRoom && this.roomModeActive;
+    this.roomModeActive = inRoom;
+    this.lobbySanctuary.setRoomMode(inRoom);
+    if (enteringRoom && this.lobbyShowcaseActive) {
+      // Align 3D camera to room_gathering_hall.jpg marble floor horizon (lower 38% of screen, true 3D depth!)
+      this.camera.radius = 18.0;
+      this.camera.target.set(0, 2.75, 0);
+      this.applyCameraOrbitConstraint();
+      // Place player's Little Legend on the foreground-left golden compass ring
+      this.littleLegend.teleportTo(-1.8, -0.6, Math.PI * 0.9);
+      this.roomSelfNextRoamAt = performance.now() + 2600 + Math.random() * 2400;
+    } else if (leavingRoom && this.lobbyShowcaseActive) {
+      // Restore exact Lobby Sanctuary pedestal camera & position
+      this.camera.radius = 20.4;
+      this.camera.target.set(0, 0.55, -1.6);
+      this.applyCameraOrbitConstraint();
+      this.littleLegend.teleportTo(0, -1.6, Math.PI);
+    }
+    const others = members.filter((m) => !m.isSelf);
+    const keepIds = new Set(others.map((m) => m.id));
+    for (const [id, comp] of this.roomCompanionLegends.entries()) {
+      if (!keepIds.has(id)) {
+        comp.view.dispose();
+        this.roomCompanionLegends.delete(id);
+      }
+    }
+    if (!this.lobbyShowcaseActive || others.length === 0) return;
+
+    // Perspective-aligned 3D marble floor gathering spots strictly inside baseboard & left of chat
+    const roomSpots: Array<[number, number]> = [
+      [-4.6, -1.8],
+      [1.0, -2.0],
+      [-6.2, 0.8],
+      [1.6, -0.2],
+      [-4.8, 2.5],
+      [-1.4, 2.7],
+      [-2.8, 1.0],
+    ];
+    const nowMs = performance.now();
+    others.forEach((m, idx) => {
+      const existing = this.roomCompanionLegends.get(m.id);
+      if (existing) {
+        if (existing.species !== m.species) {
+          existing.view.setSpecies(m.species);
+          existing.species = m.species;
+        }
+        return;
+      }
+      const [ax, az] = roomSpots[idx % roomSpots.length];
+      const view = new LittleLegendView(
+        this.scene,
+        this.arena.shadowGenerator,
+        `roomll_${m.id}_${idx}`,
+        m.species,
+        new Vector3(ax, 0.04, az),
+      );
+      view.root.scaling.setAll(0.95);
+      view.teleportTo(ax, az, Math.atan2(-1.8 - ax, -0.6 - az));
+      this.roomCompanionLegends.set(m.id, {
+        view,
+        species: m.species,
+        nextRoamAt: nowMs + 2400 + idx * 950 + Math.random() * 2800,
+        anchorX: ax,
+        anchorZ: az,
+      });
+    });
+  }
+
   public enterLobbyShowcase(): void {
+    this.clearRoomLegends();
+    this.roomModeActive = false;
+    this.lobbySanctuary.setRoomMode(false);
     this.sound.setBgmScene('lobby');
     this.loadGeneration++;
     this.lobbyShowcaseActive = true;
@@ -1761,7 +1961,9 @@ export class CombatEngine {
                 this.scoutVfx.spawnFrostImpact(targetPos, true);
               } else if (beh.includes('heal') || beh.includes('soraka') || beh.includes('sona') || beh.includes('lulu')) {
                 this.scoutVfx.spawnHealWave(casterPos);
-                s.hp = Math.min(s.maxHp, s.hp + Math.round(s.maxHp * 0.16));
+                const healAmt = Math.round(s.maxHp * 0.16);
+                s.hp = Math.min(s.maxHp, s.hp + healAmt);
+                s.healingDone += healAmt;
               } else if (beh.includes('shadow') || beh.includes('zed') || beh.includes('mark')) {
                 this.scoutVfx.spawnDeathMarkCross(targetPos);
                 this.scoutVfx.spawnShadowEffect(targetPos, true);
@@ -1787,6 +1989,9 @@ export class CombatEngine {
               if (od <= 2.4) {
                 const splash = Math.max(10, Math.round(dmg * 0.45));
                 other.state.hp = Math.max(0, other.state.hp - splash);
+                s.damageDealt += splash;
+                s.magicDamageDealt += splash;
+                other.state.damageTaken += splash;
                 if (!silent) {
                   other.hitFlashTimer = 0.1;
                   other.view.setHitFlash(true);
@@ -1795,6 +2000,7 @@ export class CombatEngine {
                 if (other.state.hp <= 0) {
                   other.state.alive = false;
                   other.deadTimer = 0;
+                  s.kills = (s.kills ?? 0) + 1;
                   other.view.setDeadVisual(true);
                 }
               }
@@ -1820,6 +2026,10 @@ export class CombatEngine {
           }
 
           target.state.hp = Math.max(0, target.state.hp - dmg);
+          s.damageDealt += dmg;
+          if (isSkillCast) s.magicDamageDealt += dmg;
+          else s.physDamageDealt += dmg;
+          target.state.damageTaken += dmg;
           target.state.mana = Math.min(target.state.maxMana, target.state.mana + Math.max(5, Math.round(dmg * 0.08)));
           if (!silent) {
             target.hitFlashTimer = 0.12;
@@ -1829,6 +2039,7 @@ export class CombatEngine {
           if (target.state.hp <= 0) {
             target.state.alive = false;
             target.deadTimer = 0;
+            s.kills = (s.kills ?? 0) + 1;
             this.sound.playUnitKill();
             target.view.setDeadVisual(true);
             target.view.playAnim('death', 1.0, true);
@@ -1842,6 +2053,13 @@ export class CombatEngine {
       slot.targetX = ent.state.worldX;
       slot.targetZ = ent.state.worldZ;
       slot.targetRotY = ent.state.rotationY;
+    }
+    if (!silent) {
+      const nowMs = performance.now();
+      if (nowMs - this.lastScoutHudEmitAt >= 260) {
+        this.lastScoutHudEmitAt = nowMs;
+        this.emitHudSnapshot();
+      }
     }
   }
 
@@ -2016,7 +2234,11 @@ export class CombatEngine {
    * Connects read-only to any active match, displays all 8 real-time battlefields, Little Legends,
    * HP ladder, stage timer & live synergies, and lets the spectator switch between all 8 players freely!
    */
-  public async startSpectateMatch(matchId: string, focusAccountId?: string | null): Promise<boolean> {
+  public async startSpectateMatch(
+    matchId: string,
+    focusAccountId?: string | null,
+    preserveMatchResult = false,
+  ): Promise<boolean> {
     this.stopOnlineMatchSync();
     this.stopSpectateLoop(true);
     this.cleanupCanonicalRedPvp();
@@ -2030,10 +2252,13 @@ export class CombatEngine {
     this.spectatorMode = true;
     this.spectateMatchId = matchId;
     this.battleMode = 'tftMatch';
+    this.clearRoomLegends();
     this.lobbyShowcaseActive = false;
     this.sound.setBgmScene('match');
     this.matchClockPaused = true;
-    this.matchResult = 'playing';
+    if (!preserveMatchResult) {
+      this.matchResult = 'playing';
+    }
     this.overtimeActive = false;
     this.roundBanner = null;
     this.serverWaitingOthersText = null;
@@ -2211,6 +2436,17 @@ export class CombatEngine {
   }
 
   /**
+   * Exits post-elimination spectating cleanly back to the Match Summary modal
+   * without resetting matchResult / finalPlacement or kicking to Lobby!
+   */
+  public exitPostEliminationSpectateToSummary(): void {
+    this.stopSpectateLoop(true);
+    this.spectatorMode = false;
+    this.scoutTargetId = null;
+    this.emitHudSnapshot();
+  }
+
+  /**
    * Lets an eliminated player stay in their live multiplayer match as a 3D spectator
    * watching the remaining alive players fight for 1st place (just like 星穹弈境 / 星穹弈境).
    */
@@ -2221,7 +2457,7 @@ export class CombatEngine {
       this.bots.find((b) => b.isRemoteHuman && b.alive)?.id ??
       this.bots.find((b) => b.alive)?.id ??
       null;
-    return this.startSpectateMatch(matchId, focusId);
+    return this.startSpectateMatch(matchId, focusId, true);
   }
 
   private resolveOpponentSpeciesId(oppId: string): LittleLegendSpeciesId {
@@ -3160,6 +3396,7 @@ export class CombatEngine {
     if (this.serverAuthoritativeClock) {
       this.speedMultiplier = 1;
     }
+    this.clearRoomLegends();
     this.lobbyShowcaseActive = false;
     this.sound.setBgmScene('match');
     this.matchClockPaused = pauseClockUntilReveal || this.serverAuthoritativeClock;
@@ -3228,6 +3465,7 @@ export class CombatEngine {
     this.doubleJoyMode = snap.mode === 'double_joy';
     this.battleMode = 'tftMatch';
     this.spectatorMode = false;
+    this.clearRoomLegends();
     this.lobbyShowcaseActive = false;
     this.sound.setBgmScene('match');
     this.lobbySanctuary.setVisible(false);
@@ -4050,6 +4288,7 @@ export class CombatEngine {
 
   public async rebuildBoardUnits(mode: BattleMode): Promise<void> {
     const gen = ++this.loadGeneration;
+    this.clearRoomLegends();
     this.lobbyShowcaseActive = false;
     this.sound.setBgmScene('match');
     this.battleMode = mode;
@@ -8342,7 +8581,7 @@ export class CombatEngine {
   }
 
   private getLockedCameraBeta(): number {
-    if (this.lobbyShowcaseActive) return 1.14;
+    if (this.lobbyShowcaseActive) return this.roomModeActive ? 1.38 : 1.14;
     if (this.carousel?.isActive()) return 0.78;
     // Higher top-down TFT Mobile pitch (0.56 rad ≈ 58° elevation) so back-row (row 7) & bench units NEVER visually overlap!
     return this.cameraPreset === 'low' ? 0.78 : 0.56;
@@ -8444,18 +8683,17 @@ export class CombatEngine {
   }
 
   private isPointerInSellZone(pointerY: number, pointerX = -1): boolean {
-    const isMobileTopShop =
-      typeof window !== 'undefined' &&
-      ((window.innerHeight <= 520 && window.innerWidth > window.innerHeight) ||
-        (window.innerWidth <= 960 && window.innerWidth > window.innerHeight));
-    if (isMobileTopShop) {
-      const w = this.canvas.clientWidth || window.innerWidth || 844;
-      const h = this.canvas.clientHeight || window.innerHeight || 390;
-      const inBottomLeft = pointerX >= 0 && pointerX <= w * 0.25 && pointerY >= h * 0.66;
-      const inBottomRight = pointerX >= 0 && pointerX >= w * 0.75 && pointerY >= h * 0.66;
-      return inBottomLeft || inBottomRight || pointerY <= 135;
-    }
-    return pointerY >= this.canvas.clientHeight - 155;
+    if (pointerX < 0 || pointerY < 0) return false;
+    const w = this.canvas.clientWidth || 844;
+    const h = this.canvas.clientHeight || 390;
+    // Strict Quarter-Circle Corner Fan Hit-Test (bottom-left AND bottom-right corners ONLY — matches TFT Mobile!)
+    const radius = Math.min(118, Math.max(86, Math.round(Math.min(w, h) * 0.28)));
+    const dy = h - pointerY;
+    if (dy < 0 || dy > radius) return false;
+    const inLeftFan = pointerX <= radius && pointerX * pointerX + dy * dy <= radius * radius;
+    const dxRight = w - pointerX;
+    const inRightFan = dxRight >= 0 && dxRight <= radius && dxRight * dxRight + dy * dy <= radius * radius;
+    return inLeftFan || inRightFan;
   }
 
   public setCameraPreset(preset: 'low' | 'high'): void {
@@ -8554,13 +8792,22 @@ export class CombatEngine {
     const hitZ = ray.origin.z + ray.direction.z * t;
     this.autoCollectOrbs = false;
     if (this.lobbyShowcaseActive) {
-      const dx = hitX;
-      const dz = hitZ - -1.6;
-      const d = Math.hypot(dx, dz);
-      const maxR = 2.55;
-      const tx = d > maxR ? (dx / d) * maxR : hitX;
-      const tz = d > maxR ? -1.6 + (dz / d) * maxR : hitZ;
-      this.littleLegend.moveTo(tx, tz, 6.0);
+      if (this.roomModeActive) {
+        // Room Mode: strictly clamp to marble floor below baseboard & left of right chat!
+        const [tx, tz] = this.clampRoomFloorPoint(hitX, hitZ);
+        this.littleLegend.moveTo(tx, tz, 18.0);
+        // Pause auto-roam briefly so the player stays in full manual control
+        this.roomSelfNextRoamAt = performance.now() + 9000;
+      } else {
+        // Lobby Mode: stay cleanly on the floating golden Sanctuary Pedestal
+        const dx = hitX;
+        const dz = hitZ - -1.6;
+        const d = Math.hypot(dx, dz);
+        const maxR = 2.55;
+        const tx = d > maxR ? (dx / d) * maxR : hitX;
+        const tz = d > maxR ? -1.6 + (dz / d) * maxR : hitZ;
+        this.littleLegend.moveTo(tx, tz, 6.0);
+      }
     } else {
       const tx = Math.max(-10.8, Math.min(10.8, hitX));
       const tz = Math.max(-10.4, Math.min(10.4, hitZ));
@@ -8819,9 +9066,14 @@ export class CombatEngine {
 
         if (this.draggingUnit) {
           const dragged = this.draggingUnit;
+          const totalDragDist = Math.hypot(
+            this.scene.pointerX - this.pointerDownScreenX,
+            this.scene.pointerY - this.pointerDownScreenY,
+          );
           const droppedInSellZone =
             this.battleMode === 'tftMatch' &&
-            (this.draggingOverSellZone || this.isPointerInSellZone(this.scene.pointerY, this.scene.pointerX));
+            totalDragDist >= 24 &&
+            this.isPointerInSellZone(this.scene.pointerY, this.scene.pointerX);
           this.draggingUnit = null;
           this.draggingOverSellZone = false;
           this.arena.highlightHex(null);
@@ -9049,15 +9301,21 @@ export class CombatEngine {
         const nx = cur.x + worldDx * step;
         const nz = cur.z + worldDz * step;
         if (this.lobbyShowcaseActive) {
-          const rx = nx;
-          const rz = nz - -1.6;
-          const d = Math.hypot(rx, rz);
-          const maxR = 2.55;
-          this.littleLegend.moveTo(
-            d > maxR ? (rx / d) * maxR : nx,
-            d > maxR ? -1.6 + (rz / d) * maxR : nz,
-            6.0,
-          );
+          if (this.roomModeActive) {
+            const [tx, tz] = this.clampRoomFloorPoint(nx, nz);
+            this.littleLegend.moveTo(tx, tz, 18.0);
+            this.roomSelfNextRoamAt = performance.now() + 9000;
+          } else {
+            const rx = nx;
+            const rz = nz - -1.6;
+            const d = Math.hypot(rx, rz);
+            const maxR = 2.55;
+            this.littleLegend.moveTo(
+              d > maxR ? (rx / d) * maxR : nx,
+              d > maxR ? -1.6 + (rz / d) * maxR : nz,
+              6.0,
+            );
+          }
         } else {
           this.littleLegend.moveTo(
             Math.max(-10.8, Math.min(10.8, nx)),
@@ -9072,6 +9330,29 @@ export class CombatEngine {
       }
     }
     this.littleLegend.update(rawDt);
+    if (this.lobbyShowcaseActive && this.roomModeActive) {
+      const nowMs = performance.now();
+      // Sample a random point strictly inside the marble floor below the wall/stairs baseboard!
+      const pickRoomFloorPoint = (): [number, number] => {
+        const rawZ = -3.8 + Math.random() * 6.9;
+        const approxDepth = rawZ + 18.5;
+        const rawX = (-0.40 + Math.random() * 0.57) * approxDepth;
+        return this.clampRoomFloorPoint(rawX, rawZ);
+      };
+      if (nowMs >= this.roomSelfNextRoamAt) {
+        this.roomSelfNextRoamAt = nowMs + 3800 + Math.random() * 4400;
+        const [tx, tz] = pickRoomFloorPoint();
+        this.littleLegend.moveTo(tx, tz, 16.0);
+      }
+      for (const comp of this.roomCompanionLegends.values()) {
+        comp.view.update(rawDt);
+        if (nowMs >= comp.nextRoamAt) {
+          comp.nextRoamAt = nowMs + 3600 + Math.random() * 4400;
+          const [tx, tz] = pickRoomFloorPoint();
+          comp.view.moveTo(tx, tz, 16.0);
+        }
+      }
+    }
     this.opponentLittleLegend.update(rawDt);
     // Rare, irregular, non-robotic Little Legend movement for Bot opponents (only during combat/scouting, NEVER in prep!):
     // Most bots stay calmly stationary; occasionally a random bot takes 1 organic step after a long unpredictable pause.

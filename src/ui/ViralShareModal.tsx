@@ -417,29 +417,28 @@ export const ViralShareModal: React.FC<ViralShareModalProps> = ({
           <div className="viral-head-title">
             <GameIcon name="sparkles" size={18} color="#ffd866" />
             <div>
-              <strong>邀新有礼 · 专属 9:16 高清裂变海报</strong>
-              <span>每成功邀请 1 位新玩家，双方立得星钻与星币，解锁限定拉新称号！</span>
+              <strong>邀新有礼</strong>
+              <span>邀好友同玩，双方立领星钻与星币</span>
             </div>
+          </div>
+          <div className="viral-tabs">
+            <button
+              type="button"
+              className={`viral-tab ${tab === 'poster' ? 'active' : ''}`}
+              onClick={() => setTab('poster')}
+            >
+              <GameIcon name="star" size={13} /> 专属海报
+            </button>
+            <button
+              type="button"
+              className={`viral-tab ${tab === 'rewards' ? 'active' : ''}`}
+              onClick={() => setTab('rewards')}
+            >
+              <GameIcon name="gift" size={13} /> 阶梯大奖 ({invitedCount})
+            </button>
           </div>
           <button type="button" className="viral-close-btn" onClick={onClose} aria-label="关闭">
             ×
-          </button>
-        </div>
-
-        <div className="viral-tabs">
-          <button
-            type="button"
-            className={`viral-tab ${tab === 'poster' ? 'active' : ''}`}
-            onClick={() => setTab('poster')}
-          >
-            <GameIcon name="star" size={13} /> 9:16 高清海报 &amp; 分享链接
-          </button>
-          <button
-            type="button"
-            className={`viral-tab ${tab === 'rewards' ? 'active' : ''}`}
-            onClick={() => setTab('rewards')}
-          >
-            <GameIcon name="gift" size={13} /> 拉新阶梯大奖 ({invitedCount} 人)
           </button>
         </div>
 
@@ -474,39 +473,41 @@ export const ViralShareModal: React.FC<ViralShareModalProps> = ({
 
               <div className="viral-reward-chips-2">
                 <div className="vrc-pill">
-                  <span>🎁 新人立领</span>
-                  <strong>+200 💎 / +800 🪙</strong>
+                  <span className="gv-inline"><GameIcon name="gift" size={12} color="#fbbf24" /> 新人礼</span>
+                  <strong className="gv-inline">
+                    +200 <GameIcon name="sparkles" size={11} color="#38bdf8" /> / +800 <GameIcon name="gold" size={11} color="#facc15" />
+                  </strong>
                 </div>
                 <div className="vrc-pill">
-                  <span>👑 每邀 1 人</span>
-                  <strong>+100 💎 / +400 🪙</strong>
+                  <span className="gv-inline"><GameIcon name="crown" size={12} color="#fde047" /> 每邀 1 人</span>
+                  <strong className="gv-inline">
+                    +100 <GameIcon name="sparkles" size={11} color="#38bdf8" /> / +400 <GameIcon name="gold" size={11} color="#facc15" />
+                  </strong>
                 </div>
               </div>
 
-              <div className="viral-action-stack">
+              <div className="viral-action-bar-v2">
                 <button type="button" className="viral-btn-primary" onClick={() => void handleCopyLink()}>
-                  <GameIcon name="copy" size={14} /> 复制邀请文案 + 链接
+                  <GameIcon name="copy" size={13} /> 复制链接
                 </button>
-                <div className="viral-action-row2">
-                  <button
-                    type="button"
-                    className="viral-btn-secondary"
-                    disabled={!posterUrl}
-                    onClick={handleDownloadPoster}
-                  >
-                    <GameIcon name="download" size={14} /> 保存海报
-                  </button>
-                  <button type="button" className="viral-btn-ghost" onClick={() => void handleNativeShare()}>
-                    <GameIcon name="share" size={14} /> 系统分享
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="viral-btn-secondary"
+                  disabled={!posterUrl}
+                  onClick={handleDownloadPoster}
+                >
+                  <GameIcon name="download" size={13} /> 保存海报
+                </button>
+                <button type="button" className="viral-btn-ghost" onClick={() => void handleNativeShare()}>
+                  <GameIcon name="share" size={13} /> 分享
+                </button>
               </div>
 
               <div className="viral-inline-milestones">
                 <div className="vim-head">
-                  <span>🏆 阶梯大奖</span>
+                  <span className="gv-inline"><GameIcon name="trophy" size={12} color="#fde047" /> 阶梯大奖</span>
                   <button type="button" className="vim-link" onClick={() => setTab('rewards')}>
-                    查看 →
+                    查看全部 →
                   </button>
                 </div>
                 <div className="vim-grid">

@@ -34,13 +34,43 @@
     <title>BoboChess · 星穹弈境 — 3D 策略自走棋</title>
     <script>
       (function () {
-        function syncForcedLandscape() {
-          var isMobPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 920;
+        var lastW = 0;
+        var lastH = 0;
+        function syncForcedLandscape(dispatchResize) {
+          var vv = window.visualViewport;
+          var w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, vv ? Math.round(vv.width) : 0);
+          var h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, vv ? Math.round(vv.height) : 0);
+          var isMobPortrait = h > w && w <= 920;
           document.documentElement.classList.toggle('force-landscape-rot', isMobPortrait);
+          document.documentElement.style.setProperty('--app-vw', w + 'px');
+          document.documentElement.style.setProperty('--app-vh', h + 'px');
+          if (dispatchResize && (w !== lastW || h !== lastH)) {
+            lastW = w;
+            lastH = h;
+            window.scrollTo(0, 0);
+            window.dispatchEvent(new Event('resize'));
+          } else {
+            lastW = w;
+            lastH = h;
+          }
         }
-        syncForcedLandscape();
-        window.addEventListener('resize', syncForcedLandscape);
-        window.addEventListener('orientationchange', syncForcedLandscape);
+        syncForcedLandscape(false);
+        window.addEventListener('resize', function () { syncForcedLandscape(false); });
+        window.addEventListener('orientationchange', function () {
+          setTimeout(function () { syncForcedLandscape(true); }, 120);
+          setTimeout(function () { syncForcedLandscape(true); }, 420);
+        });
+        window.addEventListener('pageshow', function () { syncForcedLandscape(true); });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) setTimeout(function () { syncForcedLandscape(true); }, 100);
+        });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', function () { syncForcedLandscape(true); });
+        }
+        // iOS Safari PWA cold-start settle pulses (eliminates initial bottom gap without rotating!)
+        setTimeout(function () { syncForcedLandscape(true); }, 120);
+        setTimeout(function () { syncForcedLandscape(true); }, 450);
+        setTimeout(function () { syncForcedLandscape(true); }, 1000);
       })();
     </script>
   </head>

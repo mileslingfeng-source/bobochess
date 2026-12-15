@@ -9,6 +9,8 @@ import {
 import { computeCareerStats, eloToRank } from '../shared/core/rankSystem';
 import { warmLoadingCardsAndHudIcons } from '../services/assetPreloader';
 import { getPlayerAvatar } from '../shared/data/avatars';
+import { COMMUNITY_LINKS } from '../shared/data/communityLinks';
+import { LobbyComplianceModal, TelegramPlaneSvg, type ComplianceTabId } from './LobbyComplianceModal';
 import { getCachedLittleLegendPortrait } from '../game/LittleLegendPreview3D';
 import {
   LITTLE_LEGEND_MAP,
@@ -72,6 +74,11 @@ interface LobbyFlowOverlayProps {
   account: PlayerAccount;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  onSyncRoomLegends?: (
+    members: Array<{ id: string; species: LittleLegendSpeciesId; isSelf: boolean }>,
+    inRoom: boolean,
+  ) => void;
+  onRoomChatSpeak?: (senderId: string, isSelf: boolean, text: string) => void;
   onAccountUpdated?: (acc: PlayerAccount) => void;
   onLiveOpsConfigUpdated?: (cfg: LiveOpsPublicConfig) => void;
   onOpenAccountModal: (initialTab?: 'account' | 'ranked' | 'rooms') => void;
@@ -139,6 +146,8 @@ export function LobbyFlowOverlay({
   account,
   isFullscreen,
   onToggleFullscreen,
+  onSyncRoomLegends,
+  onRoomChatSpeak,
   onAccountUpdated,
   onLiveOpsConfigUpdated,
   onOpenAccountModal,
@@ -174,6 +183,11 @@ export function LobbyFlowOverlay({
   const [newsOpen, setNewsOpen] = useState(false);
   const [viralShareOpen, setViralShareOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [complianceModalTab, setComplianceModalTab] = useState<ComplianceTabId | null>(null);
+  const modeGuardUntilRef = useRef(0);
+  const modeUpdateSeqRef = useRef(0);
+  const ticketGuardUntilRef = useRef(0);
+  const cancelledTicketsRef = useRef<Set<string>>(new Set());
 
   // Close Lobby "More" dropdown automatically when clicking anywhere outside
   useEffect(() => {
@@ -239,8 +253,30 @@ export function LobbyFlowOverlay({
   const [joinCode, setJoinCode] = useState('');
   const [pendingJoinRoomId, setPendingJoinRoomId] = useState<string | null>(null);
   const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [roomMode, setRoomMode] = useState<'ranked' | 'double_joy'>('ranked');
-  const [selectedQueueMode, setSelectedQueueMode] = useState<'normal' | 'ranked' | 'double_joy'>('ranked');
+  const [roomMode, setRoomMode] = useState<'normal' | 'ranked' | 'double_joy'>(() => {
+    try {
+      const saved = localStorage.getItem('bobochess_last_mode_v1');
+      if (saved === 'normal' || saved === 'ranked' || saved === 'double_joy') return saved;
+    } catch {}
+    return 'ranked';
+  });
+  const [selectedQueueMode, setSelectedQueueMode] = useState<'normal' | 'ranked' | 'double_joy'>(() => {
+    try {
+      const saved = localStorage.getItem('bobochess_last_mode_v1');
+      if (saved === 'normal' || saved === 'ranked' || saved === 'double_joy') return saved;
+    } catch {}
+    return 'ranked';
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('bobochess_last_mode_v1', selectedQueueMode);
+    } catch {}
+  }, [selectedQueueMode]);
+  useEffect(() => {
+    try {
+      localStorage.setItem('bobochess_last_mode_v1', roomMode);
+    } catch {}
+  }, [roomMode]);
   const [roomNotice, setRoomNotice] = useState('');
   const [selectedBotDiff, setSelectedBotDiff] = useState<BotDifficulty>('novice');
 
@@ -250,6 +286,27 @@ export function LobbyFlowOverlay({
   const [roomActiveMatchId, setRoomActiveMatchId] = useState<string | null>(null);
   const [roomActionBusy, setRoomActionBusy] = useState(false);
   const [startCountdown, setStartCountdown] = useState<number | null>(null);
+  const [aiDropdownOpen, setAiDropdownOpen] = useState(false);
+
+  // Sync real 3D Little Legends onto the Babylon.js Starlight Sanctuary whenever in Room!
+  useEffect(() => {
+    if (screen !== 'room') {
+      setAiDropdownOpen(false);
+      onSyncRoomLegends?.([], false);
+      return;
+    }
+    const members = seats
+      .map((seat, idx) => ({ seat, idx }))
+      .filter((entry): entry is { seat: RoomSeatSpec; idx: number } => Boolean(entry.seat))
+      .map(({ seat, idx }) => {
+        const isSelf = seat.accountId === (account.id || 'local_human');
+        const species: LittleLegendSpeciesId = isSelf
+          ? (selectedLittleLegendId || (account.littleLegendId as LittleLegendSpeciesId) || 'yuntuan')
+          : (LITTLE_LEGEND_SPECIES[(idx * 3 + 1) % LITTLE_LEGEND_SPECIES.length]?.id ?? 'yuntuan');
+        return { id: seat.id, species, isSelf };
+      });
+    onSyncRoomLegends?.(members, true);
+  }, [screen, seats, account.id, account.littleLegendId, selectedLittleLegendId, onSyncRoomLegends]);
   const activeOnlineMatchIdRef = useRef<string | null>(null);
   const roomTriggeredMatchRef = useRef<string | null>(null);
   const dismissedMatchIdsRef = useRef<Set<string>>(new Set());
@@ -503,8 +560,11 @@ export function LobbyFlowOverlay({
     (room: AuthoritativeRoomDto) => {
       const liveMyId = onlineClient.account?.id || account.id;
       setRoomCode(room.roomCode);
-      setRoomMode(room.mode === 'double_joy' ? 'double_joy' : 'ranked');
-      doubleJoyNextMatchRef.current = room.mode === 'double_joy';
+      if (Date.now() >= modeGuardUntilRef.current) {
+        const srvMode = room.mode === 'double_joy' ? 'double_joy' : room.mode === 'normal' ? 'normal' : 'ranked';
+        setRoomMode(srvMode);
+        doubleJoyNextMatchRef.current = srvMode === 'double_joy';
+      }
       setRoomName((prev) => (document.activeElement?.classList.contains('chamber-name-input') ? prev : room.roomName));
       setSelectedBotDiff(room.selectedBotDifficulty);
       setAuthoritativeHostId(room.hostAccountId);
@@ -551,10 +611,10 @@ export function LobbyFlowOverlay({
       seatsRef.current = mappedSeats;
       setSeats(mappedSeats);
 
-      // Sync party matchmaking ticket across all joined real players!
-      if (room.partyTicketId) {
+      // Sync party matchmaking ticket across all joined real players (ignoring already-cancelled stale tickets!)
+      if (room.partyTicketId && !cancelledTicketsRef.current.has(room.partyTicketId)) {
         setActiveTicketId((prev) => (prev === room.partyTicketId ? prev : room.partyTicketId));
-      } else if (room.status === 'waiting') {
+      } else if (room.status === 'waiting' && Date.now() >= ticketGuardUntilRef.current) {
         setActiveTicketId((prev) => (prev ? null : prev));
         setQueueStatus((prev) => (prev ? null : prev));
       }
@@ -615,9 +675,17 @@ export function LobbyFlowOverlay({
           setRoomNotice(st.proposalNotice.text);
         }
         if (st.status === 'cancelled') {
+          cancelledTicketsRef.current.add(activeTicketId);
+          ticketGuardUntilRef.current = 0;
           setActiveTicketId(null);
           setQueueStatus(null);
+          if (roomCode && isLocalHost) {
+            void onlineClient.updateMultiplayerRoomSettings(roomCode, { partyTicketId: '' }).catch(() => {});
+          }
           setRoomNotice('匹配已取消或有人未接受对局');
+          window.setTimeout(() => {
+            setRoomNotice((cur) => (cur === '匹配已取消或有人未接受对局' ? '' : cur));
+          }, 3200);
         } else if (st.status === 'matched' && st.matched) {
           enterLoadingWithRoster(st.matched.roster, st.matched.gameRoomId, st.matched.mode);
         }
@@ -1002,7 +1070,7 @@ export function LobbyFlowOverlay({
     [humanSeats],
   );
   const allHumansReady = useMemo(
-    () => humanSeats.length > 0 && humanSeats.every((s) => s.ready),
+    () => humanSeats.length > 0 && humanSeats.every((s) => s.isHost || s.ready),
     [humanSeats],
   );
   const allReady = useMemo(
@@ -1139,7 +1207,12 @@ export function LobbyFlowOverlay({
       setRoomNotice('仍有真人玩家未点击「准备」，全员就绪后即可开局');
       return;
     }
-    if (roomActionBusy) return;
+    if (roomActionBusy || queueBusy || activeTicketId) return;
+    // Pro Game Rule: If room has < 8 real players and NO AI bots added, enter real 8-player matchmaking queue (with Ready-Check confirmation)!
+    if (filledCount < 8 && botSeatsCount === 0) {
+      await handleStartPartyMatchmaking();
+      return;
+    }
     setRoomActionBusy(true);
     setRoomNotice('');
     try {
@@ -1151,6 +1224,53 @@ export function LobbyFlowOverlay({
       setRoomNotice(e.message);
     } finally {
       setRoomActionBusy(false);
+    }
+  };
+
+  // Auto-close room AI dropdown whenever clicking/tapping anywhere outside (including 3D canvas!)
+  useEffect(() => {
+    if (!aiDropdownOpen) return;
+    const onOutsidePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || !target.closest('.cv2-ai-dropdown-wrap')) {
+        setAiDropdownOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutsidePointerDown, true);
+    return () => document.removeEventListener('pointerdown', onOutsidePointerDown, true);
+  }, [aiDropdownOpen]);
+
+  const handleChangeRoomMode = (nextMode: 'normal' | 'ranked' | 'double_joy') => {
+    if (!isLocalHost || roomActionBusy || roomMode === nextMode) return;
+    if (nextMode === 'ranked' && botSeatsCount > 0) {
+      setRoomNotice('房间含 AI 机器人时不支持排位赛，请先移出 AI');
+      window.setTimeout(() => {
+        setRoomNotice((cur) => (cur.includes('不支持排位赛') ? '' : cur));
+      }, 2800);
+      return;
+    }
+    modeGuardUntilRef.current = Date.now() + 2600;
+    const seq = ++modeUpdateSeqRef.current;
+    setRoomMode(nextMode);
+    setSelectedQueueMode(nextMode);
+    doubleJoyNextMatchRef.current = nextMode === 'double_joy';
+    try {
+      window.localStorage.setItem('bobochess_last_mode_v1', nextMode);
+    } catch {
+      // ignore
+    }
+    if (roomCode) {
+      void onlineClient
+        .updateMultiplayerRoomSettings(roomCode, { mode: nextMode })
+        .then((updatedRoom) => {
+          if (seq === modeUpdateSeqRef.current) {
+            modeGuardUntilRef.current = 0;
+            applyAuthoritativeRoom(updatedRoom);
+          }
+        })
+        .catch(() => {
+          if (seq === modeUpdateSeqRef.current) modeGuardUntilRef.current = 0;
+        });
     }
   };
 
@@ -1206,6 +1326,10 @@ export function LobbyFlowOverlay({
       setRoomNotice('仅房主可发起全服组队匹配');
       return;
     }
+    if (!allReady) {
+      setRoomNotice('请等待全员准备后再开始匹配');
+      return;
+    }
     if (botSeatsCount > 0 && filledCount < 8) {
       setRoomNotice('全服组队匹配仅限真人队伍（1~7人），若需带机器人请直接点「开始对局」或「一键补齐 AI」');
       return;
@@ -1221,6 +1345,7 @@ export function LobbyFlowOverlay({
         avatarId: s.avatarId || account.avatarId || 'av_ahri',
       }));
       doubleJoyNextMatchRef.current = roomMode === 'double_joy';
+      ticketGuardUntilRef.current = Date.now() + 4500;
       const status = await onlineClient.enqueueMatchmaking(roomMode, partyMembers, roomCode || undefined);
       setActiveTicketId(status.ticketId);
       setQueueStatus(status);
@@ -1248,6 +1373,7 @@ export function LobbyFlowOverlay({
         await onlineClient.updateMultiplayerRoomSettings(roomCode, { partyTicketId: '' }).catch(() => {});
       }
     }
+    ticketGuardUntilRef.current = 0;
     setActiveTicketId(null);
     setQueueStatus(null);
   };
@@ -1340,10 +1466,10 @@ export function LobbyFlowOverlay({
       const rc = queueStatus.readyCheck;
       const modeTitle =
         queueStatus.mode === 'double_joy'
-          ? '🎉 双倍快乐对局已找到！'
+          ? '双倍快乐'
           : queueStatus.mode === 'normal'
-            ? '⚔️ 匹配对局已找到！'
-            : '🏆 排位对局已找到！';
+            ? '经典匹配'
+            : '星穹排位';
       const modeSub =
         queueStatus.mode === 'double_joy'
           ? '双倍快乐模式（2合1升星 · 不计段位分），请在倒计时结束前确认进入'
@@ -1405,7 +1531,7 @@ export function LobbyFlowOverlay({
                   disabled={rc.hasAccepted || queueBusy}
                   onClick={() => void handleReadyCheckDecision(true)}
                 >
-                  {rc.hasAccepted ? '✦ 已就绪' : '⚔️ 接受对局'}
+                  {rc.hasAccepted ? '已就绪' : '接受对局'}
                 </button>
                 <button
                   type="button"
@@ -1560,24 +1686,26 @@ export function LobbyFlowOverlay({
 
         {/* Sleek Translucent Top Navigation Ribbon */}
         <header className="fl-top-bar">
-          <a
-            className="fl-brand"
-            href="/official"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}
-            title="点击访问《金卜卜 · 星穹弈境》官方网站"
-          >
-            <GoldenSpatulaLogoSvg size={40} />
-            <div className="fl-brand-copy">
-              <div className="fl-brand-name">金卜卜 · 星穹弈境</div>
-              <div className="fl-brand-season">
-                {liveOpsConfig?.seasonTitle
-                  ? `${liveOpsConfig.seasonTitle} · ${liveOpsConfig.patchVersion}`
-                  : 'JINBUBU · STARLIGHT CONVERGENCE'}
+          <div className="fl-brand-wrap">
+            <a
+              className="fl-brand"
+              href="/official"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}
+              title="点击访问《金卜卜 · 星穹弈境》官方网站"
+            >
+              <GoldenSpatulaLogoSvg size={40} />
+              <div className="fl-brand-copy">
+                <div className="fl-brand-name">金卜卜 · 星穹弈境</div>
+                <div className="fl-brand-season">
+                  {liveOpsConfig?.seasonTitle
+                    ? `${liveOpsConfig.seasonTitle} · ${liveOpsConfig.patchVersion}`
+                    : 'JINBUBU · STARLIGHT CONVERGENCE'}
+                </div>
               </div>
-            </div>
-          </a>
+            </a>
+          </div>
 
           <div className="fl-nav-right">
             <span
@@ -1664,6 +1792,29 @@ export function LobbyFlowOverlay({
                 })()}
               </span>
             </button>
+            {/* Official Telegram Community Direct Entry */}
+            <a
+              className="fl-icon-pill fl-tg-pill"
+              href={COMMUNITY_LINKS.telegramGroup}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="加入官方 Telegram 玩家大群（开黑交流 · 福利首发）"
+            >
+              <TelegramPlaneSvg size={15} color="#38bdf8" />
+              <span>官方群</span>
+            </a>
+            {/* Universal Video-Player Fullscreen Button directly in Lobby Top Bar */}
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                className="fl-icon-pill fl-fs-btn"
+                onClick={onToggleFullscreen}
+                title={isFullscreen ? '退出全屏' : '全屏'}
+                aria-label={isFullscreen ? '退出全屏' : '全屏'}
+              >
+                <GameIcon name={isFullscreen ? 'exitFullscreen' : 'fullscreen'} size={16} color="#e2f1ff" />
+              </button>
+            )}
             {/* Consolidated 'More' Menu so Top Bar stays crisp & uncluttered on Mobile / iPad / Desktop! */}
             <div className="fl-more-wrap">
               <button
@@ -1722,12 +1873,14 @@ export function LobbyFlowOverlay({
                       <span>装备配方</span>
                     </button>
                   )}
-                  {onToggleFullscreen && (
-                    <button type="button" onClick={onToggleFullscreen}>
-                      <GameIcon name={isFullscreen ? 'exitFullscreen' : 'fullscreen'} size={14} color="#72f2ff" />
-                      <span>{isFullscreen ? '退出全屏' : '全屏模式'}</span>
-                    </button>
-                  )}
+                  <button type="button" onClick={() => setComplianceModalTab('contact')}>
+                    <TelegramPlaneSvg size={14} color="#38bdf8" />
+                    <span>联系客服</span>
+                  </button>
+                  <button type="button" onClick={() => setComplianceModalTab('about')}>
+                    <GameIcon name="shield" size={14} color="#4ade80" />
+                    <span>关于与合规</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -1841,67 +1994,9 @@ export function LobbyFlowOverlay({
           onClose={() => setSocialOpen(false)}
         />
 
-        {/* Bottom-Left Unified Non-Overlapping Column: Live Global Chat ABOVE Tactician Rank Card */}
-        <div className="fl-bottom-left-stack">
-          <LobbyChatDock channel="lobby" title="全服聊天" />
-
-          {/* Bottom-Left Sculpted Tactician Rank Medallion */}
-          <div
-            className="fl-bottom-left"
-            onClick={() => onOpenProfileModal('profile')}
-            title="点击进入个人中心"
-          >
-            <div className="fl-rank-ring-wrap">
-              <svg className="fl-lp-svg" viewBox="0 0 68 68">
-                <circle cx="34" cy="34" r="29" className="fl-lp-bg" />
-                <circle
-                  cx="34"
-                  cy="34"
-                  r="29"
-                  className="fl-lp-fg"
-                  style={{
-                    stroke: account.rank.color,
-                    strokeDasharray: `${lpCircum}`,
-                    strokeDashoffset: `${lpCircum * (1 - lpPct)}`,
-                  }}
-                />
-              </svg>
-              <div className="fl-rank-crest-inner">
-                <RankCrestSvg color={account.rank.color} size={42} />
-              </div>
-            </div>
-            <div className="fl-rank-details fl-rank-visual-stats">
-              <div className="fl-rank-head-row">
-                <span className="fl-rank-tier" style={{ color: account.rank.color }}>
-                  {account.rank.tierName} {account.rank.division}
-                </span>
-                <span className="fl-lp-badge">{account.rank.lp} LP</span>
-              </div>
-              {(() => {
-                const cs = computeCareerStats(account.gamesPlayed, account.wins, account.top4, account.history);
-                const winW = Math.min(100, Math.max(4, cs.winRatePct));
-                const top4W = Math.min(100, Math.max(4, cs.top4RatePct));
-                return (
-                  <div className="fl-visual-gauges">
-                    <div className="fl-gauge-row" title={`吃鸡 ${account.wins} 场 · 胜率 ${cs.winRatePct}%`}>
-                      <span className="fl-gauge-ic is-gold">👑</span>
-                      <div className="fl-gauge-track">
-                        <span className="fl-gauge-fill is-gold" style={{ width: `${winW}%` }} />
-                      </div>
-                      <b className="fl-gauge-val is-gold">{cs.winRatePct}%</b>
-                    </div>
-                    <div className="fl-gauge-row" title={`前四 ${account.top4} / ${account.gamesPlayed} 场 · 前四率 ${cs.top4RatePct}%`}>
-                      <span className="fl-gauge-ic is-cyan">🏅</span>
-                      <div className="fl-gauge-track">
-                        <span className="fl-gauge-fill is-cyan" style={{ width: `${top4W}%` }} />
-                      </div>
-                      <b className="fl-gauge-val is-cyan">{cs.top4RatePct}%</b>
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
+        {/* Bottom-Left: WeChat/Douyin Live-Stream Style Always-Open Translucent Global Chat (Rank Card Removed) */}
+        <div className="fl-bottom-left-stack is-live-chat-only">
+          <LobbyChatDock channel="lobby" title="全服聊天" liveFeed />
         </div>
 
         {/* Bottom-Center Compact Equipped Little Legend Nameplate + Dedicated Collection Room Trigger */}
@@ -1921,14 +2016,14 @@ export function LobbyFlowOverlay({
                   {curBeast.name} <em style={{ color: '#ffd866', fontStyle: 'normal' }}>{'★'.repeat(curStar)}</em>
                 </strong>
                 <button
-                  className="fl-emote-btn"
+                  className="fl-emote-btn gv-inline"
                   onClick={onEmote}
                   title="触发当前小小英雄专属动作"
                 >
-                  ✨ {curBeast.emoteLabel}
+                  <GameIcon name="sparkles" size={12} color="#fde047" /> {curBeast.emoteLabel}
                 </button>
                 <button
-                  className="fl-emote-btn"
+                  className="fl-emote-btn gv-inline"
                   style={{
                     background: 'linear-gradient(135deg, rgba(250,204,21,0.28), rgba(56,189,248,0.24))',
                     borderColor: '#ffd866',
@@ -1941,7 +2036,7 @@ export function LobbyFlowOverlay({
                   }}
                   title="打开小小英雄藏品室更换外观、升星或开启召唤盲盒"
                 >
-                  🐾 更换小小英雄
+                  <GameIcon name="star" size={12} color="#ffd866" /> 更换小小英雄
                 </button>
               </div>
             </div>
@@ -2119,6 +2214,14 @@ export function LobbyFlowOverlay({
           {roomNotice && <div className="fl-lobby-notice">{roomNotice}</div>}
           {referralWelcomeToast && <div className="fl-lobby-notice">{referralWelcomeToast}</div>}
         </div>
+        <LobbyComplianceModal
+          open={complianceModalTab !== null}
+          tab={complianceModalTab ?? 'contact'}
+          seasonTitle={liveOpsConfig?.seasonTitle}
+          patchVersion={liveOpsConfig?.patchVersion}
+          onChangeTab={(nextTab) => setComplianceModalTab(nextTab)}
+          onClose={() => setComplianceModalTab(null)}
+        />
         <ViralShareModal
           open={viralShareOpen}
           onClose={() => setViralShareOpen(false)}
@@ -2129,79 +2232,46 @@ export function LobbyFlowOverlay({
     );
   }
 
-  // === SCREEN 2: GRAND ARCANE SUMMONING CHAMBER (8-SEAT ROOM + 4-TIER BOT + PARTY MATCHMAKING) ===
+  // === SCREEN 2: UNIFIED 3D STARLIGHT SANCTUARY ROOM (REAL 3D LITTLE LEGENDS + FLOATING TRANSLUCENT CHAT) ===
   if (screen === 'room') {
     const canPartyQueue = filledCount < 8 && botSeatsCount === 0 && !activeTicketId;
-    return (
-      <div className="fantasy-chamber-backdrop">
-        {renderMatchmakingOverlay()}
-        <div className="fantasy-chamber-panel">
-          {/* Chamber Top Header */}
-          <div className="chamber-header">
-            <div className="chamber-title-group">
-              <GoldenSpatulaLogoSvg size={38} />
-              <div>
-                <div className="chamber-title-row">
-                  <h2>{roomName}</h2>
-                  {roomCode && (
-                    <>
-                      <span className="chamber-code-pill" title="分享此房间号给好友即可组队加入">
-                        房号: {roomCode}
-                      </span>
-                      <button
-                        type="button"
-                        className="chamber-invite-friend-btn"
-                        onClick={() => {
-                          void refreshSocialState();
-                          setRoomInviteModalOpen(true);
-                        }}
-                        title="向好友列表中的好友发送实时房间邀请（对方可同意或拒绝）"
-                      >
-                        <GameIcon name="send" size={13} />
-                        <span>邀请好友入房</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="chamber-copy-invite-btn"
-                        onClick={() => {
-                          const url = buildCanonicalShareUrl({ roomCode });
-                          void copyTextReliably(url).then(() => {
-                            setInviteCopied(true);
-                            window.setTimeout(() => setInviteCopied(false), 2200);
-                          });
-                        }}
-                        title="复制直达房间邀请链接，发给微信/QQ好友点击即进房！"
-                      >
-                        <GameIcon name={inviteCopied ? 'check' : 'copy'} size={13} />
-                        <span>{inviteCopied ? '已复制链接' : '复制链接'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="chamber-copy-invite-btn"
-                        onClick={() => setViralShareOpen(true)}
-                        title="生成 9:16 带房间二维码的高清海报分享给微信/QQ好友"
-                      >
-                        <GameIcon name="share" size={13} />
-                        <span>海报邀人</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-                <div className="chamber-capacity-gems" title={`已入座 ${filledCount}/8`}>
-                  {Array.from({ length: 8 }, (_, idx) => (
-                    <span key={idx} className={`cap-gem ${seats[idx] ? 'filled' : ''}`} />
-                  ))}
-                  <span className="cap-label">
-                    {filledCount}/8（真人 {humanSeats.length} · AI {botSeatsCount}）
-                  </span>
-                </div>
-              </div>
-            </div>
+    const firstEmptySeatIdx = seats.findIndex((s) => !s);
+    const activeSeats = seats
+      .map((seat, idx) => ({ seat, idx }))
+      .filter((entry): entry is { seat: RoomSeatSpec; idx: number } => Boolean(entry.seat));
 
-            <div className="chamber-header-actions">
+    return (
+      <div
+        className="fantasy-chamber-backdrop cv2-backdrop is-live-3d-room"
+        onClick={(e) => {
+          if (aiDropdownOpen && !(e.target as HTMLElement).closest('.cv2-ai-dropdown-wrap')) {
+            setAiDropdownOpen(false);
+          }
+        }}
+      >
+        {renderMatchmakingOverlay()}
+        <div className="cv2-shell is-live-3d-shell">
+          {/* Minimal Icon-First Top Bar */}
+          <header className="cv2-topbar">
+            <div className="cv2-top-left">
+              <button
+                type="button"
+                className="cv2-icon-btn"
+                title="返回大厅"
+                aria-label="返回大厅"
+                onClick={() => {
+                  void handleCancelQueue();
+                  if (roomCode) void onlineClient.leaveMultiplayerRoom(roomCode);
+                  setRoomCode(null);
+                  onReturnToLobby();
+                }}
+              >
+                ←
+              </button>
               <input
-                className="chamber-name-input"
+                className="cv2-room-name-input"
                 value={roomName}
+                size={Math.max(8, Math.min(20, roomName.length + 2))}
                 readOnly={!isLocalHost}
                 onChange={(e) => setRoomName(e.target.value)}
                 onBlur={() => {
@@ -2214,307 +2284,234 @@ export function LobbyFlowOverlay({
                 }}
                 aria-label="房间名"
               />
-              {onToggleFullscreen && (
+              {roomCode && (
+                <div className="cv2-code-group">
+                  <span className="cv2-code-text">{roomCode}</span>
+                  <button
+                    type="button"
+                    className={`cv2-code-copy-btn ${inviteCopied ? 'copied' : ''}`}
+                    onClick={() => {
+                      void copyTextReliably(roomCode).then(() => {
+                        setInviteCopied(true);
+                        window.setTimeout(() => setInviteCopied(false), 1800);
+                      });
+                    }}
+                    title="复制房间号"
+                    aria-label="复制房间号"
+                  >
+                    <GameIcon name={inviteCopied ? 'check' : 'copy'} size={13} />
+                  </button>
+                </div>
+              )}
+              {roomCode && (
                 <button
-                  className="fl-icon-pill fl-fs-pill"
-                  onClick={onToggleFullscreen}
-                  title={isFullscreen ? '退出全屏' : '一键全屏沉浸游戏'}
+                  type="button"
+                  className="cv2-invite-btn"
+                  onClick={() => {
+                    void refreshSocialState();
+                    setRoomInviteModalOpen(true);
+                  }}
+                  title="邀请好友"
                 >
-                  <GameIcon name={isFullscreen ? 'exitFullscreen' : 'fullscreen'} size={13} color="#72f2ff" />
-                  <span>{isFullscreen ? '退出' : '全屏'}</span>
+                  <GameIcon name="send" size={13} />
+                  <span>邀请</span>
                 </button>
               )}
-              <button
-                className="fl-icon-pill"
-                onClick={() => {
-                  void handleCancelQueue();
-                  if (roomCode) void onlineClient.leaveMultiplayerRoom(roomCode);
-                  setRoomCode(null);
-                  onReturnToLobby();
-                }}
-              >
-                ← 返回大厅
-              </button>
             </div>
-          </div>
 
-          {/* Room Mode Toggle (Ranked vs Double Joy 2-to-Merge) + 4-Tier Bot Difficulty Bar */}
-          <div className="chamber-rules-pill">
-            {roomMode === 'double_joy' ? (
-              <span className="gv-inline">
-                <GameIcon name="party" size={14} color="#ff85d0" />
-                <b>双倍快乐规则</b>：2 张相同 1★ 即合 2★ · 4 张即合 3★ · 爽快追三星五费 · 支持好友组队与真人匹配
-              </span>
-            ) : (
-              <span className="gv-inline">
-                <GameIcon name="sword" size={14} color="#72e8ff" />
-                <b>常规排位规则</b>：经典 3 合 1 升星 · 公平散件袋防卡装 · 阶段递进选秀 · 8 人权威同步计分
-              </span>
-            )}
-          </div>
-          <div className="chamber-bot-tier-bar">
-            <span className="tier-bar-label gv-inline"><GameIcon name="gamepad" size={13} color="#8ce4ff" /> 模式：</span>
-            <div className="chamber-mode-toggle">
-              <button
-                type="button"
-                className={`cm-mode-btn ${roomMode === 'ranked' ? 'active' : ''}`}
-                disabled={!isLocalHost || roomActionBusy}
-                onClick={() => {
-                  setRoomMode('ranked');
-                  doubleJoyNextMatchRef.current = false;
-                  if (roomCode && isLocalHost) {
-                    void onlineClient
-                      .updateMultiplayerRoomSettings(roomCode, { mode: 'ranked' })
-                      .then(applyAuthoritativeRoom)
-                      .catch(() => {});
-                  }
-                }}
-              >
-                <GameIcon name="sword" size={12} /> 常规排位
-              </button>
-              <button
-                type="button"
-                className={`cm-mode-btn joy ${roomMode === 'double_joy' ? 'active' : ''}`}
-                disabled={!isLocalHost || roomActionBusy}
-                onClick={() => {
-                  setRoomMode('double_joy');
-                  doubleJoyNextMatchRef.current = true;
-                  if (roomCode && isLocalHost) {
-                    void onlineClient
-                      .updateMultiplayerRoomSettings(roomCode, { mode: 'double_joy' })
-                      .then(applyAuthoritativeRoom)
-                      .catch(() => {});
-                  }
-                }}
-                title="双倍快乐模式：仅需 2 张相同英雄即可合成升星（2张1★→2★，4张即3★）"
-              >
-                <GameIcon name="party" size={12} /> 双倍快乐(2合1)
-              </button>
-            </div>
-            <span className="tier-bar-label gv-inline" style={{ marginLeft: 8 }}><GameIcon name="bot" size={13} color="#a78bfa" /> AI 难度：</span>
-            <div className="tier-pill-group">
-              {BOT_DIFFICULTY_LIST.map((d) => (
+            <div className="cv2-top-right">
+              {/* Compact 3-Mode Segmented Pill: 匹配 / 排位 / 双倍 (Race-Free Sync!) */}
+              <div className="cv2-mode-seg">
                 <button
-                  key={d.id}
-                  className={`tier-diff-pill diff-${d.id} ${selectedBotDiff === d.id ? 'active' : ''}`}
-                  style={{ '--diff-color': d.badgeColor } as React.CSSProperties}
+                  type="button"
+                  className={roomMode === 'normal' ? 'active' : ''}
                   disabled={!isLocalHost || roomActionBusy}
-                  onClick={() => void handleApplyDifficultyToAllBots(d.id)}
-                  title={isLocalHost ? d.description : '仅房主可调整机器人难度'}
+                  onClick={() => handleChangeRoomMode('normal')}
                 >
-                  <span className="tier-dot" />
-                  <strong>{d.shortLabel}</strong>
+                  匹配
                 </button>
-              ))}
-            </div>
-            <span className="tier-bar-desc">{BOT_DIFFICULTY_MAP[selectedBotDiff].description}</span>
-          </div>
+                <button
+                  type="button"
+                  className={roomMode === 'ranked' ? 'active' : ''}
+                  disabled={!isLocalHost || roomActionBusy || botSeatsCount > 0}
+                  title={botSeatsCount > 0 ? '房间含 AI 机器人时不支持排位赛' : '星穹排位赛'}
+                  onClick={() => handleChangeRoomMode('ranked')}
+                >
+                  排位
+                </button>
+                <button
+                  type="button"
+                  className={`joy ${roomMode === 'double_joy' ? 'active' : ''}`}
+                  disabled={!isLocalHost || roomActionBusy}
+                  onClick={() => handleChangeRoomMode('double_joy')}
+                >
+                  双倍
+                </button>
+              </div>
 
-          {roomNotice && <div className="chamber-toast">{roomNotice}</div>}
-
-          {/* Left-Right Split Room Layout (matching pokemonAutoChess: Seats+Actions Left, Live Chat Right!) */}
-          <div className="chamber-split-body">
-            <div className="chamber-main-left">
-              {/* 2×4 Illustrated Summoner Portrait Cards */}
-              <div className="chamber-seat-grid">
-            {seats.map((seat, idx) => {
-              if (!seat) {
-                return (
+              {/* Single Compact AI Dropdown (Difficulty + Add AI + Fill AI) */}
+              {isLocalHost && (
+                <div className="cv2-ai-dropdown-wrap">
                   <button
-                    key={`empty_${idx}`}
-                    className="chamber-seat-card is-empty"
-                    disabled={!isLocalHost || roomActionBusy}
-                    onClick={() => void handleAddBotAtSeat(idx)}
+                    type="button"
+                    className={`cv2-ai-trigger ${aiDropdownOpen ? 'open' : ''}`}
+                    onClick={() => setAiDropdownOpen((v) => !v)}
+                    disabled={roomActionBusy}
+                    title="添加或调整 AI"
                   >
-                    <span className="seat-corner-idx">#{idx + 1}</span>
-                    <div className="summon-rune-wrap">
-                      <SummonPlusSvg size={42} />
-                    </div>
-                    <span className="summon-label">
-                      {isLocalHost
-                        ? `召唤 ${BOT_DIFFICULTY_MAP[selectedBotDiff].shortLabel} AI`
-                        : '等待玩家入座'}
-                    </span>
+                    <GameIcon name="bot" size={13} color={BOT_DIFFICULTY_MAP[selectedBotDiff].badgeColor} />
+                    <span>AI</span>
+                    <span className="cv2-caret">▾</span>
                   </button>
-                );
-              }
+                  {aiDropdownOpen && (
+                    <div className="cv2-ai-popover">
+                      <div className="cv2-ai-diff-row">
+                        {BOT_DIFFICULTY_LIST.map((d) => (
+                          <button
+                            key={d.id}
+                            type="button"
+                            className={`cv2-ai-diff-chip ${selectedBotDiff === d.id ? 'active' : ''}`}
+                            style={{ '--diff-color': d.badgeColor } as React.CSSProperties}
+                            onClick={() => void handleApplyDifficultyToAllBots(d.id)}
+                          >
+                            {d.shortLabel}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="cv2-ai-act-row">
+                        <button
+                          type="button"
+                          className="cv2-ai-act-btn"
+                          disabled={firstEmptySeatIdx < 0 || roomActionBusy || anyTeammateInMatch}
+                          onClick={() => {
+                            if (firstEmptySeatIdx >= 0) void handleAddBotAtSeat(firstEmptySeatIdx);
+                          }}
+                        >
+                          + 添加 AI
+                        </button>
+                        <button
+                          type="button"
+                          className="cv2-ai-act-btn primary"
+                          disabled={filledCount >= 8 || Boolean(activeTicketId) || roomActionBusy || anyTeammateInMatch}
+                          onClick={() => {
+                            setAiDropdownOpen(false);
+                            void handleFillAllBots();
+                          }}
+                        >
+                          补齐
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </header>
 
-              const rInfo = eloToRank(seat.elo);
-              const splash = seat.isHuman && seat.avatarId
-                ? getPlayerAvatar(seat.avatarId).imageUrl
-                : getSeatSplashUrl(idx, seat.id);
+          {roomNotice && <div className="cv2-toast">{roomNotice}</div>}
+
+          {/* Unified Full-Screen 3D Room Overlay: Pro Aligned Squad Card Left, Floating Chat Right, Centered CTA */}
+          <div className="cv2-roster-strip is-pro-squad">
+            <div className="cv2-squad-head">
+              <span className="cv2-squad-title">集结成员</span>
+              <span className="cv2-arena-count-pill">{filledCount}/8</span>
+            </div>
+            <div className="cv2-squad-grid">
+            {activeSeats.map(({ seat, idx }) => {
               const diffMeta = !seat.isHuman ? BOT_DIFFICULTY_MAP[seat.botDifficulty ?? 'novice'] : null;
-
+              const isSelf = seat.accountId === effectiveSelfId;
               return (
                 <div
                   key={seat.id}
-                  className={`chamber-seat-card is-filled ${seat.isHost ? 'is-host' : ''} ${seat.ready ? 'is-ready' : ''}`}
-                  style={{ '--seat-accent': seat.avatarColor } as React.CSSProperties}
+                  className={`cv2-roster-chip ${seat.ready ? 'is-ready' : ''} ${seat.isHost ? 'is-host' : ''}`}
                 >
-                  <img className="seat-splash-bg" src={splash} alt={seat.name} />
-                  <div className="seat-splash-vignette" />
-
-                  <div className="seat-card-top">
-                    <span className={`seat-role-pill ${seat.isHost ? 'host' : ''}`}>
-                      {seat.isHost ? (
-                        <><GameIcon name="crown" size={11} /> 房主</>
-                      ) : seat.isHuman ? (
-                        <><GameIcon name="user" size={11} /> {seat.accountId === account.id ? '队友 · 你' : '队友'}</>
-                      ) : (
-                        `#${idx + 1} AI`
-                      )}
-                    </span>
-                    <div className="seat-top-right">
-                      {diffMeta && (
-                        <button
-                          className={`seat-diff-badge diff-${diffMeta.id}`}
-                          style={{ borderColor: diffMeta.badgeColor, color: diffMeta.badgeColor }}
-                          disabled={!isLocalHost || roomActionBusy}
-                          onClick={() => void handleCycleBotDifficulty(idx)}
-                          title={isLocalHost ? '点击切换该机器人的强度等级（新手→大师→王者→地狱）' : '仅房主可切换 AI 难度'}
-                        >
-                          {diffMeta.shortLabel} {isLocalHost ? '↻' : ''}
-                        </button>
-                      )}
-                      {isLocalHost && !seat.isHost && (
-                        <button
-                          className="seat-kick-btn"
-                          onClick={() => void handleRemoveSeat(idx)}
-                          title="移出座位"
-                        >
-                          ✕
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="seat-card-bottom">
-                    <div className="seat-identity-row">
-                      <RankCrestSvg color={rInfo.color} size={28} />
-                      <div className="seat-name-stack">
-                        <div className="seat-player-name">{seat.name}</div>
-                        <div className="seat-player-tag">
-                          {rInfo.tierName} {rInfo.division} · {seat.styleTag}
-                        </div>
-                      </div>
-                    </div>
-                    {seat.isHuman && seat.inMatch && roomActiveMatchId ? (
-                      <div className="seat-inmatch-row">
-                        <div className="seat-ready-bar in-match">
-                          <GameIcon name="sword" size={11} /> 游戏中
-                          {seat.matchHp !== undefined && (
-                            <> · <GameIcon name="heart" size={10} color="#ff6b8b" />{seat.matchHp}</>
-                          )}
-                          {seat.matchStageLabel ? ` · ${seat.matchStageLabel}` : ''}
-                        </div>
-                        {onSpectateFriend && seat.accountId !== effectiveSelfId && (
-                          <button
-                            type="button"
-                            className="seat-spectate-btn"
-                            onClick={() =>
-                              onSpectateFriend(roomActiveMatchId, seat.accountId || seat.id, seat.name)
-                            }
-                            title={`进入 ${seat.name} 的实时 3D 战场观战`}
-                          >
-                            <GameIcon name="eye" size={11} /> 观战
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <div className={`seat-ready-bar ${seat.ready ? 'ready' : 'waiting'}`}>
-                        <GameIcon name={seat.ready ? 'check' : 'clock'} size={11} />
-                        <span>{seat.ready ? '已就绪' : '待准备'}</span>
-                      </div>
-                    )}
-                  </div>
+                  {seat.isHost && <GameIcon name="crown" size={11} color="#ffd866" />}
+                  {diffMeta && (
+                    <button
+                      type="button"
+                      className="cv2-roster-bot-dot"
+                      style={{ background: diffMeta.badgeColor }}
+                      disabled={!isLocalHost || roomActionBusy}
+                      onClick={() => void handleCycleBotDifficulty(idx)}
+                      title={isLocalHost ? `${diffMeta.shortLabel} AI（点击切换难度）` : `${diffMeta.shortLabel} AI`}
+                    />
+                  )}
+                  <span className="cv2-roster-name">{seat.name}</span>
+                  {!seat.isHost && seat.ready && !seat.inMatch && <GameIcon name="check" size={11} color="#4ade80" />}
+                  {seat.isHuman && seat.inMatch && roomActiveMatchId && onSpectateFriend && !isSelf && (
+                    <button
+                      type="button"
+                      className="cv2-roster-act"
+                      onClick={() => onSpectateFriend(roomActiveMatchId, seat.accountId || seat.id, seat.name)}
+                      title="观战"
+                    >
+                      <GameIcon name="eye" size={11} color="#7dd3fc" />
+                    </button>
+                  )}
+                  {isLocalHost && !seat.isHost && (
+                    <button
+                      type="button"
+                      className="cv2-roster-kick"
+                      onClick={() => void handleRemoveSeat(idx)}
+                      title="移出"
+                      aria-label="移出"
+                    >
+                      ×
+                    </button>
+                  )}
                 </div>
               );
             })}
-              </div>
-
-              {/* Chamber Bottom Action Dock (NEVER covered by chat!) */}
-              <div className="chamber-footer">
-            <div className="chamber-left-btns">
-              {isLocalHost ? (
-                <>
-                  <button
-                    className="chamber-bot-btn"
-                    onClick={() => void handleFillAllBots()}
-                    disabled={filledCount >= 8 || Boolean(activeTicketId) || roomActionBusy || anyTeammateInMatch}
-                  >
-                    <GameIcon name="bolt" size={13} color="#ffd866" />
-                    <span>
-                      一键补齐{BOT_DIFFICULTY_MAP[selectedBotDiff].shortLabel} AI{' '}
-                      {filledCount < 8 ? `(+${8 - filledCount})` : ''}
-                    </span>
-                  </button>
-                  {canPartyQueue && !anyTeammateInMatch && (
-                    <button
-                      className="chamber-party-mm-btn"
-                      disabled={queueBusy}
-                      onClick={() => void handleStartPartyMatchmaking()}
-                      title="不补机器人，直接以当前房间内所有真人玩家进入全服 8 人匹配队列"
-                    >
-                      <GameIcon name="globe" size={13} color="#72f2ff" />
-                      <span>全服组队匹配 ({humanSeats.length}人进队列)</span>
-                    </button>
-                  )}
-                </>
-              ) : (
-                <div className="chamber-guest-hint">
-                  {anyTeammateInMatch
-                    ? '房内仍有队友正在对局中 · 可点击队友卡片「观战」实时围观，待全员结束即可开下一局'
-                    : `已连线同房（真人 ${humanSeats.length} 人）· 请点击右侧「准备」，等待房主开启对局`}
-                </div>
-              )}
             </div>
+          </div>
 
-            <div className="chamber-start-group">
+          {/* Clean Minimal Bottom Action Bar: Host controls Start directly; Non-host toggles Ready */}
+          <div className="cv2-action-dock is-room-floating">
+            {!isLocalHost ? (
               <button
-                className={`chamber-ready-btn ${localReady ? 'is-ready' : ''}`}
+                type="button"
+                className={`cv2-btn-ready ${localReady ? 'is-ready' : ''}`}
                 disabled={roomActionBusy || anyTeammateInMatch}
                 onClick={() => void handleToggleHostReady()}
               >
                 <GameIcon name={anyTeammateInMatch ? 'clock' : localReady ? 'check' : 'sparkles'} size={13} />
-                <span>{anyTeammateInMatch ? '等待队友' : localReady ? '已准备' : '点击准备'}</span>
+                <span>{anyTeammateInMatch ? '等待' : localReady ? '已准备' : '准备'}</span>
               </button>
-              {isLocalHost && (
-                <button
-                  className={`chamber-launch-btn ${allReady ? 'is-armed' : ''}`}
-                  onClick={() => void handleHostStart()}
-                  disabled={!allReady || roomActionBusy}
-                  title={
-                    anyTeammateInMatch
-                      ? '房内仍有队友正在对局中，请等待其结束本局或点击观战'
-                      : filledCount < 8
-                        ? '全员真人就绪后直接开局（空位将自动补齐所选难度 AI）'
-                        : '全员就绪，立即开启 8 人同局对局！'
-                  }
-                >
-                  <span className="fl-play-sheen" />
-                  <PlaySwordsSvg size={18} />
-                  <span>
-                    {anyTeammateInMatch
-                      ? '队友游戏中…'
-                      : filledCount < 8
-                        ? `开始对局 (+${8 - filledCount}AI)`
-                        : '开始对局'}
-                  </span>
-                </button>
-              )}
-            </div>
+            ) : (
+              <button
+                type="button"
+                className={`cv2-btn-start ${allReady ? 'is-armed' : ''}`}
+                onClick={() => void handleHostStart()}
+                disabled={!allReady || roomActionBusy || queueBusy || Boolean(activeTicketId)}
+              >
+                <PlaySwordsSvg size={16} />
+                <span>
+                  {activeTicketId
+                    ? '匹配中…'
+                    : anyTeammateInMatch
+                      ? '游戏中'
+                      : !allReady
+                        ? '等待准备'
+                        : filledCount < 8 && botSeatsCount === 0
+                          ? '开始匹配'
+                          : '开始'}
+                </span>
+              </button>
+            )}
           </div>
-            </div>
 
-            {/* Right Dedicated Room Chat Column (pokemonAutoChess Side-by-Side Style) */}
-            <aside className="chamber-room-chat-right">
-              <LobbyChatDock
-                channel={roomCode ? `room_${roomCode}` : 'room_local'}
-                title={roomCode ? `房间聊天 · ${roomCode}` : '房间聊天'}
-                inline
-              />
-            </aside>
-          </div>
+          {/* Floating Translucent Room Chat Overlay on the Right */}
+          <aside className="cv2-chat-wrap is-floating-translucent">
+            <LobbyChatDock
+              channel={roomCode ? `room_${roomCode}` : 'room_local'}
+              title="房间聊天"
+              inline
+              onChatSpeak={(msg) => {
+                const isSelf = msg.accountId === effectiveSelfId || msg.accountId === account.id;
+                onRoomChatSpeak?.(msg.accountId, isSelf, msg.text);
+              }}
+            />
+          </aside>
         </div>
 
         {/* Room Friend Invite Picker + Friends/Contacts Modal + Incoming Invite Toast */}
@@ -2562,6 +2559,14 @@ export function LobbyFlowOverlay({
             </div>
           </div>
         )}
+        <LobbyComplianceModal
+          open={complianceModalTab !== null}
+          tab={complianceModalTab ?? 'contact'}
+          seasonTitle={liveOpsConfig?.seasonTitle}
+          patchVersion={liveOpsConfig?.patchVersion}
+          onChangeTab={(nextTab) => setComplianceModalTab(nextTab)}
+          onClose={() => setComplianceModalTab(null)}
+        />
         <ViralShareModal
           open={viralShareOpen}
           onClose={() => setViralShareOpen(false)}

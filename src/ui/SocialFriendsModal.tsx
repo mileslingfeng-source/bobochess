@@ -257,7 +257,7 @@ export function SocialFriendsModal({
             className={tab === 'friends' ? 'active' : ''}
             onClick={() => setTab('friends')}
           >
-            💬 好友与私聊 ({socialState.friends.length})
+            好友与私聊 ({socialState.friends.length})
             {socialState.totalUnreadDm > 0 && <em className="social-tab-dot">{socialState.totalUnreadDm}</em>}
           </button>
           <button
@@ -265,7 +265,7 @@ export function SocialFriendsModal({
             className={tab === 'requests' ? 'active' : ''}
             onClick={() => setTab('requests')}
           >
-            📩 申请与邀请
+            申请与邀请
             {totalPendingBadges > 0 && <em className="social-tab-dot">{totalPendingBadges}</em>}
           </button>
         </div>
@@ -669,6 +669,7 @@ export function RoomFriendInviteModal({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState('');
   const [linkCopied, setLinkCopied] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
 
   if (!open) return null;
 
@@ -687,52 +688,90 @@ export function RoomFriendInviteModal({
 
   return (
     <div className="mt-modal-backdrop" onClick={onClose} role="dialog" aria-label="邀请好友加入房间">
-      <div className="mt-modal-card social-invite-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="mt-modal-header">
-          <div>
-            <div className="mt-kicker">ROOM INVITATION · 邀请好友组队开黑</div>
-            <h2>📨 邀请好友加入「{roomName}」</h2>
+      <div className="sim-v2-card" onClick={(e) => e.stopPropagation()}>
+        <div className="sim-v2-header">
+          <div className="sim-v2-title-wrap">
+            <span className="sim-v2-crest" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="32" height="32">
+                <defs>
+                  <linearGradient id="simCrestGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fde047" />
+                    <stop offset="100%" stopColor="#d97706" />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  points="18,2 32,10 32,26 18,34 4,26 4,10"
+                  fill="rgba(250,204,21,0.14)"
+                  stroke="url(#simCrestGold)"
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="M11 18.5 L25 11.5 L20.5 25 L17.5 19.5 Z"
+                  fill="url(#simCrestGold)"
+                />
+              </svg>
+            </span>
+            <div>
+              <h2 className="sim-v2-title">邀请好友</h2>
+              <div className="sim-v2-sub">{roomName}</div>
+            </div>
           </div>
-          <button type="button" className="pc-close-btn" onClick={onClose}>
+          <button type="button" className="sim-v2-close" onClick={onClose} aria-label="关闭">
             ✕
           </button>
         </div>
 
-        <div className="sim-link-bar">
-          <span>
-            当前房号：<strong>{roomCode}</strong>
-          </span>
-          <button
-            type="button"
-            className="btn btn-secondary btn-xs"
-            onClick={() => {
-              const url = `${window.location.origin}/?join=${encodeURIComponent(roomCode)}`;
-              void navigator.clipboard?.writeText(url).catch(() => {});
-              setLinkCopied(true);
-              window.setTimeout(() => setLinkCopied(false), 2000);
-            }}
-          >
-            {linkCopied ? '✓ 已复制直达链接' : '📋 复制邀请链接'}
-          </button>
+        <div className="sim-v2-code-banner">
+          <div className="sim-v2-code-left">
+            <span className="sim-v2-code-label">房号</span>
+            <strong className="sim-v2-code-val">{roomCode}</strong>
+          </div>
+          <div className="sim-v2-code-actions">
+            <button
+              type="button"
+              className={`sim-v2-pill ${codeCopied ? 'ok' : ''}`}
+              onClick={() => {
+                void navigator.clipboard?.writeText(roomCode).catch(() => {});
+                setCodeCopied(true);
+                window.setTimeout(() => setCodeCopied(false), 1800);
+              }}
+            >
+              {codeCopied ? '已复制' : '复制房号'}
+            </button>
+            <button
+              type="button"
+              className={`sim-v2-pill gold ${linkCopied ? 'ok' : ''}`}
+              onClick={() => {
+                const url = `${window.location.origin}/?join=${encodeURIComponent(roomCode)}`;
+                void navigator.clipboard?.writeText(url).catch(() => {});
+                setLinkCopied(true);
+                window.setTimeout(() => setLinkCopied(false), 1800);
+              }}
+            >
+              {linkCopied ? '已复制链接' : '复制链接'}
+            </button>
+          </div>
         </div>
 
         {errMsg && <div className="lo-toast is-err">{errMsg}</div>}
 
-        <div className="sim-friend-list">
+        <div className="sim-v2-list">
           {friends.length === 0 ? (
-            <div className="social-empty-box">
-              <div className="social-empty-icon">👥</div>
-              <strong>好友列表暂无好友</strong>
-              <p>可在对局结算页点击对手右侧「+ 加好友」添加同局弈士一起开黑！</p>
+            <div className="sim-v2-empty">
+              <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+                <circle cx="24" cy="18" r="8" fill="none" stroke="#7dd3fc" strokeWidth="2.2" />
+                <path d="M10 38 C12 30, 36 30, 38 38" fill="none" stroke="#7dd3fc" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+              <strong>暂无好友</strong>
               <button
                 type="button"
-                className="btn btn-gold btn-xs"
+                className="sim-v2-pill gold"
                 onClick={() => {
                   onClose();
                   onOpenContacts();
                 }}
               >
-                📒 前往通讯录添加好友
+                添加好友
               </button>
             </div>
           ) : (
@@ -740,12 +779,12 @@ export function RoomFriendInviteModal({
               const av = getPlayerAvatar(f.avatarId);
               const sent = Boolean(invitedIds[f.id]);
               return (
-                <div key={f.id} className="social-row-card">
-                  <div className="sfi-avatar-wrap">
+                <div key={f.id} className="sim-v2-friend-card">
+                  <div className="sim-v2-av-wrap">
                     <img src={av.imageUrl} alt={f.displayName} style={{ borderColor: f.avatarColor }} />
                     <span className={`sfi-status-dot ${f.online ? 'on' : 'off'}`} />
                   </div>
-                  <div className="src-info">
+                  <div className="sim-v2-f-info">
                     <strong>{f.displayName}</strong>
                     <span style={{ color: f.rank.color }}>
                       {f.rank.tierName} {f.rank.division} · {f.online ? '在线' : '离线'}
@@ -753,11 +792,11 @@ export function RoomFriendInviteModal({
                   </div>
                   <button
                     type="button"
-                    className={`btn btn-xs ${sent ? 'btn-secondary' : 'btn-gold'}`}
+                    className={`sim-v2-invite-btn ${sent ? 'sent' : ''}`}
                     disabled={sent || busyId === f.id}
                     onClick={() => void handleInvite(f)}
                   >
-                    {sent ? '✓ 已发邀请' : busyId === f.id ? '发送中…' : '📨 邀请加入'}
+                    {sent ? '已邀请' : busyId === f.id ? '发送中' : '邀请'}
                   </button>
                 </div>
               );

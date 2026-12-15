@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ITEM_DEFINITIONS, type ItemId } from '../shared/data/items';
 import tftItemsAtlasUrl from '../assets/tft-items-atlas.webp';
 import { TFT_ITEM_ATLAS_COLS, TFT_ITEM_ATLAS_POS, TFT_ITEM_ATLAS_ROWS } from './tftItemAtlasMap';
+import { TraitVectorIcon } from './GameVectorIcons';
 
 /**
  * 100% Verified Official 《星穹弈境》 / Riot TFT Data Dragon 14.24.1 Item Artwork Mapping!
@@ -328,13 +329,14 @@ export function ItemIconArt({ itemId, size = 34, className = '' }: ItemIconArtPr
 
   const src = urls[urlIdx];
   const cat = def?.category ?? 'component';
-  // Bespoke Heraldic Gold-Rimmed Origin Emblem Medallion (12 Origin Emblems!)
+  // Bespoke Heraldic Gold-Rimmed Origin Emblem Medallion — uses exact same TraitVectorIcon as Trait Rail!
   if (cat === 'emblem') {
     const pal = EMBLEM_MEDALLION_PALETTE[itemId] ?? { bg1: '#4c1d95', bg2: '#c084fc', rim: '#fde047', glyph: '★' };
+    const traitId = def?.grantsTrait;
     return (
       <span
         className={`rpg-item-frame is-emblem ${className}`}
-        style={{ width: size, height: size }}
+        style={{ width: size, height: size, position: 'relative' }}
       >
         <svg viewBox="0 0 64 64" width={size - 2} height={size - 2} aria-hidden="true">
           <defs>
@@ -355,18 +357,23 @@ export function ItemIconArt({ itemId, size = 34, className = '' }: ItemIconArtPr
             stroke="rgba(255,255,255,0.42)"
             strokeWidth="1.4"
           />
-          <text
-            x="32"
-            y="41"
-            textAnchor="middle"
-            fontSize="26"
-            fontWeight="900"
-            fill="#ffffff"
-            style={{ filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.85))' }}
-          >
-            {pal.glyph}
-          </text>
         </svg>
+        {traitId ? (
+          <span
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#ffffff',
+              filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.88))',
+              pointerEvents: 'none',
+            }}
+          >
+            <TraitVectorIcon traitId={traitId} size={Math.max(12, Math.round(size * 0.54))} />
+          </span>
+        ) : null}
         {size >= 24 && <span className="item-tier-pip pip-emb">转</span>}
       </span>
     );
@@ -519,18 +526,31 @@ export function ItemReforgerIconArt({ size = 38 }: { size?: number }) {
  */
 export function ChampionDuplicatorIconArt({ size = 38 }: { size?: number }) {
   return (
-    <ConsumableArtFrame
-      file="TFT_Consumable_NeekosHelp.png"
-      alt="英雄复制器（全费用）"
-      size={size}
-      extraClass="is-duplicator"
-      fallbackSvg={
-        <svg viewBox="0 0 64 64" width={size - 4} height={size - 4} aria-hidden="true">
-          <rect x="2" y="2" width="60" height="60" rx="10" fill="#2b1e08" />
-          <polygon points="32,8 49,24 42,54 22,54 15,24" fill="#fbbf24" stroke="#fef08a" strokeWidth="1.8" />
-        </svg>
-      }
-    />
+    <span
+      className="item-icon-art is-consumable is-duplicator"
+      style={{
+        width: size,
+        height: size,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 8,
+        overflow: 'hidden',
+        border: '1.5px solid rgba(250, 204, 21, 0.85)',
+        boxShadow: '0 0 10px rgba(250, 204, 21, 0.35)',
+        background: '#1a1204',
+        flexShrink: 0,
+      }}
+    >
+      <img
+        src="/assets/images/ui-icons/consumable-duplicator-gold.jpg"
+        alt="英雄复制器（全费用）"
+        width={size}
+        height={size}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        draggable={false}
+      />
+    </span>
   );
 }
 

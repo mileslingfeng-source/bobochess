@@ -138,7 +138,9 @@ export function LobbyOverlay({
               </span>
             </div>
           </div>
-          <button className="btn" onClick={onClose}>返回棋盘 ✕</button>
+          <button type="button" className="pc-close-btn" onClick={onClose} aria-label="关闭">
+            ✕
+          </button>
         </div>
 
         <div className="lobby-tabs">

@@ -1375,78 +1375,9 @@ export class VfxSystem {
     theme: RingTheme = 'gold',
     scale = 1.0,
   ): void {
-    const yaw = Math.atan2(dirX, dirZ);
-    const root = new TransformNode(`wSlash_${Date.now()}_${Math.random()}`, this.scene);
-    root.position.set(origin.x, origin.y + 0.95, origin.z);
-    root.rotation.y = yaw;
-
-    const palette: Record<RingTheme, string> = {
-      gold: '#ffd966',
-      crimson: '#ff3b5c',
-      frost: '#66e0ff',
-      void: '#c76bff',
-      arcane: '#52c4ff',
-      emerald: '#4ade80',
-    };
-    const coreMat = this.getSharedMat(`slashCore_${theme}`, () => {
-      const m = new StandardMaterial(`slashCore_${theme}`, this.scene);
-      m.emissiveColor = Color3.FromHexString(palette[theme] || '#ffd966');
-      m.diffuseColor = Color3.Black();
-      m.alpha = 0.88;
-      m.disableLighting = true;
-      m.backFaceCulling = false;
-      return m;
-    });
-    const rimMat = this.getSharedMat(`slashRim_${theme}`, () => {
-      const m = new StandardMaterial(`slashRim_${theme}`, this.scene);
-      m.emissiveColor = Color3.White();
-      m.diffuseColor = Color3.Black();
-      m.alpha = 0.72;
-      m.disableLighting = true;
-      m.backFaceCulling = false;
-      return m;
-    });
-
-    const arc = MeshBuilder.CreateTorus(
-      `wArc_${Date.now()}`,
-      { diameter: 2.35 * scale, thickness: 0.22 * scale, tessellation: 20 },
-      this.scene,
-    );
-    arc.scaling.set(1.15, 0.22, 0.65);
-    arc.position.set(0, 0, 0.85 * scale);
-    arc.material = coreMat;
-    arc.isPickable = false;
-    arc.parent = root;
-
-    const edge = MeshBuilder.CreateTorus(
-      `wEdge_${Date.now()}`,
-      { diameter: 2.65 * scale, thickness: 0.08 * scale, tessellation: 20 },
-      this.scene,
-    );
-    edge.scaling.set(1.18, 0.16, 0.68);
-    edge.position.set(0, 0.04, 0.92 * scale);
-    edge.material = rimMat;
-    edge.isPickable = false;
-    edge.parent = root;
-
-    this.timedProps.push({
-      root,
-      meshes: [arc, edge],
-      mats: [], // sharedMatCache — NEVER dispose!
-      elapsed: 0,
-      duration: 0.28,
-      spinSpeed: 0,
-      pulseScale: false,
-      fadeOut: false,
-      onUpdate: (elapsed, duration) => {
-        const t = Math.min(1, elapsed / duration);
-        // Dynamic slash sweep from -55deg to +65deg + forward surge
-        root.rotation.y = yaw + (-0.95 + t * 2.1);
-        const s = (0.75 + t * 0.62) * scale;
-        root.scaling.set(s, 1 - t * 0.35, s);
-      },
-    });
-    this.spawnCastBurst(new Vector3(origin.x + dirX * 0.9, 0.12, origin.z + dirZ * 0.9), theme);
+    // Crisp directional impact spark burst (removed legacy flat oval torus rings!)
+    const dist = 0.85 * Math.max(0.7, scale);
+    this.spawnCastBurst(new Vector3(origin.x + dirX * dist, 0.24, origin.z + dirZ * dist), theme);
   }
 
   /**

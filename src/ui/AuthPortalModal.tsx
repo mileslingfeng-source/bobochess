@@ -186,18 +186,24 @@ export function AuthPortalModal({
           </div>
         )}
 
-        {/* Mode Tabs */}
-        <div className="auth-tabs">
-          <button className={tab === 'login' ? 'active' : ''} onClick={() => switchTab('login')}>
-            账号登录
-          </button>
-          <button className={tab === 'register' ? 'active' : ''} onClick={() => switchTab('register')}>
-            注册账号
-          </button>
-          <button className={tab === 'forgot' ? 'active' : ''} onClick={() => switchTab('forgot')}>
-            找回密码
-          </button>
-        </div>
+        {/* Mode Tabs: ONLY Login & Register (Forgot Password opens as a dedicated sub-view on click!) */}
+        {tab !== 'forgot' ? (
+          <div className="auth-tabs">
+            <button className={tab === 'login' ? 'active' : ''} onClick={() => switchTab('login')}>
+              账号登录
+            </button>
+            <button className={tab === 'register' ? 'active' : ''} onClick={() => switchTab('register')}>
+              注册账号
+            </button>
+          </div>
+        ) : (
+          <div className="auth-forgot-header">
+            <button type="button" className="auth-back-login-btn" onClick={() => switchTab('login')}>
+              ← 返回登录
+            </button>
+            <strong>找回通行证密码</strong>
+          </div>
+        )}
 
         {errorMsg && <div className="auth-alert err">⚠️ {errorMsg}</div>}
         {successMsg && <div className="auth-alert ok">✦ {successMsg}</div>}
@@ -280,44 +286,46 @@ export function AuthPortalModal({
                 required
               />
             </label>
-            <label className="auth-field">
-              <span>设置密码（至少 6 位）*</span>
-              <div className="auth-pwd-wrap">
+            <div className="auth-grid-2">
+              <label className="auth-field">
+                <span>设置密码（至少 6 位）*</span>
+                <div className="auth-pwd-wrap">
+                  <input
+                    type={showPwd ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="字母与数字"
+                    required
+                  />
+                  <button type="button" className="auth-eye-btn" onClick={() => setShowPwd((v) => !v)}>
+                    {showPwd ? '🙈' : '👁'}
+                  </button>
+                </div>
+              </label>
+              <label className="auth-field">
+                <span>确认密码 *</span>
                 <input
                   type={showPwd ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="建议包含大小写字母与数字"
+                  value={confirmPwd}
+                  onChange={(e) => setConfirmPwd(e.target.value)}
+                  placeholder="再次输入密码"
                   required
                 />
-                <button type="button" className="auth-eye-btn" onClick={() => setShowPwd((v) => !v)}>
-                  {showPwd ? '🙈' : '👁'}
-                </button>
-              </div>
-              {password.length > 0 && (
-                <div className="auth-pwd-meter">
-                  <div className="apm-bars">
-                    {[1, 2, 3].map((lvl) => (
-                      <span
-                        key={lvl}
-                        style={{ background: pwdStrength.score >= lvl ? pwdStrength.color : 'rgba(145,180,220,0.2)' }}
-                      />
-                    ))}
-                  </div>
-                  <span style={{ color: pwdStrength.color }}>密码强度：{pwdStrength.label}</span>
+              </label>
+            </div>
+            {password.length > 0 && (
+              <div className="auth-pwd-meter">
+                <div className="apm-bars">
+                  {[1, 2, 3].map((lvl) => (
+                    <span
+                      key={lvl}
+                      style={{ background: pwdStrength.score >= lvl ? pwdStrength.color : 'rgba(145,180,220,0.2)' }}
+                    />
+                  ))}
                 </div>
-              )}
-            </label>
-            <label className="auth-field">
-              <span>确认密码 *</span>
-              <input
-                type={showPwd ? 'text' : 'password'}
-                value={confirmPwd}
-                onChange={(e) => setConfirmPwd(e.target.value)}
-                placeholder="再次输入密码"
-                required
-              />
-            </label>
+                <span style={{ color: pwdStrength.color }}>密码强度：{pwdStrength.label}</span>
+              </div>
+            )}
 
             <button className="auth-submit-btn" type="submit" disabled={loading}>
               {loading ? '正在创建通行证…' : '完成注册并登录'}

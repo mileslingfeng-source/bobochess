@@ -27,19 +27,23 @@ function BootFallback() {
   return (
     <div
       style={{
-        minHeight: '100dvh',
+        position: 'fixed',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        minHeight: 0,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 18,
-        padding: '24px 16px',
+        gap: 14,
+        padding: '16px',
         background:
           'radial-gradient(circle at 50% 25%, rgba(28, 62, 118, 0.92), rgba(7, 13, 28, 0.99) 72%)',
         color: '#f8e4ad',
         fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        position: 'relative',
         overflow: 'hidden',
+        boxSizing: 'border-box',
       }}
     >
       <style>{`
@@ -99,7 +103,7 @@ function BootFallback() {
       </div>
       <div
         style={{
-          width: 'min(340px, 82vw)',
+          width: 'min(320px, 64%)',
           height: 8,
           borderRadius: 999,
           background: 'rgba(15, 23, 42, 0.9)',

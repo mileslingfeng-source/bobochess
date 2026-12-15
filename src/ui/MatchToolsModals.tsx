@@ -351,18 +351,20 @@ export function AnvilPickerModal({
                 className={`mt-anvil-option anvil-${kind} ${matchesCurrentBoard ? 'is-synergy-fit' : ''}`}
                 onClick={() => onPick(idx)}
               >
-                <div className="mt-anvil-top-tags">
-                  <span className="mt-anvil-role-tag">
-                    <GameIcon name={roleMeta.icon} size={11} />
-                    <span>{roleMeta.label}</span>
-                  </span>
-                  {matchesCurrentBoard && (
-                    <span className="mt-anvil-fit-tag">
-                      <GameIcon name="check" size={10} />
-                      <span>契合</span>
+                {kind !== 'emblem' && (
+                  <div className="mt-anvil-top-tags">
+                    <span className="mt-anvil-role-tag">
+                      <GameIcon name={roleMeta.icon} size={11} />
+                      <span>{roleMeta.label}</span>
                     </span>
-                  )}
-                </div>
+                    {matchesCurrentBoard && (
+                      <span className="mt-anvil-fit-tag">
+                        <GameIcon name="check" size={10} />
+                        <span>契合</span>
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className="mt-anvil-icon-pedestal">
                   <ItemIconArt itemId={itemId} size={54} />
                 </div>
@@ -734,21 +736,21 @@ export function GameSettingsModal({
         </div>
 
         <div className="mt-tab-bar">
-          <button type="button" className={tab === 'audio' ? 'active' : ''} onClick={() => setTab('audio')}>
-            🔊 音频
+          <button type="button" className={`gv-inline ${tab === 'audio' ? 'active' : ''}`} onClick={() => setTab('audio')}>
+            <GameIcon name="soundOn" size={14} /> 音频
           </button>
-          <button type="button" className={tab === 'video' ? 'active' : ''} onClick={() => setTab('video')}>
-            🖥️ 图像
+          <button type="button" className={`gv-inline ${tab === 'video' ? 'active' : ''}`} onClick={() => setTab('video')}>
+            <GameIcon name="eye" size={14} /> 图像
           </button>
-          <button type="button" className={tab === 'gameplay' ? 'active' : ''} onClick={() => setTab('gameplay')}>
-            🎮 游戏玩法
+          <button type="button" className={`gv-inline ${tab === 'gameplay' ? 'active' : ''}`} onClick={() => setTab('gameplay')}>
+            <GameIcon name="gamepad" size={14} /> 玩法
           </button>
-          <button type="button" className={tab === 'social' ? 'active' : ''} onClick={() => setTab('social')}>
-            🛡️ 社交
+          <button type="button" className={`gv-inline ${tab === 'social' ? 'active' : ''}`} onClick={() => setTab('social')}>
+            <GameIcon name="shield" size={14} /> 社交
           </button>
           {!isTouchOrTablet && (
-            <button type="button" className={tab === 'hotkeys' ? 'active' : ''} onClick={() => setTab('hotkeys')}>
-              ⌨️ 快捷键
+            <button type="button" className={`gv-inline ${tab === 'hotkeys' ? 'active' : ''}`} onClick={() => setTab('hotkeys')}>
+              <GameIcon name="settings" size={14} /> 快捷键
             </button>
           )}
         </div>
@@ -857,36 +859,6 @@ export function GameSettingsModal({
                       value={tftPrefs.uiScale}
                       onChange={(e) => onUpdatePrefs({ uiScale: Number(e.target.value) })}
                     />
-                  </div>
-                </div>
-
-                <div className="mt-setting-row">
-                  <div>
-                    <strong>3D 棋盘主题氛围</strong>
-                    <span>切换本局 3D 棋盘光照与环境主题色调</span>
-                  </div>
-                  <div className="mt-seg-btns">
-                    <button
-                      type="button"
-                      className={tftPrefs.arenaTheme === 'starlight' ? 'active' : ''}
-                      onClick={() => onUpdatePrefs({ arenaTheme: 'starlight' })}
-                    >
-                      星穹圣殿
-                    </button>
-                    <button
-                      type="button"
-                      className={tftPrefs.arenaTheme === 'cyber' ? 'active' : ''}
-                      onClick={() => onUpdatePrefs({ arenaTheme: 'cyber' })}
-                    >
-                      暗紫霓虹
-                    </button>
-                    <button
-                      type="button"
-                      className={tftPrefs.arenaTheme === 'emerald' ? 'active' : ''}
-                      onClick={() => onUpdatePrefs({ arenaTheme: 'emerald' })}
-                    >
-                      翡翠森境
-                    </button>
                   </div>
                 </div>
 
@@ -1144,13 +1116,14 @@ export function ChampionCompendiumModal({
           </button>
         </div>
 
-        <div className="compendium-filters">
+        <div className="compendium-lr-body">
+          <div className="compendium-filters">
           <input
             type="text"
             className="armory-search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索英雄名称或技能关键词（例：眩晕、护盾、真伤、处决、疾风·凌羽…）"
+            placeholder="搜索英雄 / 技能…"
           />
           <div className="mt-cost-filters">
             {[0, 1, 2, 3, 4, 5].map((c) => {
@@ -1235,6 +1208,7 @@ export function ChampionCompendiumModal({
               </div>
             );
           })}
+        </div>
         </div>
       </div>
     </div>

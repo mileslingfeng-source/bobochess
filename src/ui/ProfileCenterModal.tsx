@@ -307,7 +307,7 @@ export function ProfileCenterModal({
               setNotice('');
             }}
           >
-            🎨 个人资料与头像
+            个人资料
           </button>
           <button
             className={`pc-tab ${tab === 'security' ? 'active' : ''}`}
@@ -317,7 +317,7 @@ export function ProfileCenterModal({
               setNotice('');
             }}
           >
-            📱 手机绑定与安全
+            账号安全
           </button>
           <button
             className={`pc-tab ${tab === 'history' ? 'active' : ''}`}
@@ -327,7 +327,7 @@ export function ProfileCenterModal({
               setNotice('');
             }}
           >
-            🏆 历史战绩 ({account.gamesPlayed})
+            历史战绩 ({account.gamesPlayed})
           </button>
         </div>
 

@@ -26,6 +26,8 @@ import { createRuneRingTexture, createSoftParticleTexture } from './proceduralTe
 export class LobbySanctuary {
   private root: TransformNode;
   private bgLayer: Layer;
+  private roomBgLayer: Layer;
+  private isRoomMode = false;
   private innerRuneRing: Mesh;
   private outerRuneRing: Mesh;
   private crystalOrbit: TransformNode;
@@ -37,6 +39,8 @@ export class LobbySanctuary {
   constructor(scene: Scene, shadowGenerator: ShadowGenerator) {
     this.bgLayer = new Layer('lobbyFantasyBgLayer', '/assets/lobby-sanctuary-bg.jpg', scene, true);
     this.bgLayer.layerMask = 0;
+    this.roomBgLayer = new Layer('roomSanctuaryBgLayer', '/assets/images/arenas/room_gathering_hall.jpg', scene, true);
+    this.roomBgLayer.layerMask = 0;
 
     this.root = new TransformNode('lobbySanctuaryRoot', scene);
     this.root.position.set(0, -0.35, -1.6);
@@ -168,11 +172,27 @@ export class LobbySanctuary {
     this.setVisible(false);
   }
 
+  public setRoomMode(inRoom: boolean): void {
+    this.isRoomMode = inRoom;
+    if (this.visible) {
+      // Hide Lobby's rotating golden pedestal & orbiting crystals when inside the Gathering Room!
+      this.root.setEnabled(!inRoom);
+      this.bgLayer.layerMask = inRoom ? 0 : 0x0fffffff;
+      this.roomBgLayer.layerMask = inRoom ? 0x0fffffff : 0;
+      if (inRoom) {
+        this.particles.stop();
+      } else {
+        this.particles.start();
+      }
+    }
+  }
+
   public setVisible(visible: boolean): void {
     this.visible = visible;
-    this.root.setEnabled(visible);
-    this.bgLayer.layerMask = visible ? 0x0fffffff : 0;
-    if (visible) {
+    this.root.setEnabled(visible && !this.isRoomMode);
+    this.bgLayer.layerMask = visible && !this.isRoomMode ? 0x0fffffff : 0;
+    this.roomBgLayer.layerMask = visible && this.isRoomMode ? 0x0fffffff : 0;
+    if (visible && !this.isRoomMode) {
       this.particles.start();
     } else {
       this.particles.stop();
@@ -194,6 +214,7 @@ export class LobbySanctuary {
   public dispose(): void {
     this.particles.dispose();
     this.bgLayer.dispose();
+    this.roomBgLayer.dispose();
     this.root.dispose(false, true);
   }
 }

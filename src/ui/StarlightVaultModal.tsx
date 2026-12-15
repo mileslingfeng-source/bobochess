@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { GameIcon } from './GameVectorIcons';
 import {
   onlineClient,
   type BillingInfoDto,
@@ -452,11 +453,11 @@ export function StarlightVaultModal({
             <h2>✦ 星穹藏品室 & 商业中心</h2>
             <div className="sv-wallet-strip">
               <span
-                className="sv-wallet-pill is-vouchers"
+                className="sv-wallet-pill is-vouchers gv-inline"
                 onClick={() => setTab('recharge')}
-                title={`星券余额：${vouchers.toLocaleString()}（点击前往充值）`}
+                title={`星券余额：${vouchers.toLocaleString()}`}
               >
-                💎 星券{' '}
+                <GameIcon name="sparkles" size={13} color="#38bdf8" /> 星券{' '}
                 <strong>
                   {vouchers < 1000
                     ? vouchers
@@ -464,14 +465,14 @@ export function StarlightVaultModal({
                 </strong>{' '}
                 <em>+</em>
               </span>
-              <span className="sv-wallet-pill is-packs" onClick={() => setTab('legends')}>
-                🎁 盲盒 <strong>{packs}</strong>
+              <span className="sv-wallet-pill is-packs gv-inline" onClick={() => setTab('legends')}>
+                <GameIcon name="gift" size={13} color="#fbbf24" /> 盲盒 <strong>{packs}</strong>
               </span>
-              <span className="sv-wallet-pill is-shards" onClick={() => setTab('legends')}>
-                ✨ 碎片 <strong>{shards}</strong>
+              <span className="sv-wallet-pill is-shards gv-inline" onClick={() => setTab('legends')}>
+                <GameIcon name="sparkles" size={13} color="#c084fc" /> 碎片 <strong>{shards}</strong>
               </span>
-              <span className="sv-wallet-pill is-gold">
-                🪙 星币 <strong>{account.goldCoins ?? 0}</strong>
+              <span className="sv-wallet-pill is-gold gv-inline">
+                <GameIcon name="gold" size={13} color="#facc15" /> 星币 <strong>{account.goldCoins ?? 0}</strong>
               </span>
             </div>
           </div>
@@ -480,32 +481,33 @@ export function StarlightVaultModal({
           </button>
         </header>
 
-        {/* Navigation Tabs */}
+        {toast && <div className="sv-toast">{toast}</div>}
+
+        <div className="sv-lr-shell">
+        {/* Navigation Tabs (ZERO Emoji — Crisp Vector Icons!) */}
         <nav className="sv-tabs">
-          <button type="button" className={tab === 'legends' ? 'active' : ''} onClick={() => setTab('legends')}>
-            🐾 小小英雄图鉴 {packs > 0 && <em className="sv-dot">{packs}</em>}
+          <button type="button" className={`gv-inline ${tab === 'legends' ? 'active' : ''}`} onClick={() => setTab('legends')}>
+            <GameIcon name="star" size={13} /> 小小英雄 {packs > 0 && <em className="sv-dot">{packs}</em>}
           </button>
-          <button type="button" className={tab === 'backpack' ? 'active' : ''} onClick={() => setTab('backpack')}>
-            🎒 我的背包 {packs + (account.renameCards ?? 0) > 0 && <em className="sv-dot">{packs + (account.renameCards ?? 0)}</em>}
+          <button type="button" className={`gv-inline ${tab === 'backpack' ? 'active' : ''}`} onClick={() => setTab('backpack')}>
+            <GameIcon name="armory" size={13} /> 背包 {packs + (account.renameCards ?? 0) > 0 && <em className="sv-dot">{packs + (account.renameCards ?? 0)}</em>}
           </button>
-          <button type="button" className={tab === 'vip_shop' ? 'active' : ''} onClick={() => setTab('vip_shop')}>
-            🛒 商城 {(account.canClaimVipDaily || account.canClaimSvipDaily) && <em className="sv-dot">领</em>}
+          <button type="button" className={`gv-inline ${tab === 'vip_shop' ? 'active' : ''}`} onClick={() => setTab('vip_shop')}>
+            <GameIcon name="shop" size={13} /> 商城 {(account.canClaimVipDaily || account.canClaimSvipDaily) && <em className="sv-dot">领</em>}
           </button>
-          <button type="button" className={tab === 'skins' ? 'active' : ''} onClick={() => setTab('skins')}>
-            🎨 英雄皮肤 ({ownedSkins.size}/{CHAMPION_SKINS.length})
+          <button type="button" className={`gv-inline ${tab === 'skins' ? 'active' : ''}`} onClick={() => setTab('skins')}>
+            <GameIcon name="sparkles" size={13} /> 皮肤 ({ownedSkins.size}/{CHAMPION_SKINS.length})
           </button>
-          <button type="button" className={tab === 'signin' ? 'active' : ''} onClick={() => setTab('signin')}>
-            📅 签到 {(account.canSignInToday || account.canClaimVipSignInToday) && <em className="sv-dot">!</em>}
+          <button type="button" className={`gv-inline ${tab === 'signin' ? 'active' : ''}`} onClick={() => setTab('signin')}>
+            <GameIcon name="calendar" size={13} /> 签到 {(account.canSignInToday || account.canClaimVipSignInToday) && <em className="sv-dot">!</em>}
           </button>
-          <button type="button" className={tab === 'recharge' ? 'active' : ''} onClick={() => setTab('recharge')}>
-            💎 星券充值 {!account.firstTopUpClaimed && <em className="sv-dot">双倍</em>}
+          <button type="button" className={`gv-inline ${tab === 'recharge' ? 'active' : ''}`} onClick={() => setTab('recharge')}>
+            <GameIcon name="sparkles" size={13} /> 充值 {!account.firstTopUpClaimed && <em className="sv-dot">双倍</em>}
           </button>
-          <button type="button" className={tab === 'rank_rules' ? 'active' : ''} onClick={() => setTab('rank_rules')}>
-            🏆 排位段位
+          <button type="button" className={`gv-inline ${tab === 'rank_rules' ? 'active' : ''}`} onClick={() => setTab('rank_rules')}>
+            <GameIcon name="trophy" size={13} /> 段位
           </button>
         </nav>
-
-        {toast && <div className="sv-toast">{toast}</div>}
 
         <div className="sv-body">
           {/* ==================== TAB 1: JINCHANCHAN-STYLE 3D COLLECTION ROOM & BLIND-BOX GACHA ==================== */}
@@ -554,10 +556,9 @@ export function StarlightVaultModal({
 
                 <div className="sv-stage-meta">
                   <h3>{inspectSpec.name}</h3>
-                  <p>{inspectSpec.lore}</p>
                   {inspectOwned && inspectOwned.star < 3 && (
                     <div className="sv-stage-prog">
-                      三合一升星进度：<strong>{inspectOwned.copies} / {inspectNeededNext}</strong> 本体（再获 {inspectNeededNext - inspectOwned.copies} 只自动升 {inspectOwned.star + 1}★）
+                      升星进度 <strong>{inspectOwned.copies}/{inspectNeededNext}</strong>
                     </div>
                   )}
                 </div>
@@ -571,7 +572,7 @@ export function StarlightVaultModal({
                         disabled={busy || isInspectEquipped}
                         onClick={() => onSelectLittleLegend(inspectSpec.id)}
                       >
-                        {isInspectEquipped ? '✓ 当前出战中' : '设为大厅与战场出战'}
+                        {isInspectEquipped ? '出战中' : '出战'}
                       </button>
                       {inspectOwned.star < 3 && (
                         <button
@@ -580,7 +581,7 @@ export function StarlightVaultModal({
                           disabled={busy || shards < inspectStarUpCost}
                           onClick={() => handleStarUpLegend(inspectSpec.id)}
                         >
-                          ⭐ 升至 {inspectOwned.star + 1}★（{inspectStarUpCost}碎片）
+                          升{inspectOwned.star + 1}★ ({inspectStarUpCost})
                         </button>
                       )}
                     </>
@@ -591,72 +592,14 @@ export function StarlightVaultModal({
                       disabled={busy || shards < inspectRarityMeta.craftShards}
                       onClick={() => handleCraftLegend(inspectSpec.id)}
                     >
-                      ✨ 消耗 {inspectRarityMeta.craftShards} 星灵碎片合成 1★
+                      合成 ({inspectRarityMeta.craftShards}碎片)
                     </button>
                   )}
                 </div>
-
-                {/* AAA Celestial Blind-Box Dock */}
-                <div className="sv-blindbox-dock">
-                  <img
-                    className="sv-blindbox-thumb"
-                    src="/assets/images/summon-pack-box.jpg"
-                    alt="星穹召唤盲盒"
-                  />
-                  <div className="sv-blindbox-copy">
-                    <strong>星穹小小英雄盲盒（持有 {packs} 个）</strong>
-                    <span>
-                      每包 5 件 · 距小保底 {Math.max(1, 5 - pity.packsSinceLegend)} 包 · 传说保底 {Math.max(1, 50 - pity.packsSinceLegendary)} 包
-                    </span>
-                    <div className="sv-blindbox-btns">
-                      <button
-                        type="button"
-                        className="sv-btn-gold"
-                        disabled={busy || packs < 1}
-                        onClick={() => handleOpenPacks(1)}
-                      >
-                        🎁 开启 1 个盲盒
-                      </button>
-                      <button
-                        type="button"
-                        className="sv-btn-epic"
-                        disabled={busy || packs < 5}
-                        onClick={() => handleOpenPacks(5)}
-                      >
-                        ✨ 五连开盲盒
-                      </button>
-                    </div>
-                  </div>
-                </div>
               </aside>
 
-              {/* RIGHT PANE: Real 3D Portrait Collection Grid */}
+              {/* RIGHT PANE: Clean Selectable Little Legend Grid (removed noisy rarity count strip) */}
               <section className="sv-grid-pane">
-                <div className="sv-filter-bar">
-                  <button
-                    type="button"
-                    className={rarityFilter === 'all' ? 'active' : ''}
-                    onClick={() => setRarityFilter('all')}
-                  >
-                    全部图鉴 ({Object.keys(ownedLegends).length}/{LITTLE_LEGENDS.length})
-                  </button>
-                  {LITTLE_LEGEND_RARITY_ORDER.map((r) => {
-                    const meta = LITTLE_LEGEND_RARITY_META[r];
-                    const cnt = LITTLE_LEGENDS.filter((l) => l.rarity === r).length;
-                    return (
-                      <button
-                        key={r}
-                        type="button"
-                        className={rarityFilter === r ? 'active' : ''}
-                        style={{ color: meta.color }}
-                        onClick={() => setRarityFilter(r)}
-                      >
-                        {meta.label} ({cnt})
-                      </button>
-                    );
-                  })}
-                </div>
-
                 <div className="sv-legends-grid-aaa">
                   {filteredLegends.map((l) => {
                     const owned = ownedLegends[l.id];
@@ -1336,24 +1279,20 @@ export function StarlightVaultModal({
             );
           })()}
 
-          {/* ==================== TAB 5: TRC20 USDT RECHARGE ==================== */}
+          {/* ==================== TAB 5: GAME-NATIVE STARLIGHT GEM STORE ==================== */}
           {tab === 'recharge' && (
-            <div className="sv-recharge-view">
+            <div className="sv-recharge-view sv-gem-store-v2">
               {!account.firstTopUpClaimed && (
-                <div className="sv-first-topup-banner">
-                  <span>🎁 首充超级豪礼：</span>
-                  <strong>{FIRST_TOPUP_BONUS.description}</strong>
+                <div className="sv-first-bonus-strip">
+                  <span className="sv-fb-tag gv-inline">
+                    <GameIcon name="gift" size={13} color="#161004" /> 首充礼
+                  </span>
+                  <span className="sv-fb-chip">双倍星券</span>
+                  <span className="sv-fb-chip">青丘九尾狐 1★</span>
+                  <span className="sv-fb-chip">召唤包 ×3</span>
+                  <span className="sv-fb-rate">1 USDT = {rate} 星券</span>
                 </div>
               )}
-
-              <div className="sv-rate-bar">
-                <span>
-                  当前官方汇率：<strong>1 USDT (TRC20) = {rate} 星券</strong>（小数点后 3 位自动识别秒到账）
-                </span>
-                <span className={billingInfo?.channelReady ? 'sv-ch-ok' : 'sv-ch-warn'}>
-                  {billingInfo?.channelReady ? '● 波场 TRC20 自动收银通道正常' : '● 充值通道维护中，请稍后再试'}
-                </span>
-              </div>
 
               {activeOrder && activeOrder.status === 'pending' ? (
                 <div className="sv-order-pay-box">
@@ -1426,89 +1365,68 @@ export function StarlightVaultModal({
                 </div>
               ) : (
                 <>
-                  <div className="sv-tiers-grid">
-                    {RECHARGE_TIERS.map((t) => {
+                  <div className="sv-tiers-grid sv-gem-grid-v2">
+                    {RECHARGE_TIERS.map((t, idx) => {
                       const baseV = t.usdtAmount * rate;
+                      const gemScale = 0.86 + idx * 0.08;
                       return (
-                        <div key={t.id} className={`sv-tier-card ${t.recommended ? 'rec' : ''}`}>
+                        <div key={t.id} className={`sv-tier-card sv-gem-card ${t.recommended ? 'rec' : ''}`}>
                           {t.badge && <span className="sv-tier-badge">{t.badge}</span>}
-                          <div className="sv-tier-usdt">{t.usdtAmount} USDT</div>
-                          <div className="sv-tier-vouchers">
-                            💎 {baseV} 星券 {t.bonusVouchers > 0 && <em>+{t.bonusVouchers} 赠</em>}
+                          <div className="sv-gem-art" style={{ transform: `scale(${gemScale})` }} aria-hidden="true">
+                            <svg viewBox="0 0 64 64" width="54" height="54">
+                              <defs>
+                                <linearGradient id={`gemG_${t.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                                  <stop offset="0%" stopColor={idx >= 3 ? '#fef08a' : '#bae6fd'} />
+                                  <stop offset="50%" stopColor={idx >= 3 ? '#f59e0b' : '#38bdf8'} />
+                                  <stop offset="100%" stopColor={idx >= 3 ? '#b45309' : '#1d4ed8'} />
+                                </linearGradient>
+                              </defs>
+                              <polygon
+                                points="32,6 54,22 46,56 18,56 10,22"
+                                fill={`url(#gemG_${t.id})`}
+                                stroke="rgba(255,255,255,0.65)"
+                                strokeWidth="1.5"
+                              />
+                              <polygon points="32,6 44,22 32,36 20,22" fill="rgba(255,255,255,0.38)" />
+                              <polygon points="20,22 32,36 18,56 10,22" fill="rgba(0,0,0,0.16)" />
+                            </svg>
+                          </div>
+                          <div className="sv-gem-amount">
+                            <strong>{baseV}</strong>
+                            {t.bonusVouchers > 0 && <em>+{t.bonusVouchers}</em>}
                           </div>
                           <button
                             type="button"
-                            className="sv-btn-gold"
+                            className="sv-btn-gold sv-gem-buy-btn"
                             disabled={busy}
                             onClick={() => handleCreateOrder(t.id)}
                           >
-                            TRC20 充值
+                            {t.usdtAmount} USDT
                           </button>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="sv-custom-usdt">
-                    <span>自定义金额（USDT）：</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={5000}
-                      value={customUsdt}
-                      onChange={(e) => setCustomUsdt(e.target.value)}
-                    />
-                    <span>≈ {Math.max(0, Math.round(Number(customUsdt || 0) * rate))} 星券</span>
-                    <button type="button" className="sv-btn-outline" disabled={busy} onClick={() => handleCreateOrder()}>
-                      创建自定义订单
-                    </button>
-                  </div>
-
-                  {/* Open-Core Founder Sponsor & Instant CDK Redemption Card */}
-                  <div className="sv-sponsor-card">
-                    <div className="sv-sponsor-head">
-                      <div>
-                        <h4>🌟 星穹创始者赞助 & 礼包兑换</h4>
-                        <p>支持独立开源引擎长久运营，赞助后凭专属兑换码秒领星券、盲盒与限定称号</p>
-                      </div>
-                      <div className="sv-sponsor-links">
-                        <a
-                          href={COMMUNITY_LINKS.afdianUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="sv-sponsor-link is-afdian"
-                        >
-                          ⚡ 爱发电赞助
-                        </a>
-                        <a
-                          href={COMMUNITY_LINKS.kofiUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="sv-sponsor-link is-kofi"
-                        >
-                          ☕ Ko-fi
-                        </a>
-                        <a
-                          href={COMMUNITY_LINKS.telegramSupportUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="sv-sponsor-link is-tg-support"
-                        >
-                          💬 客服 {COMMUNITY_LINKS.telegramSupportHandle}
-                        </a>
-                        <a
-                          href={COMMUNITY_LINKS.telegramGroup}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="sv-sponsor-link is-tg-group"
-                        >
-                          ✈️ 官方玩家大群
-                        </a>
-                      </div>
+                  <div className="sv-compact-tools-row">
+                    <div className="sv-compact-custom">
+                      <input
+                        type="number"
+                        min={1}
+                        max={5000}
+                        value={customUsdt}
+                        onChange={(e) => setCustomUsdt(e.target.value)}
+                        aria-label="自定义 USDT"
+                      />
+                      <span>USDT ≈ {Math.max(0, Math.round(Number(customUsdt || 0) * rate))}</span>
+                      <button type="button" className="sv-btn-outline" disabled={busy} onClick={() => handleCreateOrder()}>
+                        自定义
+                      </button>
                     </div>
-                    <div className="sv-sponsor-cdk-row">
+
+                    <div className="sv-compact-cdk">
                       <input
                         type="text"
-                        placeholder="输入创始者赞助码 / 活动兑换码（如 BOBO-FOUNDER-XXXX）"
+                        placeholder="兑换码"
                         value={sponsorCdk}
                         onChange={(e) => setSponsorCdk(e.target.value.toUpperCase())}
                         maxLength={48}
@@ -1526,11 +1444,11 @@ export function StarlightVaultModal({
                             if (res.cdk.rewardVouchers > 0) parts.push(`+${res.cdk.rewardVouchers} 星券`);
                             if (res.cdk.rewardShards > 0) parts.push(`+${res.cdk.rewardShards} 碎片`);
                             if (res.cdk.rewardPacks > 0) parts.push(`+${res.cdk.rewardPacks} 盲盒`);
-                            setToast(`🎉 兑换成功「${res.cdk.label}」：${parts.join(' / ') || '奖励已到账'}！`);
+                            setToast(`兑换成功：${parts.join(' / ') || '奖励已到账'}`);
                           })
                         }
                       >
-                        🎁 立即兑换
+                        兑换
                       </button>
                     </div>
                   </div>
@@ -1557,45 +1475,60 @@ export function StarlightVaultModal({
             </div>
           )}
 
-          {/* ==================== TAB 6: AUTHENTIC JINCHANCHAN RANKED RULES ==================== */}
+          {/* ==================== TAB 6: AAA VECTOR CREST RANKED HALL OF FAME ==================== */}
           {tab === 'rank_rules' && (
-            <div className="sv-rank-view">
-              <div className="sv-rank-hero">
-                <div>
-                  <span className="sv-rank-cur-icon">{account.rank.icon}</span>
+            <div className="sv-rank-view is-pro-crests">
+              <div className="sv-rank-hero is-pro-hero" style={{ borderColor: `${account.rank.color}66` }}>
+                <div className="sv-rh-left">
+                  <span className="sv-rank-emblem-lg" style={{ '--tier-col': account.rank.color } as React.CSSProperties}>
+                    <svg viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true">
+                      <path d="M24 3L41 11v13c0 11-7.2 18.4-17 21C14.2 42.4 7 35 7 24V11L24 3z" fill="rgba(10,18,36,0.9)" stroke={account.rank.color} strokeWidth="2.4" />
+                      <path d="M24 9l11 5.5v9c0 7-4.5 11.8-11 13.8-6.5-2-11-6.8-11-13.8v-9L24 9z" fill={`${account.rank.color}28`} stroke={account.rank.color} strokeWidth="1.2" />
+                      <polygon points="24,14 30,23 24,33 18,23" fill={account.rank.color} />
+                    </svg>
+                  </span>
                   <div>
                     <strong style={{ color: account.rank.color }}>
-                      当前段位：{account.rank.tierName} {account.rank.division} ({account.rank.lp} 胜点)
+                      {account.rank.tierName} {account.rank.division} · {account.rank.lp} LP
                     </strong>
                     <p>
-                      历史最高分：{account.peakElo ?? account.elo} Elo · 胜场：{account.wins} · 前四：{account.top4}
+                      最高 {account.peakElo ?? account.elo} Elo · 登顶 {account.wins} · 前四 {account.top4}
                     </p>
                   </div>
                 </div>
                 <div className="sv-rank-protections">
-                  <span>🛡️ 大段位 0 胜点不掉段保护（青铜IV~超凡大师）</span>
-                  <span>🛡️ 小段位 0 胜点首次落败缓冲保护</span>
-                  <span>⚔️ 排位前四必加 ≥10 LP，后四必扣 ≥10 LP</span>
+                  <span className="gv-inline"><GameIcon name="shield" size={12} color="#38bdf8" /> 大段位 0 LP 不掉段保护</span>
+                  <span className="gv-inline"><GameIcon name="shield" size={12} color="#4ade80" /> 小段位首败缓冲保护</span>
+                  <span className="gv-inline"><GameIcon name="sword" size={12} color="#fde047" /> 前四 +10 LP 起 · 后四 -10 LP 起</span>
                 </div>
               </div>
               <div className="sv-rank-tiers-grid">
-                {RANK_TIERS.map((t) => (
+                {RANK_TIERS.map((t, idx) => (
                   <div
                     key={t.tierId}
-                    className={`sv-rt-card ${account.rank.tierName === t.tierName ? 'current' : ''}`}
-                    style={{ borderColor: t.color }}
+                    className={`sv-rt-card is-pro-tier ${account.rank.tierName === t.tierName ? 'current' : ''}`}
+                    style={{ '--tier-col': t.color } as React.CSSProperties}
                   >
-                    <div className="sv-rt-top">
-                      <span>{t.icon}</span>
-                      <strong style={{ color: t.color }}>{t.tierName}</strong>
-                      <em>{t.hasDivisions ? 'IV ~ I (每段100胜点)' : `${t.minElo - 2800}+ 胜点`}</em>
+                    <div className="sv-rt-crest-col">
+                      <svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
+                        <path d="M18 2.5L31 8.5v9.8c0 8.2-5.4 13.8-13 15.7C10.4 32.1 5 26.5 5 18.3V8.5L18 2.5z" fill="rgba(9,16,32,0.9)" stroke={t.color} strokeWidth="1.9" />
+                        <polygon points="18,9 23.5,17.5 18,26 12.5,17.5" fill={t.color} opacity={idx >= 6 ? 1 : 0.85} />
+                        {idx >= 4 && <circle cx="18" cy="17.5" r="2.2" fill="#ffffff" opacity="0.9" />}
+                      </svg>
                     </div>
-                    <p className="sv-rt-reward">赛季奖励：{t.seasonRewardDesc}</p>
+                    <div className="sv-rt-info-col">
+                      <div className="sv-rt-top">
+                        <strong style={{ color: t.color }}>{t.tierName}</strong>
+                        <em>{t.hasDivisions ? 'IV ~ I' : `${t.minElo - 2800}+ LP`}</em>
+                      </div>
+                      <p className="sv-rt-reward">{t.seasonRewardDesc}</p>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           )}
+        </div>
         </div>
 
         {/* ==================== AAA BLIND-BOX OPENING CEREMONY OVERLAY ==================== */}

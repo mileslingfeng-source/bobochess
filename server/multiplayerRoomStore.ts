@@ -629,6 +629,10 @@ export class MultiplayerRoomStore {
       if (clean) room.roomName = clean;
     }
     if (patch.mode === 'ranked' || patch.mode === 'normal' || patch.mode === 'double_joy') {
+      const hasBots = room.seats.some((s) => s !== null && !s.isHuman);
+      if (patch.mode === 'ranked' && hasBots) {
+        throw new Error('房间包含 AI 机器人时不支持排位赛，请先移出 AI');
+      }
       room.mode = patch.mode;
     }
     if (patch.botDifficulty && BOT_DIFFICULTY_MAP[patch.botDifficulty]) {
@@ -680,6 +684,10 @@ export class MultiplayerRoomStore {
     if (seatIndex < 0 || seatIndex >= 8) throw new Error('无效座位号');
     if (room.seats[seatIndex] !== null) return room;
     room.seats[seatIndex] = this.buildBotSeat(room, seatIndex, diff ?? room.selectedBotDifficulty);
+    // Competitive Integrity: rooms with AI bots CANNOT run Ranked mode — auto-switch to Normal!
+    if (room.mode === 'ranked') {
+      room.mode = 'normal';
+    }
     room.updatedAt = Date.now();
     return room;
   }
@@ -688,6 +696,9 @@ export class MultiplayerRoomStore {
     const room = this.rooms.get(this.normalizeCode(roomCode));
     if (!room) throw new Error('房间不存在');
     if (room.hostAccountId !== actorId) throw new Error('仅房主可补齐机器人');
+    if (room.mode === 'ranked') {
+      room.mode = 'normal';
+    }
     const useDiff = diff ?? room.selectedBotDifficulty;
     room.selectedBotDifficulty = useDiff;
     for (let i = 0; i < 8; i++) {
@@ -762,7 +773,7 @@ export class MultiplayerRoomStore {
       throw new Error('房内仍有队友正在对局中，请等待其结束本局或点击队友头像观战');
     }
 
-    const unreadyHumans = room.seats.filter((s) => s && s.isHuman && !s.ready);
+    const unreadyHumans = room.seats.filter((s) => s && s.isHuman && s.accountId !== room.hostAccountId && !s.ready);
     if (unreadyHumans.length > 0) {
       throw new Error(`还有玩家未准备：${unreadyHumans.map((h) => h!.name).join('、')}`);
     }
@@ -1662,8 +1673,9 @@ export class MultiplayerRoomStore {
         // Real Bot Loot-Orb Pickup AI: during prep, Bots actively walk their Little Legend to pick up EVERY
         // ground loot orb on their board (never leaving orbs abandoned on the floor!), then return home!
         const prevOrbTick = match.lastBotOrbTickAt ?? match.phaseStartedAt;
+        const curRoundForOrb = getStageRoundDef(match.roundIndex);
         const orbDtSec = Math.min(2.0, Math.max(0, (now - prevOrbTick) / 1000));
-        if (orbDtSec >= 0.15) {
+        if (curRoundForOrb.kind !== 'carousel' && orbDtSec >= 0.15) {
           match.lastBotOrbTickAt = now;
           const stepDist = 5.4 * orbDtSec; // Realistic Little Legend walk speed (~5.4 hex-units/sec)
           for (const pl of match.players.values()) {
