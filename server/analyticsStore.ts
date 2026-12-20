@@ -282,7 +282,7 @@ export class AnalyticsStore {
         const totalPower = units.reduce((s, u) => s + u.combatPower, 0);
         participants.push({
           playerId: p === 0 ? 'seed_freljord' : `seed_p_${p}`,
-          playerName: ['寒冰领主', '诺克萨斯之手', '光辉圣女', '暗影宗师', '麦林炮手', '祖安狂人', '星穹弈士', '极地战神'][p],
+          playerName: ['霜域领主', '赤铁战斧', '圣穹圣女', '绯樱宗师', '星炮猎手', '深渊狂战', '星穹弈士', '极地战神'][p],
           isHuman: p === 0,
           placement,
           finalHp: placement === 1 ? 18 + (m % 35) : 0,

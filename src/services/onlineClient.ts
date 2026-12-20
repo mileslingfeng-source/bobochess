@@ -409,6 +409,7 @@ export interface LiveMatchBattleReportDto {
   survivingEnemies: number;
   damageDealtToOpponent: number;
   damageTakenBySelf: number;
+  isDraw?: boolean;
 }
 
 export interface LiveMatchRoundOutcomeDto {

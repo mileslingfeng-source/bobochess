@@ -121,16 +121,16 @@ const FLOATING_SPARKS = Array.from({ length: 14 }, (_, i) => ({
 const LOADING_TIPS = [
   '💡 经济运营：存款每满 10 金币每回合额外产生 +1 利息（上限 +5，【利滚利】可升至 +7），卡利息能更快拉升 8/9 人口！',
   '💡 阵容规划：按快捷键 T 打开【阵容规划器】，一键套用赛季 T0 阵容，选定弈子在商店会出现金框高亮提醒！',
-  '💡 史诗铁砧：击败 2-7 / 3-7 / 4-7 史诗野怪首领将开启【星锻神器 / 光明武器 / 纹章三选一铁砧】！',
-  '💡 拖拽合成：左侧装备栏支持拖拽散件直合大件，也支持按📖图鉴一键将背包散件合成为目标神装！',
-  '💡 星灵秘族：激活 3/5/7 星灵秘族每回合免费召唤未满3★星灵，全员 3★ 后限定召唤隐藏 5 费【潮灵·菲泽】与【星魔·维格】！',
-  '💡 运营技巧：保持 50 金币可每回合稳定吃满 +5 利息，后期 8/9 人口更容易刷出 4 费与 5 费核心！',
-  '💡 侦查博弈：按 Q / R / Tab 循环侦查其余 7 位对手棋盘与站位，商店还会提示当前有几家同行正在抢同张卡！',
-  '💡 星陨圣峰与秘术：星陨圣峰按 2/3/4/6 阶全局增幅全队治疗与护盾；秘术师(3+) 战斗第 6 秒触发全队群体净化与护盾！',
-  '💡 艾欧与护卫：绯樱灵域每 4 秒令最强艾欧弈子进入灵体形态(+20蓝/+25%攻速)；护卫开局前 10 秒享有额外铁壁减伤！',
-  '💡 刺客与射手：刺客开局跃迁敌方后排并触发 3 秒伏击爆发(+20%暴击/+25%攻速)；射手每 2.5 秒叠加专注攻击力！',
-  '💡 装备重铸：对纹章使用【装备重铸器】将必定重铸为另一枚随机纹章，绝不会拆毁回散件，可放心赌大羁绊！',
-  '💡 三星五费：追出任意 3★ 5 费传说弈子将解锁全屏级灭世终极技能与免控升华，一己之力改写战局！',
+  '史诗铁砧：击败 2-7 / 3-7 / 4-7 史诗野怪首领将开启【星锻神器 / 光明武器 / 纹章三选一铁砧】！',
+  '拖拽合成：左侧装备栏支持拖拽散件直合大件，也支持在装备配方中一键将背包散件合成为目标神装！',
+  '星灵秘族：激活 3/5/7 星灵秘族每回合免费召唤未满3★星灵，全员 3★ 后限定召唤隐藏 5 费【潮灵·菲泽】与【星魔·维格】！',
+  '运营技巧：保持 50 金币可每回合稳定吃满 +5 利息，后期 8/9 人口更容易刷出 4 费与 5 费核心！',
+  '侦查博弈：按 Q / R / Tab 循环侦查其余 7 位对手棋盘与站位，灵活调整主C对位避开控制与刺客！',
+  '星陨圣峰与秘术：星陨圣峰按 2/3/4/6 阶全局增幅全队治疗与护盾；秘术师(3+) 战斗第 6 秒触发全队群体净化与护盾！',
+  '绯樱与护卫：绯樱灵域每 4 秒令最强绯樱弈子进入灵体形态(+20蓝/+25%攻速)；护卫开局前 10 秒享有额外铁壁减伤！',
+  '刺客与射手：刺客开局跃迁敌方后排并触发 3 秒伏击爆发(+20%暴击/+25%攻速)；射手每 2.5 秒叠加专注攻击力！',
+  '装备重铸：对纹章使用【装备重铸器】将必定重铸为另一枚随机纹章，绝不会拆毁回散件，可放心赌大羁绊！',
+  '三星五费：追出任意 3★ 5 费传说弈子将解锁全屏级灭世终极技能与免控升华，一己之力改写战局！',
 ];
 
 const BOT_DIFF_ORDER: BotDifficulty[] = ['novice', 'master', 'challenger', 'hell'];
@@ -1078,6 +1078,20 @@ export function LobbyFlowOverlay({
     [filledCount, allHumansReady, anyTeammateInMatch],
   );
 
+  // Auto-close room AI dropdown whenever clicking/tapping anywhere outside (including 3D canvas!)
+  // MUST stay above `if (screen === 'match') return null` to preserve React Hook call order (Error #300)!
+  useEffect(() => {
+    if (!aiDropdownOpen || screen === 'match') return;
+    const onOutsidePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || !target.closest('.cv2-ai-dropdown-wrap')) {
+        setAiDropdownOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutsidePointerDown, true);
+    return () => document.removeEventListener('pointerdown', onOutsidePointerDown, true);
+  }, [aiDropdownOpen, screen]);
+
   if (screen === 'match') return null;
 
   const handleAddBotAtSeat = async (seatIdx: number) => {
@@ -1226,19 +1240,6 @@ export function LobbyFlowOverlay({
       setRoomActionBusy(false);
     }
   };
-
-  // Auto-close room AI dropdown whenever clicking/tapping anywhere outside (including 3D canvas!)
-  useEffect(() => {
-    if (!aiDropdownOpen) return;
-    const onOutsidePointerDown = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target || !target.closest('.cv2-ai-dropdown-wrap')) {
-        setAiDropdownOpen(false);
-      }
-    };
-    document.addEventListener('pointerdown', onOutsidePointerDown, true);
-    return () => document.removeEventListener('pointerdown', onOutsidePointerDown, true);
-  }, [aiDropdownOpen]);
 
   const handleChangeRoomMode = (nextMode: 'normal' | 'ranked' | 'double_joy') => {
     if (!isLocalHost || roomActionBusy || roomMode === nextMode) return;
@@ -2121,7 +2122,7 @@ export function LobbyFlowOverlay({
                     cursor: 'pointer',
                   }}
                 >
-                  {reconnectingMatch ? '⏳ 正在重连…' : '🔄 立即重连回到战局'}
+                  {reconnectingMatch ? '正在重连…' : '立即重连回到战局'}
                 </button>
                 <button
                   type="button"

@@ -202,6 +202,7 @@ export class SoundSystem {
     if (typeof window !== 'undefined') {
       window.addEventListener('pointerdown', this.boundUnlockHandler, { passive: true });
       window.addEventListener('touchstart', this.boundUnlockHandler, { passive: true });
+      window.addEventListener('keydown', this.boundUnlockHandler, { passive: true });
       document.addEventListener('visibilitychange', this.boundVisibilityHandler);
     }
   }
@@ -503,6 +504,7 @@ export class SoundSystem {
     if (typeof window !== 'undefined') {
       window.removeEventListener('pointerdown', this.boundUnlockHandler);
       window.removeEventListener('touchstart', this.boundUnlockHandler);
+      window.removeEventListener('keydown', this.boundUnlockHandler);
       document.removeEventListener('visibilitychange', this.boundVisibilityHandler);
     }
   }

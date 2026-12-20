@@ -30598,3 +30598,236 @@ html:not(.force-landscape-rot) #root {
     font-size: 13.5px !important;
   }
 }
+
+/* ==========================================================================
+   ROUND 51 AAA COMMERCIAL POLISH — TABULAR-NUMS ANTI-JITTER, ACCESSIBILITY,
+   TACTILE MICRO-FEEDBACK, CUSTOM STARLIGHT SCROLLBARS & GPU CONTAINMENT
+   ========================================================================== */
+
+/* (#29) Tabular numerals across all live-updating HUD counters so numbers NEVER jitter horizontally */
+.tft-timer-text,
+.tft-stage-badge,
+.tp-hp-num,
+.meter-val-pct,
+.tmo-gold-val,
+.tmo-xp-frac,
+.tmo-lvl-badge,
+.pro-card-cost,
+.net-ping-text,
+.match-load-pct,
+.msm-pro-rank-num,
+.msm-pc-stat-box strong,
+.msm-pc-mvp-dmg,
+.cv2-queue-timer,
+.fl-queue-clock {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* (#30) Accessibility: Respect OS reduced-motion preference gracefully */
+@media (prefers-reduced-motion: reduce) {
+  .tp-fire-vfx,
+  .foil-sweep,
+  .epic-sweep,
+  .merge-radiant-sweep,
+  .mythic-spark,
+  .mf-rays {
+    animation: none !important;
+  }
+}
+
+/* (#31) Keyboard focus-visible starlight ring (visible only on keyboard Tab navigation, never on mouse click) */
+button:focus-visible,
+[role="tab"]:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(250, 204, 21, 0.85) !important;
+  outline-offset: 2px !important;
+}
+
+/* (#32) Crisp tactile press feedback on primary game buttons */
+.tmo-orb:active:not(:disabled),
+.tft-pro-card:active:not(:disabled),
+.msm-pro-play-again:active:not(:disabled),
+.thmp-art-tile:active:not(:disabled),
+.thmp-hex-exit-btn:active:not(:disabled),
+.spectate-return-fab:active:not(:disabled) {
+  transform: scale(0.965);
+  transition: transform 0.08s ease;
+}
+
+/* (#33) Sleek Starlight dark-gold custom scrollbars (eliminates harsh native Windows grey scrollbars) */
+.sv-body,
+.msm-pro-pc-panel,
+.compendium-lr-body,
+.imc-messages,
+.cv2-chat-messages,
+.fl-chat-list {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 95, 0.42) rgba(8, 16, 32, 0.28);
+}
+.sv-body::-webkit-scrollbar,
+.msm-pro-pc-panel::-webkit-scrollbar,
+.compendium-lr-body::-webkit-scrollbar,
+.imc-messages::-webkit-scrollbar,
+.cv2-chat-messages::-webkit-scrollbar,
+.fl-chat-list::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.sv-body::-webkit-scrollbar-thumb,
+.msm-pro-pc-panel::-webkit-scrollbar-thumb,
+.compendium-lr-body::-webkit-scrollbar-thumb,
+.imc-messages::-webkit-scrollbar-thumb,
+.cv2-chat-messages::-webkit-scrollbar-thumb,
+.fl-chat-list::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 95, 0.42);
+  border-radius: 999px;
+}
+.sv-body::-webkit-scrollbar-track,
+.msm-pro-pc-panel::-webkit-scrollbar-track,
+.compendium-lr-body::-webkit-scrollbar-track,
+.imc-messages::-webkit-scrollbar-track,
+.cv2-chat-messages::-webkit-scrollbar-track,
+.fl-chat-list::-webkit-scrollbar-track {
+  background: rgba(8, 16, 32, 0.2);
+}
+
+/* (#34) Prevent accidental text selection & iOS long-press callout on HUD while keeping chat/inputs selectable */
+.tft-hud-layer,
+.tft-top-arch,
+.tft-left-rail,
+.tft-right-rail,
+.tft-pro-dock,
+.tft-mobile-corner-orbs {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tft-hud-layer input,
+.tft-hud-layer textarea,
+.imc-messages,
+.cv2-chat-messages,
+.fl-chat-list {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* (#35-#37) GPU containment for high-frequency HUD rails & non-blocking VFX overlays */
+.tft-left-rail,
+.tft-right-rail {
+  contain: layout style;
+}
+.tft-pro-card img,
+.msm-pro-u-art img,
+.meter-hero-avatar {
+  image-rendering: -webkit-optimize-contrast;
+}
+.tp-fire-vfx,
+.tp-fire-svg,
+.tp-fire-halo,
+.merge-radiant-sweep,
+.foil-sweep,
+.epic-sweep {
+  pointer-events: none !important;
+}
+
+/* (#39) Clear unaffordable shop card visual cue (dimmed art + crisp red cost) */
+.tft-pro-card.is-unaffordable .pro-card-art-area {
+  filter: saturate(0.55) brightness(0.76);
+}
+.tft-pro-card.is-unaffordable .pro-card-cost {
+  color: #fca5a5 !important;
+}
+
+/* (#40) Subtle radiant breathing glow on Play-Again CTA */
+@keyframes msmCtaPulse {
+  0%, 100% { box-shadow: 0 6px 20px rgba(56, 189, 248, 0.34), 0 0 0 1px rgba(250, 204, 21, 0.55); }
+  50% { box-shadow: 0 8px 28px rgba(56, 189, 248, 0.52), 0 0 14px rgba(250, 204, 21, 0.42); }
+}
+.msm-pro-play-again {
+  animation: msmCtaPulse 2.8s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   ROUND 52 AUTHORITY — PC LEFT ITEM FORGE ZERO-CLIPPING & PC/PAD BOTTOM
+   SHOP DRAG-TO-SELL OVERLAY
+   ========================================================================== */
+
+/* (#4) PC Left Item Forge: Ensure 44px columns match 44px slots so right-side icons are NEVER clipped! */
+@media (min-width: 1025px) and (min-height: 561px) {
+  .tft-left-rail {
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+  .tft-left-rail .tft-item-forge,
+  .tft-left-rail .tft-item-forge.mobile-expanded,
+  .tft-left-rail .tft-item-forge.is-open {
+    width: max-content !important;
+    max-width: none !important;
+    overflow: visible !important;
+    padding: 6px !important;
+  }
+  .tft-left-rail .tft-item-forge .forge-grid {
+    width: max-content !important;
+    max-width: none !important;
+    overflow: visible !important;
+    grid-auto-columns: 44px !important;
+    gap: 6px !important;
+  }
+  .tft-left-rail .tft-item-forge .forge-grid.cols-1 {
+    grid-template-columns: 44px !important;
+    grid-auto-flow: row !important;
+    grid-template-rows: none !important;
+  }
+  .tft-left-rail .tft-item-forge .forge-grid.cols-2 {
+    grid-template-columns: repeat(2, 44px) !important;
+    grid-auto-flow: column !important;
+    grid-template-rows: repeat(8, 44px) !important;
+  }
+  .tft-left-rail .tft-item-forge .forge-grid .forge-slot {
+    width: 44px !important;
+    height: 44px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* (#2) PC & Pad Bottom Shop Drag-to-Sell Overlay (replaces corner fan zones on PC/Pad!) */
+.shop-cards-stage {
+  position: relative;
+}
+.pc-shop-sell-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(180deg, rgba(16, 26, 48, 0.92), rgba(24, 16, 20, 0.94));
+  border: 2px dashed rgba(250, 204, 21, 0.65);
+  color: #fef3c7;
+  pointer-events: none;
+  transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.pc-shop-sell-overlay.hot {
+  background: linear-gradient(180deg, rgba(153, 27, 27, 0.9), rgba(127, 29, 29, 0.95));
+  border-style: solid;
+  border-color: #fde047;
+  box-shadow: inset 0 0 28px rgba(250, 204, 21, 0.3), 0 0 22px rgba(239, 68, 68, 0.45);
+}
+.pc-shop-sell-overlay .psso-label {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.pc-shop-sell-overlay .psso-price {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+}

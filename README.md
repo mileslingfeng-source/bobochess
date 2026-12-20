@@ -8,11 +8,17 @@
 [![Play Live](https://img.shields.io/badge/Play%20Live-bobochess.top-f5c95d?style=for-the-badge&logo=googlechrome&logoColor=081022)](https://bobochess.top)
 [![Telegram Group](https://img.shields.io/badge/Telegram-Official%20Group-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/+CN7vYwbBPEQ0MGEx)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0%20%2B%20Commercial-38bdf8?style=for-the-badge)](LICENSE)
-[![CI Gate](https://img.shields.io/badge/QA%20Tests-84%2F84%20Passing-4ade80?style=for-the-badge)](.github/workflows/ci.yml)
+[![CI Gate](https://img.shields.io/badge/QA%20Tests-94%2F94%20Passing-4ade80?style=for-the-badge)](.github/workflows/ci.yml)
 [![Docker Ready](https://img.shields.io/badge/Docker-1--Command%20Deploy-2496ed?style=for-the-badge&logo=docker&logoColor=white)](docker-compose.yml)
 
-**🌐 Official Live Server / 官方体验服**: **[https://bobochess.top](https://bobochess.top)**
-**✈️ Official Telegram Community / 官方玩家大群**: **[Join Group](https://t.me/+CN7vYwbBPEQ0MGEx)** · **💬 Support & Business / 客服与商业合作**: **[@vChloem](https://t.me/vChloem)**
+**🌐 Instant Play (No Download · No Forced Login) / 免下载点开即玩**: **[https://bobochess.top](https://bobochess.top)**
+**✈️ Official Telegram Community / 官方玩家大群**: **[Join Group](https://t.me/+CN7vYwbBPEQ0MGEx)** · **💬 Support & Commercial Licensing / 客服与商业授权**: **[@vChloem](https://t.me/vChloem)**
+
+<br />
+
+<a href="https://bobochess.top">
+  <img src="public/share-poster.jpg" alt="BoboChess · 星穹弈境 — 60 FPS Web 3D Auto-Battler" width="88%" />
+</a>
 
 </div>
 
@@ -44,7 +50,7 @@ docker compose --profile standalone up -d --build
 ### Local Development (Node.js 22+)
 ```bash
 npm ci
-npm test              # Runs full 84-test QA & multiplayer regression suite
+npm test              # Runs full 94-test QA & multiplayer regression suite
 npx tsc --noEmit      # Strict TypeScript check
 npm run server        # Authoritative Node.js/Colyseus game server (:2567)
 npm run dev           # Vite 3D client (:5173)

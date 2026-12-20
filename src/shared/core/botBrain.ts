@@ -114,12 +114,12 @@ export interface ScheduledPvpPairing {
 }
 
 export const BOT_PERSONALITIES: BotPersonality[] = [
-  { id: 'bot_1', name: '极地战神·AI', styleTag: '弗雷尔卓德重装', avatarColor: '#4de2ff', preferredTraits: ['freljord', 'marksman', 'warden'], greedGoldFloor: 40, elo: 1280 },
-  { id: 'bot_2', name: '诺克萨斯·AI', styleTag: '连胜赌狗', avatarColor: '#ff5268', preferredTraits: ['noxus', 'berserker', 'assassin'], greedGoldFloor: 30, elo: 1320 },
-  { id: 'bot_3', name: '德玛法王·AI', styleTag: '光辉法系', avatarColor: '#ffd452', preferredTraits: ['demacia', 'sorcerer', 'mystic'], greedGoldFloor: 50, elo: 1410 },
+  { id: 'bot_1', name: '极地战神·AI', styleTag: '极霜北境重装', avatarColor: '#4de2ff', preferredTraits: ['freljord', 'marksman', 'warden'], greedGoldFloor: 40, elo: 1280 },
+  { id: 'bot_2', name: '赤铁霸主·AI', styleTag: '连胜赌狗', avatarColor: '#ff5268', preferredTraits: ['noxus', 'berserker', 'assassin'], greedGoldFloor: 30, elo: 1320 },
+  { id: 'bot_3', name: '圣穹法王·AI', styleTag: '光辉法系', avatarColor: '#ffd452', preferredTraits: ['demacia', 'sorcerer', 'mystic'], greedGoldFloor: 50, elo: 1410 },
   { id: 'bot_4', name: '影流之主·AI', styleTag: '暗影切后排', avatarColor: '#c45eff', preferredTraits: ['ionia', 'assassin', 'challenger'], greedGoldFloor: 30, elo: 1350 },
   { id: 'bot_5', name: '虚空主宰·AI', styleTag: '虚空斗士', avatarColor: '#9c4dff', preferredTraits: ['void', 'brawler', 'slayer'], greedGoldFloor: 50, elo: 1480 },
-  { id: 'bot_6', name: '祖安重炮·AI', styleTag: '皮城枪手', avatarColor: '#3ce896', preferredTraits: ['zaun', 'piltover', 'gunner'], greedGoldFloor: 40, elo: 1250 },
+  { id: 'bot_6', name: '深渊重炮·AI', styleTag: '机巧枪手', avatarColor: '#3ce896', preferredTraits: ['zaun', 'piltover', 'gunner'], greedGoldFloor: 40, elo: 1250 },
   { id: 'bot_7', name: '飞升九五·AI', styleTag: '运营速九', avatarColor: '#ffaa38', preferredTraits: ['shurima', 'targon', 'invoker'], greedGoldFloor: 50, elo: 1560 },
 ];
 
@@ -1372,13 +1372,19 @@ export function settleBotRound(
   won: boolean,
   damageTaken: number,
   isPvp = true,
+  isDraw = false,
 ): void {
   if (!bot.alive) return;
-  settleRoundEconomy(bot.economy, roundIndex, won, isPvp);
+  if (isDraw && isPvp) {
+    bot.economy.streak = 0;
+    settleRoundEconomy(bot.economy, roundIndex, false, false);
+  } else {
+    settleRoundEconomy(bot.economy, roundIndex, won, isPvp);
+  }
   if (bot.economy.streak > (bot.maxWinStreak ?? 0)) {
     bot.maxWinStreak = bot.economy.streak;
   }
-  if (!won && damageTaken > 0) {
+  if ((!won || isDraw) && damageTaken > 0) {
     bot.hp = Math.max(0, bot.hp - damageTaken);
     if (bot.hp <= 0) {
       bot.alive = false;

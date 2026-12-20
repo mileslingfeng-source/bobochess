@@ -20,8 +20,26 @@ export class AppErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    const msg = error?.message || 'Unknown';
+    // Stale chunk preload error after a fresh deploy -> auto-reload once instead of crashing!
+    if (/Unable to preload CSS|Importing a module script failed|Failed to fetch dynamically imported module/i.test(msg)) {
+      try {
+        const lastReload = Number(window.sessionStorage.getItem('bobochess_chunk_reload_at') || '0');
+        if (Date.now() - lastReload > 15_000) {
+          window.sessionStorage.setItem('bobochess_chunk_reload_at', String(Date.now()));
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // fall through
+      }
+    }
+    // Do not spam crash telemetry for unsupported WebGL environments (headless crawlers / disabled GPU)
+    if (/WebGL not supported/i.test(msg)) {
+      return;
+    }
     void onlineClient.reportClientError(
-      `ReactErrorBoundary: ${error?.message || 'Unknown'}`,
+      `ReactErrorBoundary: ${msg}`,
       `${error?.stack || ''}\n${info.componentStack || ''}`,
       { kind: 'react', includeScreenshot: true },
     );
@@ -29,6 +47,7 @@ export class AppErrorBoundary extends React.Component<
 
   render() {
     if (this.state.hasError) {
+      const isWebglUnsupported = /WebGL not supported/i.test(this.state.message);
       return (
         <div
           style={{
@@ -52,10 +71,19 @@ export class AppErrorBoundary extends React.Component<
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: 42, marginBottom: 8 }}>🛡️</div>
-            <h2 style={{ margin: '0 0 8px', color: '#ffe599' }}>《金卜卜 · 星穹弈境》防崩溃护盾</h2>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+              <svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+                <path d="M24 4L40 10v13c0 10.6-6.8 18.4-16 21-9.2-2.6-16-10.4-16-21V10L24 4z" fill="rgba(255,214,102,0.16)" stroke="#ffd666" strokeWidth="2.4" />
+                <path d="M18 24l4.5 4.5L31 19" stroke="#fde68a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h2 style={{ margin: '0 0 8px', color: '#ffe599' }}>
+              {isWebglUnsupported ? '需要开启 3D 硬件加速（WebGL）' : '《金卜卜 · 星穹弈境》防崩溃护盾'}
+            </h2>
             <p style={{ fontSize: 13, color: '#a8c6e4', lineHeight: 1.55, margin: '0 0 18px' }}>
-              已自动拦截一次异常并上报技术团队（{this.state.message}），你的账号资产与排位分完全安全。
+              {isWebglUnsupported
+                ? '当前浏览器环境未启用 WebGL 3D 渲染支持。请使用 Safari / Chrome / Edge 等现代浏览器打开，或在浏览器设置中开启「硬件加速」后刷新即可畅玩。'
+                : `已自动拦截一次异常并上报技术团队（${this.state.message}），你的账号资产与排位分完全安全。`}
             </p>
             <button
               type="button"
@@ -71,7 +99,7 @@ export class AppErrorBoundary extends React.Component<
                 cursor: 'pointer',
               }}
             >
-              🔄 立即重新进入游戏
+              立即重新进入游戏
             </button>
           </div>
         </div>

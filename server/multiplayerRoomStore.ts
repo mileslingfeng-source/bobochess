@@ -139,6 +139,7 @@ export interface BattleReportPayload {
   survivingEnemies: number;
   damageDealtToOpponent: number;
   damageTakenBySelf: number;
+  isDraw?: boolean;
 }
 
 export interface AuthoritativeRoundOutcome {
@@ -259,7 +260,10 @@ export interface ScheduledBotBattle {
   botAId: string;
   botBId?: string;
   winnerId: string | null;
+  isDraw?: boolean;
   damageToLoser: number;
+  damageToA?: number;
+  damageToB?: number;
   finishAt: number;
   settled: boolean;
 }
@@ -1412,6 +1416,61 @@ export class MultiplayerRoomStore {
     match.settledBattleKeys.add(hvhKey);
 
     const roundDef = getStageRoundDef(report.roundIndex);
+    if (report.isDraw) {
+      // Overtime Timeout Draw: BOTH sides take standard round damage & BOTH streaks reset to 0!
+      const dmgToOpp = Math.max(
+        2,
+        Math.min(
+          40,
+          Math.round(
+            report.damageDealtToOpponent ||
+              computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, report.survivingAllies)),
+          ),
+        ),
+      );
+      const dmgToRep = Math.max(
+        2,
+        Math.min(
+          40,
+          Math.round(
+            report.damageTakenBySelf ||
+              computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, report.survivingEnemies)),
+          ),
+        ),
+      );
+      if (opp.alive) {
+        opp.hp = Math.max(0, opp.hp - dmgToOpp);
+        if (opp.hp <= 0) {
+          opp.alive = false;
+          opp.eliminatedRound = report.roundIndex;
+        }
+      }
+      if (reporter.alive) {
+        reporter.hp = Math.max(0, reporter.hp - dmgToRep);
+        if (reporter.hp <= 0) {
+          reporter.alive = false;
+          reporter.eliminatedRound = report.roundIndex;
+        }
+      }
+      reporter.streak = 0;
+      opp.streak = 0;
+      match.roundOutcomes.set(`${report.roundIndex}:${reporter.accountId}`, {
+        roundIndex: report.roundIndex,
+        opponentId: opp.accountId,
+        won: false,
+        damageToOpponent: dmgToOpp,
+        damageToSelf: dmgToRep,
+      });
+      match.roundOutcomes.set(`${report.roundIndex}:${opp.accountId}`, {
+        roundIndex: report.roundIndex,
+        opponentId: reporter.accountId,
+        won: false,
+        damageToOpponent: dmgToRep,
+        damageToSelf: dmgToOpp,
+      });
+      return;
+    }
+
     const winner = report.won ? reporter : opp;
     const loser = report.won ? opp : reporter;
     const rawDmg = report.won
@@ -1497,23 +1556,21 @@ export class MultiplayerRoomStore {
       if (match.settledBattleKeys.has(pvbKey)) return;
       match.settledBattleKeys.add(pvbKey);
 
-      const dmgToOpp = report.won
-        ? Math.max(2, Math.min(40, Math.round(report.damageDealtToOpponent || computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, report.survivingAllies)))))
-        : 0;
-      const dmgToSelf = !report.won
-        ? Math.max(2, Math.min(40, Math.round(report.damageTakenBySelf || computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, report.survivingEnemies)))))
-        : 0;
+      const isDraw = Boolean(report.isDraw);
+      const dmgToOpp =
+        report.won || isDraw
+          ? Math.max(2, Math.min(40, Math.round(report.damageDealtToOpponent || computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, report.survivingAllies)))))
+          : 0;
+      const dmgToSelf =
+        !report.won || isDraw
+          ? Math.max(2, Math.min(40, Math.round(report.damageTakenBySelf || computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, report.survivingEnemies)))))
+          : 0;
 
       if (dmgToOpp > 0 && opp.alive) {
         opp.hp = Math.max(0, opp.hp - dmgToOpp);
         if (opp.hp <= 0) {
           opp.alive = false;
           opp.eliminatedRound = rIdx;
-        }
-        const bs = match.botStates?.get(opp.accountId);
-        if (bs) {
-          bs.hp = opp.hp;
-          bs.alive = opp.alive;
         }
       }
       if (dmgToSelf > 0 && reporter.alive) {
@@ -1523,17 +1580,39 @@ export class MultiplayerRoomStore {
           reporter.eliminatedRound = rIdx;
         }
       }
-      reporter.streak = report.won
-        ? reporter.streak >= 0
-          ? reporter.streak + 1
-          : 1
-        : reporter.streak <= 0
-          ? reporter.streak - 1
-          : -1;
+      // Update BOTH human reporter AND opponent Bot streak cleanly (fixes flaming avatar staying on defeated Bot!)
+      if (isDraw) {
+        reporter.streak = 0;
+        opp.streak = 0;
+      } else {
+        reporter.streak = report.won
+          ? reporter.streak >= 0
+            ? reporter.streak + 1
+            : 1
+          : reporter.streak <= 0
+            ? reporter.streak - 1
+            : -1;
+        opp.streak = report.won
+          ? opp.streak <= 0
+            ? opp.streak - 1
+            : -1
+          : opp.streak >= 0
+            ? opp.streak + 1
+            : 1;
+      }
+      const bs = match.botStates?.get(opp.accountId);
+      if (bs) {
+        bs.hp = opp.hp;
+        bs.alive = opp.alive;
+        bs.economy.streak = opp.streak;
+        if (bs.economy.streak > (bs.maxWinStreak ?? 0)) {
+          bs.maxWinStreak = bs.economy.streak;
+        }
+      }
       match.roundOutcomes.set(`${rIdx}:${reporter.accountId}`, {
         roundIndex: rIdx,
         opponentId: opp.accountId,
-        won: report.won,
+        won: report.won && !isDraw,
         damageToOpponent: dmgToOpp,
         damageToSelf: dmgToSelf,
       });
@@ -2033,11 +2112,19 @@ export class MultiplayerRoomStore {
           simSeed,
           Math.max(12, totalCombatSec - 1),
         );
-        const aWon = sim.winner === 'A' || (sim.winner === 'draw' && idA < idB);
-        const winnerId = aWon ? idA : idB;
-        const loserId = aWon ? idB : idA;
-        const survivingWinners = Math.max(1, aWon ? sim.survivingA : sim.survivingB);
-        const dmg = computePlayerRoundDamage(roundDef.stageNumber, survivingWinners);
+        const isDraw = sim.winner === 'draw';
+        const aWon = sim.winner === 'A';
+        const winnerId = isDraw ? null : aWon ? idA : idB;
+        const dmgToA = isDraw
+          ? computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, sim.survivingB))
+          : aWon
+            ? 0
+            : computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, sim.survivingB));
+        const dmgToB = isDraw
+          ? computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, sim.survivingA))
+          : aWon
+            ? computePlayerRoundDamage(roundDef.stageNumber, Math.max(1, sim.survivingA))
+            : 0;
         const finishAt = startedAt + Math.round(sim.durationSec * 1000);
         if (finishAt > maxFinishAt) maxFinishAt = finishAt;
         scheduled.push({
@@ -2046,11 +2133,13 @@ export class MultiplayerRoomStore {
           botAId: idA,
           botBId: idB,
           winnerId,
-          damageToLoser: dmg,
+          isDraw,
+          damageToLoser: isDraw ? Math.max(dmgToA, dmgToB) : aWon ? dmgToB : dmgToA,
+          damageToA: dmgToA,
+          damageToB: dmgToB,
           finishAt,
           settled: false,
         });
-        void loserId;
       }
     } else if (roundDef.kind === 'pve') {
       for (const [botId, bs] of match.botStates.entries()) {
@@ -2105,15 +2194,22 @@ export class MultiplayerRoomStore {
         const bsA = match.botStates.get(battle.botAId);
         const bsB = match.botStates.get(battle.botBId);
         if (pA && pB && bsA && bsB && pA.alive && pB.alive) {
-          const aWon = battle.winnerId === battle.botAId;
-          settleBotRound(bsA, match.roundIndex, aWon, aWon ? 0 : battle.damageToLoser, true);
-          settleBotRound(bsB, match.roundIndex, !aWon, aWon ? battle.damageToLoser : 0, true);
+          if (battle.isDraw) {
+            settleBotRound(bsA, match.roundIndex, false, battle.damageToA ?? battle.damageToLoser, true, true);
+            settleBotRound(bsB, match.roundIndex, false, battle.damageToB ?? battle.damageToLoser, true, true);
+          } else {
+            const aWon = battle.winnerId === battle.botAId;
+            settleBotRound(bsA, match.roundIndex, aWon, aWon ? 0 : battle.damageToLoser, true);
+            settleBotRound(bsB, match.roundIndex, !aWon, aWon ? battle.damageToLoser : 0, true);
+          }
           pA.hp = bsA.hp;
           pA.alive = bsA.alive;
+          pA.streak = bsA.economy.streak;
           pA.combatFinishedRound = Math.max(pA.combatFinishedRound, match.roundIndex);
           if (!pA.alive && pA.eliminatedRound === null) pA.eliminatedRound = match.roundIndex;
           pB.hp = bsB.hp;
           pB.alive = bsB.alive;
+          pB.streak = bsB.economy.streak;
           pB.combatFinishedRound = Math.max(pB.combatFinishedRound, match.roundIndex);
           if (!pB.alive && pB.eliminatedRound === null) pB.eliminatedRound = match.roundIndex;
         }

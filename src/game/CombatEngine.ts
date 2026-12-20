@@ -1005,7 +1005,8 @@ export class CombatEngine {
         }
         return;
       }
-      const [ax, az] = roomSpots[idx % roomSpots.length];
+      const [rawAx, rawAz] = roomSpots[idx % roomSpots.length];
+      const [ax, az] = this.clampRoomFloorPoint(rawAx, rawAz);
       const view = new LittleLegendView(
         this.scene,
         this.arena.shadowGenerator,
@@ -2665,16 +2666,28 @@ export class CombatEngine {
   }
 
   private serializeLocalBoardForSync(): LiveMatchBoardUnitDto[] {
-    // CRITICAL (#5 & #6): NEVER serialize combat-only summons (Voidlings / Void Bosses / Sand Soldiers / Tibbers)
-    // onto the player's permanent server board! Only real champions + persistent Piltover T-Hex belong on the board!
-    return this.getPlayerBoardUnits()
-      .filter((u) => !u.state.summonKind || u.state.summonKind === 'trait_persistent')
-      .map((u) => ({
-        configId: u.state.config.id,
-        star: u.state.star,
-        hex: { col: u.state.hex.col, row: u.state.hex.row },
-        items: [...u.state.items],
-      }));
+    // CRITICAL (#1, #5 & #6):
+    // - NEVER serialize combat-only summons (Voidlings / Void Bosses / Sand Soldiers / Tibbers)
+    // - ALWAYS use TRUE ownership `(originalTeam ?? team) === 'player'` & prep `homeHex` during combat
+    //   so 3★ Sylas mind-controlled player units NEVER vanish from server board sync,
+    //   and mind-controlled enemy units NEVER leak into the player's permanent board!
+    return this.units
+      .filter(
+        (u) =>
+          (u.state.originalTeam ?? u.state.team) === 'player' &&
+          u.state.benchSlot === null &&
+          !u.isCanonicalClone &&
+          (!u.state.summonKind || u.state.summonKind === 'trait_persistent'),
+      )
+      .map((u) => {
+        const h = this.phase === 'prep' ? u.state.hex : (u.initialHex ?? u.state.hex);
+        return {
+          configId: u.state.config.id,
+          star: u.state.star,
+          hex: { col: h.col, row: h.row },
+          items: [...u.state.items],
+        };
+      });
   }
 
   private serializeLocalBenchForSync(): LiveMatchBenchUnitDto[] {
@@ -3137,6 +3150,7 @@ export class CombatEngine {
             this.economy.level = Math.max(1, Math.min(10, selfRemote.level));
             this.economy.xp = Math.max(0, selfRemote.xp ?? this.economy.xp);
             this.economy.streak = selfRemote.streak;
+            this.littleLegend.setStreakLevel(this.economy.streak);
             this.pendingRoundIncome = null;
             this.roundSettled = true;
             const targetLabel = getStageRoundDef(res.clock.roundIndex).label;
@@ -3153,17 +3167,24 @@ export class CombatEngine {
               this.economy.level = Math.max(1, Math.min(10, selfRemote.level));
               this.economy.xp = Math.max(0, selfRemote.xp ?? this.economy.xp);
               this.economy.streak = selfRemote.streak;
+              this.littleLegend.setStreakLevel(this.economy.streak);
               this.pendingRoundIncome = null;
               this.roundSettled = true;
             } else {
-              const aliveP = this.getPlayerBoardUnits().filter((u) => u.state.alive).length;
+              const aliveP = this.getPlayerBoardUnits().filter((u) => u.state.alive && !u.state.summonKind).length;
               const aliveE = this.units.filter(
-                (u) => u.state.team === 'enemy' && u.state.benchSlot === null && u.state.alive,
+                (u) => u.state.team === 'enemy' && u.state.benchSlot === null && u.state.alive && !u.state.summonKind,
               ).length;
-              const won = this.pvpCanonicalFlip ? aliveE >= aliveP : aliveP >= aliveE;
-              const survEnemies = this.pvpCanonicalFlip ? aliveP : aliveE;
-              this.phase = won ? 'victory' : 'defeat';
-              this.settleTftRoundOutcome(won, survEnemies);
+              if (aliveP > 0 && aliveE > 0) {
+                const survEnemies = this.pvpCanonicalFlip ? aliveP : aliveE;
+                this.phase = 'defeat';
+                this.settleTftRoundOutcome(false, survEnemies, undefined, true);
+              } else {
+                const won = this.pvpCanonicalFlip ? aliveE > aliveP : aliveP > aliveE;
+                const survEnemies = this.pvpCanonicalFlip ? aliveP : aliveE;
+                this.phase = won ? 'victory' : 'defeat';
+                this.settleTftRoundOutcome(won, survEnemies);
+              }
             }
           }
           await this.advanceToNextRound(res.clock.roundIndex, true);
@@ -3241,14 +3262,21 @@ export class CombatEngine {
               this.serverWaitingOthersText = `✨ 全员选秀完成！${Math.max(1, Math.ceil(srvRemSec))}s 后全员同步返回棋盘…`;
             } else {
               if (this.phase === 'combat' && !this.roundSettled) {
-                const aliveP = this.getPlayerBoardUnits().filter((u) => u.state.alive).length;
+                const aliveP = this.getPlayerBoardUnits().filter((u) => u.state.alive && !u.state.summonKind).length;
                 const aliveE = this.units.filter(
-                  (u) => u.state.team === 'enemy' && u.state.benchSlot === null && u.state.alive,
+                  (u) => u.state.team === 'enemy' && u.state.benchSlot === null && u.state.alive && !u.state.summonKind,
                 ).length;
-                const won = this.pvpCanonicalFlip ? aliveE >= aliveP : aliveP >= aliveE;
-                const survEnemies = this.pvpCanonicalFlip ? aliveP : aliveE;
-                this.phase = won ? 'victory' : 'defeat';
-                this.settleTftRoundOutcome(won, survEnemies);
+                if (aliveP > 0 && aliveE > 0) {
+                  // Timer expired with BOTH sides alive -> Overtime Draw (BOTH players take damage!)
+                  const survEnemies = this.pvpCanonicalFlip ? aliveP : aliveE;
+                  this.phase = 'defeat';
+                  this.settleTftRoundOutcome(false, survEnemies, undefined, true);
+                } else {
+                  const won = this.pvpCanonicalFlip ? aliveE > aliveP : aliveP > aliveE;
+                  const survEnemies = this.pvpCanonicalFlip ? aliveP : aliveE;
+                  this.phase = won ? 'victory' : 'defeat';
+                  this.settleTftRoundOutcome(won, survEnemies);
+                }
               }
               this.serverWaitingOthersText = '✨ 全员本轮结束 · 即将同步进入下一阶段…';
             }
@@ -5779,19 +5807,7 @@ export class CombatEngine {
   }
 
   public selectInventoryItem(index: number | null): void {
-    if (
-      index !== null &&
-      this.selectedItemIndex !== null &&
-      this.selectedItemIndex !== index
-    ) {
-      // Clicking a second base component while holding a first base component crafts directly!
-      const a = this.itemInventory[this.selectedItemIndex];
-      const b = this.itemInventory[index];
-      if (a && b && combineComponents(a, b)) {
-        this.combineInventoryItems(this.selectedItemIndex, index);
-        return;
-      }
-    }
+    // Crafting ONLY happens via drag-to-combine in inventory or dragging/equipping onto a hero (NO click-two-items combine!)
     this.selectedItemIndex = this.selectedItemIndex === index ? null : index;
     this.emitHudSnapshot();
   }
@@ -6828,10 +6844,10 @@ export class CombatEngine {
       if (unit) {
         this.units.push(unit);
         this.vfx.spawnCastBurst(unit.view.root.position, isLegendary ? 'gold' : 'frost');
-        summonedNames.push(isLegendary ? `👑5费·${chosen.name}` : chosen.name);
+        summonedNames.push(isLegendary ? `${chosen.cost}费·${chosen.name}` : chosen.name);
         this.resolveStarMerges();
       }
-      if (isLegendary) break; // Strictly max 1 hidden 5-cost per round (random unmaxed Fizz/Veigar at 7-Yordle!)
+      if (isLegendary) break; // Strictly max 1 hidden summon per round (4-cost Fizz at 3/5-Yordle, or Fizz/5-cost Veigar at 7-Yordle!)
     }
 
     if (summonedNames.length > 0) {
@@ -6841,29 +6857,34 @@ export class CombatEngine {
       const tierLabel = yordleSyn.count >= 7 ? '7星灵棱彩狂欢' : yordleSyn.count >= 5 ? '5星灵传送门' : '3星灵传送门';
       this.callbacks.onSkillBanner(
         legendarySummonedCount > 0
-          ? `👑 【${tierLabel}】召唤 ${summonedNames.length} 名奇兵：${summonedNames.join(' + ')}！`
-          : `🍄 【${tierLabel}】免费召唤 ${summonedNames.length} 名星灵：${summonedNames.join(' + ')}！`,
+          ? `【${tierLabel}】全员三星觉醒，召唤奇兵：${summonedNames.join(' + ')}！`
+          : `【${tierLabel}】免费召唤星灵：${summonedNames.join(' + ')}！`,
       );
       this.pushLog(
         legendarySummonedCount > 0
-          ? `👑 【${tierLabel}】全员三星觉醒！本回合免费召唤 ${legendarySummonedCount} 张 5 费传说：${summonedNames.join('、')}！`
-          : `🍄 【${tierLabel}】班德尔传送门免费召唤未满三星星灵：${summonedNames.join('、')}！`,
+          ? `【${tierLabel}】全员三星觉醒！本回合免费召唤隐藏奇兵：${summonedNames.join('、')}！`
+          : `【${tierLabel}】星灵传送门免费召唤未满三星星灵：${summonedNames.join('、')}！`,
       );
     }
   }
 
-  private resetPlayerUnitsToPrepPositions(): void {
-    this.cleanupCanonicalRedPvp();
-    this.voidBossSummonedPlayer = false;
-    this.voidBossSummonedEnemy = false;
-    // Restore any temporary mind-controlled enemy units back to their original team BEFORE stats/cleanup
-    // so converted enemies NEVER leak into the player's permanent board or match history!
+  private restoreMindControlledUnits(): void {
     for (const u of this.units) {
-      if (u.state.mindControlled) {
+      if (u.state.mindControlled || (u.state.originalTeam && u.state.team !== u.state.originalTeam)) {
         u.state.team = u.state.originalTeam ?? 'enemy';
         u.state.mindControlled = false;
         u.state.originalTeam = undefined;
       }
+    }
+  }
+
+  private resetPlayerUnitsToPrepPositions(): void {
+    this.restoreMindControlledUnits();
+    this.cleanupCanonicalRedPvp();
+    this.voidBossSummonedPlayer = false;
+    this.voidBossSummonedEnemy = false;
+    // Ensure time-freeze & boss visuals are reset cleanly
+    for (const u of this.units) {
       u.state.timeFrozenTimer = 0;
       if (!u.isBoss) {
         u.view.setBossVisual(1.0);
@@ -7294,7 +7315,7 @@ export class CombatEngine {
     // 1) Right at combat end: update PvP streak & grant +1 Win Bonus Gold IMMEDIATELY (PvP wins only!).
     // 2) Defer Base Income + Interest + Streak Bonus + Passive +2 XP until the transition countdown finishes
     //    and the next Prep Phase starts, so players can pick up gold orbs or sell bench units during transition to hit 10/20/30/40/50 interest!
-    const combatEndEco = applyCombatEndWinAndStreak(this.economy, won, isPvp);
+    const combatEndEco = applyCombatEndWinAndStreak(this.economy, won, isPvp, isOvertimeDraw);
     if (combatEndEco.winBonus > 0) {
       this.matchTotalGoldEarned += combatEndEco.winBonus;
     }
@@ -7506,19 +7527,29 @@ export class CombatEngine {
       this.pendingBattleReport = {
         roundIndex: this.roundIndex,
         opponentId: isPvp ? this.currentOpponentBotId : null,
-        won,
-        survivingAllies: survivingAllies.filter((u) => !u.state.mindControlled).length || 1,
-        survivingEnemies,
+        won: won && !isOvertimeDraw,
+        survivingAllies: survivingAllies.filter((u) => !u.state.mindControlled && !u.state.summonKind).length || 1,
+        survivingEnemies: Math.max(1, survivingEnemies),
         damageDealtToOpponent: dmgToOpponent,
         damageTakenBySelf: dmgToSelf,
+        isDraw: isOvertimeDraw || undefined,
       };
-      // Instant visual HP deduction on defeated Bot opponent (server idempotently confirms exact same HP ~80ms later,
-      // eliminating the "won combat but enemy stays at 100 HP until next Prep" lag!)
-      if (won && isPvp && !this.currentOpponentIsGhost && this.currentOpponentBotId && dmgToOpponent > 0) {
+      // Instant visual HP & streak update on Bot opponent (server idempotently confirms exact same values ~80ms later!)
+      if (isPvp && !this.currentOpponentIsGhost && this.currentOpponentBotId) {
         const oppBot = this.bots.find((b) => b.id === this.currentOpponentBotId);
         if (oppBot && oppBot.alive && !oppBot.isRemoteHuman) {
-          oppBot.hp = Math.max(0, oppBot.hp - dmgToOpponent);
-          if (oppBot.hp <= 0) oppBot.alive = false;
+          if ((won || isOvertimeDraw) && dmgToOpponent > 0) {
+            oppBot.hp = Math.max(0, oppBot.hp - dmgToOpponent);
+            if (oppBot.hp <= 0) oppBot.alive = false;
+          }
+          if (isOvertimeDraw) {
+            oppBot.economy.streak = 0;
+          } else if (won) {
+            oppBot.economy.streak = oppBot.economy.streak <= 0 ? oppBot.economy.streak - 1 : -1;
+          } else {
+            oppBot.economy.streak = oppBot.economy.streak >= 0 ? oppBot.economy.streak + 1 : 1;
+          }
+          this.opponentLittleLegend.setStreakLevel(oppBot.economy.streak);
         }
       }
       // Fire immediate unthrottled sync so server applies battleReport right away!
@@ -8686,7 +8717,22 @@ export class CombatEngine {
     if (pointerX < 0 || pointerY < 0) return false;
     const w = this.canvas.clientWidth || 844;
     const h = this.canvas.clientHeight || 390;
-    // Strict Quarter-Circle Corner Fan Hit-Test (bottom-left AND bottom-right corners ONLY — matches TFT Mobile!)
+    const isMobileViewport = w <= 960 || h <= 540;
+    if (!isMobileViewport) {
+      // PC & Pad: normal bottom shop tray drop-to-sell zone (NO corner fan zones!)
+      const shopEl = document.querySelector('.tft-shop-tray') as HTMLElement | null;
+      if (shopEl) {
+        const rect = shopEl.getBoundingClientRect();
+        if (rect.width > 40 && rect.height > 40) {
+          const canvasRect = this.canvas.getBoundingClientRect();
+          const cx = canvasRect.left + pointerX;
+          const cy = canvasRect.top + pointerY;
+          return cx >= rect.left - 18 && cx <= rect.right + 18 && cy >= rect.top - 16 && cy <= rect.bottom + 18;
+        }
+      }
+      return pointerY >= h - 190 && pointerX >= w * 0.14 && pointerX <= w * 0.86;
+    }
+    // Mobile ONLY: Strict Quarter-Circle Corner Fan Hit-Test (bottom-left AND bottom-right corners!)
     const radius = Math.min(118, Math.max(86, Math.round(Math.min(w, h) * 0.28)));
     const dy = h - pointerY;
     if (dy < 0 || dy > radius) return false;
@@ -11283,12 +11329,14 @@ export class CombatEngine {
     target: UnitEntity,
     allEnemies: UnitEntity[],
   ): void {
+    // 1-cost ranged champions NEVER dash/reposition on skill cast!
+    if (caster.state.config.cost === 1 && caster.state.config.stats.attackRange >= 2) return;
     const id = caster.state.config.id;
     const passThroughIds = new Set([
       'yasuo', 'akali', 'katarina', 'zed', 'viego', 'irelia', 'kayn', 'fizz', 'lee_sin', 'ekko', 'yone',
     ]);
     const evasiveDashIds = new Set([
-      'ezreal', 'lucian', 'kaisa', 'vayne', 'samira', 'ahri', 'tristana', 'kalista', 'caitlyn', 'jhin',
+      'ezreal', 'lucian', 'kaisa', 'vayne', 'ahri', 'kalista', 'caitlyn', 'jhin',
     ]);
     const isPassThrough = passThroughIds.has(id);
     const isEvasive = evasiveDashIds.has(id);
@@ -11393,10 +11441,10 @@ export class CombatEngine {
       caster.enragedBearTimer = 5.0;
       caster.state.manaLockTimer = Math.max(caster.state.manaLockTimer, 5.0);
       caster.view.setRagnarok(true);
-      caster.view.setGrowthScale?.(1.48);
+      caster.view.setGrowthScale?.(1.18);
       this.vfx.spawnFireExplosion(new Vector3(caster.state.worldX, 0.7, caster.state.worldZ), true);
-      this.emitFloatingPopup(caster, 100, 'shield', '🔥三星狂暴变身');
-      this.pushLog(`🐻‍❄️🔥 3★ 烈焰熔熊变身巨型熔岩狂暴形态！攻速大幅提升，持续 5 秒（期间锁蓝）！`);
+      this.emitFloatingPopup(caster, 100, 'shield', '三星熔岩狂暴');
+      this.pushLog(`3★ 烈焰熔熊开启熔岩狂暴形态！攻速大幅提升，持续 5 秒（期间锁蓝）！`);
     }
 
     // Authentic 《星穹弈境》 3★ 5-Cost Legendary 1v9 Apocalyptic Ultimate (#4)!
@@ -12863,47 +12911,35 @@ export class CombatEngine {
         break;
       }
       case 'chum_the_waters': {
-        // Fizz (潮汐海灵·潮灵·菲泽): 【巨鲨强袭】
-        // - 1★ & 2★: Localized AoE centered on primaryTarget (1★ radius 3.5 ~2 hexes, 2★ radius 4.5 ~2.5 hexes), NOT full-screen!
-        // - 3★: Full-arena 【深海海啸 · 三巨鲨吞天】 (3 colossal Leviathan Sharks hitting ALL enemies across the board)!
+        // Fizz (潮灵·菲泽 — 星灵隐藏 4 费刺客): 【巨鲨强袭】
+        // Authentic 4-cost localized shark eruption (1★ 2格 / 2★ 2.5格 / 3★ 3.2格双鲨伏击 — NOT 5-cost full-screen apocalypse!)
         const star = caster.state.star;
-        const baseDmg = star === 3 ? 1850 : star === 2 ? 640 : 400;
+        const baseDmg = star === 3 ? 1150 : star === 2 ? 490 : 320;
         const apScale = Math.max(0.5, caster.state.computedAp / 100);
         const chompDmg = Math.round(baseDmg * apScale);
-        const stunDur = star === 3 ? 2.5 : 1.5;
-        const isFullArena = star === 3;
-        const aoeRadius = star === 3 ? 99 : star === 2 ? 4.5 : 3.5;
-        const sharkScale = star === 3 ? 1.0 : star === 2 ? 0.66 : 0.5;
-        const castCenter = isFullArena
-          ? new Vector3(0, 0.08, 0)
-          : new Vector3(primaryTarget.state.worldX, 0.08, primaryTarget.state.worldZ);
+        const stunDur = star === 3 ? 2.0 : star === 2 ? 1.5 : 1.25;
+        const isFullArena = false;
+        const aoeRadius = star === 3 ? 5.2 : star === 2 ? 4.0 : 3.2;
+        const sharkScale = star === 3 ? 0.82 : star === 2 ? 0.62 : 0.48;
+        const castCenter = new Vector3(primaryTarget.state.worldX, 0.08, primaryTarget.state.worldZ);
 
         if (star === 3) {
-          caster.state.ragnarokTimer = Math.max(caster.state.ragnarokTimer, 35);
-          caster.state.qssTimer = Math.max(caster.state.qssTimer, 35);
-          caster.view.setRagnarok(true);
-          this.cameraShakeTimer = Math.max(this.cameraShakeTimer, 0.65);
-          this.sound.playVictoryFanfare(true);
+          this.cameraShakeTimer = Math.max(this.cameraShakeTimer, 0.35);
         }
         this.sound.playSharkEruption();
         this.vfx.spawnCastBurst(caster.view.root.position, 'frost');
-        // Hero ultimate cast banner removed (#11)
         this.pushLog(
-          star === 3
-            ? `🦈 3★ 潮灵·菲泽开启【深海海啸·三巨鲨吞天】：2 秒后三头远古巨鲨同时破土，对全场造成 ${chompDmg} 毁灭魔法伤害并击飞 ${stunDur}s！`
-            : `🦈 ${star}★ 潮灵·菲泽向目标区域抛下诱饵【巨鲨强袭】（半径 ${star === 2 ? '2.5' : '2'} 格），2 秒后巨鲨破土造成 ${chompDmg} 魔法伤害并击飞 ${stunDur}s！`,
+          `【巨鲨强袭】${star}★ 潮灵·菲泽向目标区域抛下诱饵，2 秒后巨鲨破土造成 ${chompDmg} 魔法伤害并击飞 ${stunDur}s！`,
         );
 
-        // 2.0-second visual telegraph (vortex + circling shark fins) -> 3D Shark(s) erupt at t = 2.0s!
+        // 2.0-second visual telegraph (vortex + circling shark fins) -> 3D Shark erupts at t = 2.0s!
         this.vfx.spawnColossalSharkEruption(castCenter, 2.0, undefined, sharkScale);
         if (star === 3) {
-          // 3★ Exclusive Spectacle: 2 additional flanking Leviathan Sharks + ocean-gold sky burst!
-          this.vfx.spawnColossalSharkEruption(new Vector3(-4.2, 0.08, -1.6), 2.0, undefined, 0.95);
-          this.vfx.spawnColossalSharkEruption(new Vector3(4.2, 0.08, 1.6), 2.0, undefined, 0.95);
-          this.vfx.spawnThreeStarFiveCostApocalypse(
-            castCenter,
-            'frost',
-            allEnemies.filter((e) => e.state.alive).map((e) => e.view.root.position),
+          this.vfx.spawnColossalSharkEruption(
+            new Vector3(castCenter.x + (castCenter.x >= 0 ? -2.2 : 2.2), 0.08, castCenter.z),
+            2.0,
+            undefined,
+            0.68,
           );
         }
         this.pendingHits.push({
@@ -15063,18 +15099,23 @@ export class CombatEngine {
     const h = Math.max(1, window.innerHeight);
     const aspect = w / h;
     const isCompactMobile = h <= 540 || w <= 960;
-    // Closer, punchier default combat framing shifted upward so the entire bottom Bench (z = -8.70) stays cleanly above the Shop!
+    const isPadTier = !isCompactMobile && (aspect < 1.55 || w <= 1280);
+    // Closer, punchier default combat framing shifted upward so the entire bottom Bench (z = -8.70)
+    // NEVER gets obscured by the expanded bottom Shop on Mobile, Pad, OR PC!
     const baseRadius = this.cameraPreset === 'low' ? 37.0 : 39.2;
     let defaultRadius = baseRadius;
     if (isCompactMobile) {
-      defaultRadius = aspect > 2.05 ? 33.2 : 34.6;
-      // Shift target Z negative so the entire bottom 9-slot bench sits cleanly ABOVE the shop dock!
-      this.camera.target.set(0, 0.2, -2.15);
+      defaultRadius = aspect > 2.05 ? 33.4 : 34.8;
+      // Shift target Z more negative so the entire 9-slot bench sits cleanly ABOVE the shop dock!
+      this.camera.target.set(0, 0.2, -2.55);
+    } else if (isPadTier) {
+      // Pad / iPad 4:3 & 3:2: pull back slightly & shift battlefield HIGHER so the bottom shop never covers the bench!
+      defaultRadius = aspect < 1.38 ? baseRadius + 4.0 : baseRadius + 2.6;
+      this.camera.target.set(0, this.cameraPreset === 'low' ? 0.5 : 0.15, this.cameraPreset === 'low' ? -3.45 : -3.95);
     } else {
-      this.camera.target.set(0, this.cameraPreset === 'low' ? 0.5 : 0.15, this.cameraPreset === 'low' ? -2.25 : -2.65);
-      if (aspect < 1.35) {
-        defaultRadius = baseRadius + 3.0;
-      } else if (aspect > 2.0) {
+      // PC Desktop: keep entire 9-slot bench clearly visible above expanded bottom shop!
+      this.camera.target.set(0, this.cameraPreset === 'low' ? 0.5 : 0.15, this.cameraPreset === 'low' ? -2.85 : -3.25);
+      if (aspect > 2.0) {
         defaultRadius = baseRadius - 1.5;
       }
     }
@@ -15152,6 +15193,7 @@ export class CombatEngine {
     this.tabHiddenAt = 0;
     this.tabHiddenSkipNextFrame = true;
     this.handleResize();
+    if (!this.disposed) this.emitHudSnapshot();
     if (this.battleMode === 'tftMatch' && this.matchResult === 'playing' && !this.disposed) {
       // Catch up local combat simulation for the exact wall-clock seconds spent minimized/backgrounded
       // so 1v7 & 8-human matches NEVER behave like a paused single-player game!
@@ -15191,6 +15233,7 @@ export class CombatEngine {
       this.scene.clearColor = new Color4(0.025, 0.055, 0.115, 1);
       this.scene.resetCachedMaterial();
       this.handleResize();
+    if (!this.disposed) this.emitHudSnapshot();
       this.setOwnArenaVisibility(this.scoutTargetId === null);
     } catch {
       // ignore transient restore errors

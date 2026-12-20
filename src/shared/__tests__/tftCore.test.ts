@@ -953,7 +953,12 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
       expect(ALL_BESPOKE_MODEL_KEYS).toContain(champ.modelKey);
     }
 
-    // 7-Yordle (5 native + 2 Yordle Emblems) activates prismatic tier with roundFreeYordle === 2
+    // 5-Yordle & 7-Yordle strictly summon 1 card per round; Fizz is 4-cost, Veigar is 5-cost!
+    expect(UNIT_CONFIG_MAP['fizz']?.cost).toBe(4);
+    expect(UNIT_CONFIG_MAP['veigar']?.cost).toBe(5);
+    const syn5 = evaluateSynergies(allYordles.map((y) => ({ configId: y.id, traits: y.traits })));
+    expect(syn5.find((s) => s.traitId === 'yordle')?.bonus?.roundFreeYordle).toBe(1);
+
     const syn7 = evaluateSynergies([
       ...allYordles.map((y) => ({ configId: y.id, traits: y.traits })),
       { configId: 'garen', traits: ['demacia', 'warden'], emblemTraits: ['yordle'] },
@@ -962,7 +967,7 @@ describe('Full 20-System 《金铲铲3D自走棋》 Verification Suite', () => {
     const y7 = syn7.find((s) => s.traitId === 'yordle')!;
     expect(y7.count).toBe(7);
     expect(y7.style).toBe('prismatic');
-    expect(y7.bonus?.roundFreeYordle).toBe(2);
+    expect(y7.bonus?.roundFreeYordle).toBe(1);
 
     // At 3/5-Yordle with all 5 shop Yordles 3★: strictly 1x hidden Fizz per round (2nd slot returns null!)
     const threeStars = new Set(allYordles.map((y) => y.id));

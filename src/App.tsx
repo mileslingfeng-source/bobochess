@@ -668,6 +668,7 @@ export function App() {
           active.blur();
         }
         engineRef.current?.cancelArmedConsumable();
+        engineRef.current?.selectInventoryItem(null);
         setShopPreviewCard(null);
         setOddsTableOpen(false);
         setXpOddsHover(false);
@@ -677,12 +678,23 @@ export function App() {
         setRecipeOpen(false);
         setCompendiumOpen(false);
         setSettingsOpen(false);
+        setTopMenuOpen(false);
+        setInMatchChatOpen(false);
+        setSurrenderConfirmOpen(false);
+        setBugFeedbackOpen(false);
+        setPinnedTraitId(null);
+        setHoveredTraitId(null);
         setScoutedPlayer(null);
         return;
       }
       if (appScreen !== 'match' || lobbyOpen) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (key === 'enter') {
+        e.preventDefault();
+        setInMatchChatOpen((v) => !v);
+        return;
+      }
       if (e.altKey && ['1', '2', '3', '4', '5'].includes(e.key)) {
         e.preventDefault();
         const slotIdx = Number(e.key) - 1;
@@ -718,6 +730,21 @@ export function App() {
         setEmoteWheelOpen((v) => !v);
       } else if (key === 't') {
         setPlannerOpen((v) => !v);
+      } else if (key === 'c') {
+        setDpsOpen((v) => !v);
+      } else if (key === 'v') {
+        setLeftRailTab((prev) => {
+          const next = prev === 'traits' ? 'items' : 'traits';
+          if (next === 'traits') {
+            setMobileForgeOpen(false);
+            engineRef.current?.selectInventoryItem(null);
+            engineRef.current?.cancelArmedConsumable();
+          } else {
+            setPinnedTraitId(null);
+            setHoveredTraitId(null);
+          }
+          return next;
+        });
       } else if (key === 'q' || (!e.altKey && e.key === '1')) {
         engineRef.current?.cycleScoutTarget(-1);
       } else if (key === 'r' || e.key === 'Tab' || (!e.altKey && e.key === '3')) {
@@ -726,6 +753,7 @@ export function App() {
       } else if (e.code === 'Space') {
         e.preventDefault();
         setScoutedPlayer(null);
+        setPinnedTraitId(null);
         void engineRef.current?.setScoutTarget(null);
         engineRef.current?.recenterCamera();
       }
@@ -1240,8 +1268,8 @@ export function App() {
             {/* LEFT ZONE: Stage Code + Compact Stage Tracker + Opening Portal Icon (Exit is cleanly inside Settings!) */}
             <div className="top-hud-left">
               {(!tft.enabled || tft.matchResult !== 'playing') && (
-                <button className="arch-icon-btn" onClick={handleReturnToLobby} title="返回奇幻大厅">
-                  🏠
+                <button className="arch-icon-btn" onClick={handleReturnToLobby} title="返回奇幻大厅" aria-label="返回奇幻大厅">
+                  <GameIcon name="home" size={16} color="#fde68a" />
                 </button>
               )}
 
@@ -1817,8 +1845,8 @@ export function App() {
             </button>
           )}
 
-          {/* Strict Quarter-Circle Corner Fan Sell Zones (bottom-left & bottom-right ONLY — matches TFT Mobile!) */}
-          {tft.enabled && tft.draggingSell && (
+          {/* Mobile ONLY: Strict Quarter-Circle Corner Fan Sell Zones (PC & Pad sell directly over bottom shop!) */}
+          {tft.enabled && isMobileLandscape && tft.draggingSell && (
             <>
               <div className={`corner-fan-sell-zone is-left ${tft.draggingSell.overZone ? 'hot' : ''}`}>
                 <svg className="cfsz-trash" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -2296,7 +2324,7 @@ export function App() {
                   onClick={() => setMobileForgeOpen((v) => !v)}
                   title="展开/收起装备栏"
                 >
-                  <span>🎒</span>
+                  <GameIcon name="shield" size={14} color="#fde68a" />
                   <b>{tft.itemInventory.length + tft.magneticRemovers + tft.itemReforgers + tft.championDuplicators}</b>
                 </button>
 
@@ -3514,15 +3542,27 @@ export function App() {
                       </button>
                     </div>
                     {tft.matchResult !== 'playing' && (
-                      <button className="tray-cta-btn" onClick={() => setAppScreen('room')}>
-                        {tft.matchResult === 'champion' ? '👑 再开' : '🔄 重开'}
+                      <button className="tray-cta-btn gv-inline" onClick={() => setAppScreen('room')}>
+                        <GameIcon name={tft.matchResult === 'champion' ? 'crown' : 'refresh'} size={13} color="#1b1000" />
+                        <span>{tft.matchResult === 'champion' ? '再开' : '重开'}</span>
                       </button>
                     )}
                   </div>
                 </div>
 
-                {/* 5 Large Official Splash Portrait Cards + Drag-to-Sell Drop Zone */}
+                {/* 5 Large Official Splash Portrait Cards + PC/Pad Drag-to-Sell Drop Zone */}
                 <div className="shop-cards-stage">
+                  {!isMobileLandscape && tft.draggingSell && (
+                    <div className={`pc-shop-sell-overlay ${tft.draggingSell.overZone ? 'hot' : ''}`}>
+                      <span className="psso-label">
+                        {tft.draggingSell.overZone ? '松手出售' : '拖到此处出售'} {tft.draggingSell.name}
+                      </span>
+                      <span className="psso-price gv-inline">
+                        <GameIcon name="gold" size={16} color="#ffd866" />
+                        <b>+{tft.draggingSell.refundGold}</b>
+                      </span>
+                    </div>
+                  )}
                   <div className="tft-cards-grid">
                     {tft.shop.map((card) => {
                       const cfg = UNIT_CONFIG_MAP[card.configId];
@@ -4122,7 +4162,7 @@ export function App() {
                       <b>{hp1} / {hp2} / {hp3}</b>
                     </div>
                     <div>
-                      <span>⚔️ 攻击 (1★/2★/3★)</span>
+                      <span className="gv-inline"><GameIcon name="sword" size={12} color="#fca5a5" /> 攻击 (1★/2★/3★)</span>
                       <b>{ad1} / {ad2} / {ad3}</b>
                     </div>
                     <div>

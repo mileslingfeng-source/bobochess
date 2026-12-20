@@ -54,6 +54,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   if (req.path.startsWith('/api/')) {
     res.on('finish', () => {
@@ -82,7 +84,7 @@ const sensitivePostBuckets = new Map<string, { count: number; resetAt: number }>
 app.use((req, res, next) => {
   const isSensitive =
     req.method === 'POST' &&
-    /^\/api\/(auth|cdk|commerce|gacha|social|friends|chat|profile)/.test(req.path);
+    /^\/api\/(auth|cdk|commerce|gacha|social|friends|chat|profile|rooms|matchmaking)/.test(req.path);
   if (!isSensitive) {
     next();
     return;
@@ -90,6 +92,12 @@ app.use((req, res, next) => {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'local').split(',')[0].trim();
   const key = `${ip}:${req.path.split('/').slice(0, 4).join('/')}`;
   const now = Date.now();
+  // Cap bucket map size under traffic spikes to prevent unbounded memory growth
+  if (sensitivePostBuckets.size > 5000) {
+    for (const [k, v] of sensitivePostBuckets.entries()) {
+      if (now >= v.resetAt) sensitivePostBuckets.delete(k);
+    }
+  }
   const bucket = sensitivePostBuckets.get(key);
   if (!bucket || now >= bucket.resetAt) {
     sensitivePostBuckets.set(key, { count: 1, resetAt: now + 60_000 });
@@ -112,6 +120,7 @@ setInterval(() => {
 
 // Lightweight Prometheus-compatible observability endpoint (#120)
 app.get('/api/metrics', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const mem = process.memoryUsage();
   const avgLatency = totalApiRequests > 0 ? Math.round(totalApiLatencyMs / totalApiRequests) : 0;
   res.json({
@@ -245,6 +254,7 @@ const SERVER_BOOT_BUILD_ID = process.env.BUILD_VERSION || `srv_${Date.now()}`;
 
 app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  const mem = process.memoryUsage();
   res.json({
     ok: true,
     service: 'jinbubu-starlight-server',
@@ -252,6 +262,8 @@ app.get('/api/health', (_req, res) => {
     rooms: ['lobby', 'preparation', 'game', 'after-game'],
     buildVersion: SERVER_BOOT_BUILD_ID,
     uptimeSec: Math.round(process.uptime()),
+    memRssMb: Math.round(mem.rss / 1024 / 1024),
+    heapUsedMb: Math.round(mem.heapUsed / 1024 / 1024),
   });
 });
 
@@ -1711,6 +1723,21 @@ app.post('/api/admin/season/reset', requireAuth, requireAdmin, (req: AuthedReque
   } catch (err) {
     res.status(400).json({ error: (err as Error).message });
   }
+});
+
+// Global JSON parse & unhandled Express error guard (never leak stack traces to clients!)
+app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (!err) {
+    next();
+    return;
+  }
+  const e = err as { type?: string; status?: number; message?: string };
+  if (e.type === 'entity.parse.failed' || e.status === 400) {
+    res.status(400).json({ ok: false, error: '请求参数格式错误' });
+    return;
+  }
+  console.error('[Server] Unhandled route error:', e.message || err);
+  res.status(500).json({ ok: false, error: '服务繁忙，请稍后重试' });
 });
 
 // === COLYSEUS 4-ROOM GAME SERVER ===

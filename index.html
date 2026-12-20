@@ -10,6 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="星穹弈境" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no, email=no, address=no" />
     <meta name="theme-color" content="#071124" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
@@ -19,19 +20,55 @@
     <meta name="x5-fullscreen" content="true" />
     <meta name="full-screen" content="yes" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href="https://bobochess.top/" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
     <link rel="icon" type="image/svg+xml" href="/apple-touch-icon.svg" />
-    <meta name="description" content="《金卜卜 · 星穹弈境》免下载网页 3D 策略自走棋：60位英雄、8人真人实时联机、双倍快乐2合1追三星五费，点开即玩！" />
+    <link rel="preload" as="image" href="/assets/images/arenas/room_gathering_hall.jpg" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta
+      name="keywords"
+      content="网页自走棋,3D自走棋,免下载自走棋,双倍快乐自走棋,星穹弈境,金卜卜,开源自走棋,BoboChess,browser auto battler,WebGL auto chess,free online auto battler,Babylon.js game,open source game"
+    />
+    <meta name="description" content="《金卜卜 · 星穹弈境 (BoboChess)》免费免下载网页 3D 策略自走棋：62位原创英雄、76件星穹神器、8人真人实时联机、双倍快乐2合1追三星五费，手机/iPad/电脑浏览器点开即玩！" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="金卜卜 · 星穹弈境 — 3D 策略自走棋（点开即玩免下载）" />
-    <meta property="og:description" content="60位英雄 · 8人真人联机 · 双倍快乐2合1！通过好友邀请加入立领 200 星钻 + 800 星币！" />
+    <meta property="og:site_name" content="BoboChess · 星穹弈境" />
+    <meta property="og:title" content="BoboChess · 星穹弈境 — 免费免下载网页 3D 策略自走棋" />
+    <meta property="og:description" content="62位原创英雄 · 8人真人联机 · 双倍快乐2合1！手机/电脑浏览器点开即玩，无需下载客户端！" />
     <meta property="og:url" content="https://bobochess.top/" />
     <meta property="og:image" content="https://bobochess.top/share-poster.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BoboChess · 星穹弈境 — 60 FPS Web 3D Auto-Battler" />
-    <meta name="twitter:description" content="62位英雄 · 8人真人联机 · 免下载即开即玩，点链接加入立领新人豪礼！" />
+    <meta name="twitter:title" content="BoboChess · 星穹弈境 — Free 60 FPS Web 3D Auto-Battler" />
+    <meta name="twitter:description" content="Play 60 FPS 3D WebGL Auto-Battler directly in your browser. 62 original heroes, 8-player real-time multiplayer, 2-for-1 Hyper Mode & Open-Source engine." />
     <meta name="twitter:image" content="https://bobochess.top/share-poster.jpg" />
-    <title>BoboChess · 星穹弈境 — 3D 策略自走棋</title>
+    <title>BoboChess · 星穹弈境 — 免费免下载网页 3D 策略自走棋 | Free Web 3D Auto-Battler</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "BoboChess · 星穹弈境",
+        "alternateName": ["金卜卜 · 星穹弈境", "BoboChess"],
+        "url": "https://bobochess.top/",
+        "image": "https://bobochess.top/share-poster.jpg",
+        "description": "Free 60 FPS WebGL 3D Auto-Battler playable instantly in any desktop or mobile browser. Features 62 original heroes, 76 items, 8-player real-time multiplayer, 2-for-1 Hyper Mode, and open-source Babylon.js + Colyseus architecture.",
+        "genre": ["Auto Battler", "Strategy", "Tactical RPG", "Multiplayer Browser Game"],
+        "playMode": ["MultiPlayer", "SinglePlayer"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Web Browser (Windows, macOS, iOS, Android)",
+        "browserRequirements": "Requires JavaScript and WebGL",
+        "inLanguage": ["zh-CN", "en"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        },
+        "sameAs": [
+          "https://github.com/mileslingfeng-source/bobochess",
+          "https://t.me/+CN7vYwbBPEQ0MGEx"
+        ]
+      }
+    </script>
     <script>
       (function () {
         var lastW = 0;
@@ -76,6 +113,19 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:760px;margin:40px auto;padding:24px;color:#e2e8f0;background:#071124;font-family:sans-serif;line-height:1.7;">
+        <h1>BoboChess · 星穹弈境 — 免费免下载网页 3D 策略自走棋</h1>
+        <p>《金卜卜 · 星穹弈境 (BoboChess)》是一款基于 WebGL (Babylon.js) 与 Colyseus 权威服务端打造的 60 FPS 网页 3D 策略自走棋，无需下载客户端，打开浏览器即可在电脑、iPad 或手机上畅玩。</p>
+        <ul>
+          <li>62 位原创星穹英雄与 76 件可自由拖拽合成的神器装备</li>
+          <li>8 人真人实时联机排位、好友开黑 3D 集结大厅与 60 FPS 实时观战</li>
+          <li>独家「双倍快乐 · 2合1」极速爽局与「经典 3合1」排位模式</li>
+          <li>100% 开源架构：<a href="https://github.com/mileslingfeng-source/bobochess">GitHub 开源仓库</a> | <a href="https://bobochess.top/official">官方网站</a> | <a href="https://t.me/+CN7vYwbBPEQ0MGEx">官方 Telegram 玩家大群</a></li>
+        </ul>
+        <p>请开启浏览器的 JavaScript 与 WebGL 支持后刷新页面即可开始对局。</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -352,88 +352,88 @@ function buildTibbersBear(
     foot.position.set(s * 0.42, 0.24, 0.08);
   }
 
-  // === ENRAGED VOLCANIC INFERNO BEAR TRANSFORMATION RIG (Hidden until skill cast, reverts cleanly on expiry!) ===
+  // === ENRAGED VOLCANIC INFERNO BEAR TRANSFORMATION RIG (Charred Obsidian + Crimson Magma — NOT all-gold!) ===
   const enragedFormNode = new TransformNode(`tibEnraged_${uid}`, scene);
   enragedFormNode.parent = bodyGroup;
-  const moltenArmor = makePbr(scene, `tibMolten_${uid}`, '#1b0706', 0.72, 0.28, '#ff4500', 0.62);
-  const solarFlame = makeGlow(scene, `tibSolar_${uid}`, '#ffae19');
-  const crimsonCore = makeGlow(scene, `tibCrim_${uid}`, '#ff2a00');
-  mats.push(moltenArmor, solarFlame, crimsonCore);
+  const moltenArmor = makePbr(scene, `tibMolten_${uid}`, '#1c090a', 0.65, 0.34, '#b8250e', 0.42);
+  const crimsonEmber = makeGlow(scene, `tibSolar_${uid}`, '#e63b14');
+  const crimsonCore = makeGlow(scene, `tibCrim_${uid}`, '#ff5c24');
+  mats.push(moltenArmor, crimsonEmber, crimsonCore);
 
-  // 1. Giant Blazing Obsidian-Magma Demon Horns + Inferno Crown on Head
+  // 1. Sculpted Obsidian-Magma Demon Horns + Armored Volcanic Shoulder Pauldrons (compact, fierce proportions)
   for (const s of [-1, 1]) {
     const bigHorn = addMesh(
-      MeshBuilder.CreateCylinder(`tibEnHrn_${uid}_${s}`, { diameterTop: 0.03, diameterBottom: 0.22, height: 0.92, tessellation: 6 }, scene),
+      MeshBuilder.CreateCylinder(`tibEnHrn_${uid}_${s}`, { diameterTop: 0.025, diameterBottom: 0.16, height: 0.62, tessellation: 6 }, scene),
       enragedFormNode,
       moltenArmor,
       meshes,
     );
-    bigHorn.position.set(s * 0.48, 2.52, 0.24);
-    bigHorn.rotation.z = -s * 0.62;
-    bigHorn.rotation.x = 0.22;
+    bigHorn.position.set(s * 0.42, 2.38, 0.22);
+    bigHorn.rotation.z = -s * 0.56;
+    bigHorn.rotation.x = 0.2;
 
     const hornFlameTip = addMesh(
-      MeshBuilder.CreateCylinder(`tibEnHrnF_${uid}_${s}`, { diameterTop: 0.01, diameterBottom: 0.14, height: 0.42, tessellation: 5 }, scene),
+      MeshBuilder.CreateCylinder(`tibEnHrnF_${uid}_${s}`, { diameterTop: 0.01, diameterBottom: 0.1, height: 0.26, tessellation: 5 }, scene),
       enragedFormNode,
-      solarFlame,
+      crimsonEmber,
       meshes,
     );
-    hornFlameTip.position.set(s * 0.76, 2.86, 0.3);
-    hornFlameTip.rotation.z = -s * 0.72;
+    hornFlameTip.position.set(s * 0.6, 2.6, 0.26);
+    hornFlameTip.rotation.z = -s * 0.66;
 
     // Armored Volcanic Spiked Shoulder Pauldrons
     const pauldron = addMesh(
-      MeshBuilder.CreateSphere(`tibEnSh_${uid}_${s}`, { diameterX: 0.72, diameterY: 0.58, diameterZ: 0.66, segments: 10 }, scene),
+      MeshBuilder.CreateSphere(`tibEnSh_${uid}_${s}`, { diameterX: 0.56, diameterY: 0.46, diameterZ: 0.52, segments: 10 }, scene),
       enragedFormNode,
       moltenArmor,
       meshes,
     );
-    pauldron.position.set(s * 0.92, 1.66, 0.04);
+    pauldron.position.set(s * 0.84, 1.6, 0.04);
 
     for (let k = 0; k < 2; k++) {
       const shSpike = addMesh(
-        MeshBuilder.CreateCylinder(`tibEnSp_${uid}_${s}_${k}`, { diameterTop: 0.02, diameterBottom: 0.16, height: 0.54, tessellation: 5 }, scene),
+        MeshBuilder.CreateCylinder(`tibEnSp_${uid}_${s}_${k}`, { diameterTop: 0.018, diameterBottom: 0.12, height: 0.36, tessellation: 5 }, scene),
         enragedFormNode,
-        k === 0 ? solarFlame : crimsonCore,
+        k === 0 ? crimsonEmber : crimsonCore,
         meshes,
       );
-      shSpike.position.set(s * (1.06 + k * 0.12), 1.98 - k * 0.18, 0.06 - k * 0.14);
-      shSpike.rotation.z = -s * (0.55 + k * 0.35);
+      shSpike.position.set(s * (0.96 + k * 0.1), 1.84 - k * 0.14, 0.06 - k * 0.12);
+      shSpike.rotation.z = -s * (0.5 + k * 0.32);
     }
 
-    // Blazing Giant Magma Claw Gauntlets
+    // Crimson Magma Claw Gauntlets
     for (let c = -1; c <= 1; c++) {
       const megaClaw = addMesh(
-        MeshBuilder.CreateCylinder(`tibEnClw_${uid}_${s}_${c}`, { diameterTop: 0.01, diameterBottom: 0.11, height: 0.64, tessellation: 5 }, scene),
+        MeshBuilder.CreateCylinder(`tibEnClw_${uid}_${s}_${c}`, { diameterTop: 0.01, diameterBottom: 0.085, height: 0.46, tessellation: 5 }, scene),
         enragedFormNode,
-        solarFlame,
+        crimsonCore,
         meshes,
       );
-      megaClaw.position.set(s * 0.84 + c * 0.14, 0.48, 0.46);
-      megaClaw.rotation.x = 0.68;
+      megaClaw.position.set(s * 0.84 + c * 0.12, 0.52, 0.4);
+      megaClaw.rotation.x = 0.62;
     }
   }
 
-  // 2. Blazing Dorsal Magma Spines down the bear's back
+  // 2. Dorsal Obsidian-Crimson Spines down the bear's back
   for (let i = 0; i < 4; i++) {
     const dorsal = addMesh(
-      MeshBuilder.CreateCylinder(`tibEnDor_${uid}_${i}`, { diameterTop: 0.02, diameterBottom: 0.24, height: 0.68 - i * 0.08, tessellation: 5 }, scene),
+      MeshBuilder.CreateCylinder(`tibEnDor_${uid}_${i}`, { diameterTop: 0.018, diameterBottom: 0.18, height: 0.46 - i * 0.05, tessellation: 5 }, scene),
       enragedFormNode,
-      i % 2 === 0 ? solarFlame : crimsonCore,
+      i % 2 === 0 ? moltenArmor : crimsonEmber,
       meshes,
     );
-    dorsal.position.set(0, 1.95 - i * 0.24, -0.52 - i * 0.12);
-    dorsal.rotation.x = -0.68 - i * 0.12;
+    dorsal.position.set(0, 1.84 - i * 0.22, -0.5 - i * 0.1);
+    dorsal.rotation.x = -0.62 - i * 0.1;
   }
 
-  // 3. Blazing Inferno Halo Ring behind Tibbers' shoulders
+  // 3. Subtle Dark-Crimson Ember Aura Ring behind shoulders (replaces oversized bright-gold torus!)
   const infernoHalo = addMesh(
-    MeshBuilder.CreateTorus(`tibEnHalo_${uid}`, { diameter: 2.15, thickness: 0.09, tessellation: 24 }, scene),
+    MeshBuilder.CreateTorus(`tibEnHalo_${uid}`, { diameter: 1.56, thickness: 0.055, tessellation: 22 }, scene),
     enragedFormNode,
-    solarFlame,
+    crimsonEmber,
     meshes,
   );
-  infernoHalo.position.set(0, 1.72, -0.58);
+  infernoHalo.position.set(0, 1.64, -0.54);
   infernoHalo.rotation.x = Math.PI * 0.5;
   enragedFormNode.setEnabled(false);
 
@@ -444,10 +444,10 @@ function buildTibbersBear(
     leftLimb,
     rightLimb,
     enragedFormNode,
-    headHeight: 2.6,
-    muzzleOffset: new Vector3(0, 1.45, 0.98),
+    headHeight: 2.5,
+    muzzleOffset: new Vector3(0, 1.4, 0.92),
     baseHoverY: 0,
-    defaultScale: 1.08,
+    defaultScale: 1.0,
     label: '烈焰巨熊 · 提伯斯',
   };
 }
@@ -1165,7 +1165,7 @@ export function createSummonView(
     for (const m of mats) {
       const base = origEmissive.get(m) ?? Color3.Black();
       if (isHitFlash) m.emissiveColor = base.add(new Color3(0.32, 0.25, 0.2));
-      else if (isEnraged) m.emissiveColor = base.add(new Color3(0.45, 0.14, 0.02));
+      else if (isEnraged) m.emissiveColor = base.add(new Color3(0.24, 0.04, 0.01));
       else if (isChilled) m.emissiveColor = base.add(new Color3(0.06, 0.22, 0.42));
       else m.emissiveColor.copyFrom(base);
     }
@@ -1201,7 +1201,7 @@ export function createSummonView(
       if (!isDead) applySummonScale();
     },
     setStarVisual(star: 1 | 2 | 3, _role?: HeroRole, _cost?: number) {
-      const mult = star === 3 ? 1.28 : star === 2 ? 1.14 : 1.0;
+      const mult = star === 3 ? 1.18 : star === 2 ? 1.1 : 1.0;
       baseScale = rig.defaultScale * mult;
       applySummonScale();
     },

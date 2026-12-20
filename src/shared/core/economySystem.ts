@@ -69,15 +69,19 @@ export function applyCombatEndWinAndStreak(
   state: PlayerEconomyState,
   won: boolean,
   isPvp: boolean,
+  isDraw = false,
 ): { winBonus: number; streak: number } {
   if (isPvp) {
-    if (won) {
+    if (isDraw) {
+      // Overtime Draw breaks BOTH win and loss streaks cleanly to 0!
+      state.streak = 0;
+    } else if (won) {
       state.streak = state.streak >= 0 ? state.streak + 1 : 1;
     } else {
       state.streak = state.streak <= 0 ? state.streak - 1 : -1;
     }
   }
-  const winBonus = isPvp && won ? 1 : 0;
+  const winBonus = isPvp && won && !isDraw ? 1 : 0;
   if (winBonus > 0) {
     state.gold += winBonus;
   }

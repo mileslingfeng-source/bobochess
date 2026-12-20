@@ -16,6 +16,22 @@ if (!isAdminRoute && !isOfficialRoute) {
   void import('./styles.css');
 }
 
+// Auto-recover seamlessly when a stale cached index.html requests a hashed CSS/JS chunk from a previous deploy!
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    try {
+      const lastReload = Number(window.sessionStorage.getItem('bobochess_chunk_reload_at') || '0');
+      if (Date.now() - lastReload > 15_000) {
+        window.sessionStorage.setItem('bobochess_chunk_reload_at', String(Date.now()));
+        window.location.reload();
+      }
+    } catch {
+      window.location.reload();
+    }
+  });
+}
+
 // Register Production PWA Service Worker for fast repeat loads & immutable 3D model caching
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

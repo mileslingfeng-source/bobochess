@@ -139,6 +139,9 @@ describe('Automated QA Regression Gate (Pre-Release Quality Assurance)', () => {
       'src/shared/data/synergies.ts',
       'src/shared/data/augments.ts',
       'src/shared/data/items.ts',
+      'src/shared/core/botBrain.ts',
+      'src/ui/LobbyFlowOverlay.tsx',
+      'server/analyticsStore.ts',
       'src/App.tsx',
     ];
     const forbidden =
@@ -172,5 +175,175 @@ describe('Automated QA Regression Gate (Pre-Release Quality Assurance)', () => {
     expect(css).toContain('.comp-card-head > div > span');
     // 6. Auth portal uses horizontal top tabs
     expect(css).toContain('.auth-portal-card > .auth-tabs');
+  });
+
+  it('QA-09: Server Security Headers, Rate-Limit Coverage & Stack-Trace Leak Prevention Gate', () => {
+    const serverSrc = fs.readFileSync(path.resolve('server/index.ts'), 'utf8');
+    expect(serverSrc).toContain("app.disable('x-powered-by')");
+    expect(serverSrc).toContain('X-Content-Type-Options');
+    expect(serverSrc).toContain('X-Frame-Options');
+    expect(serverSrc).toContain('Cross-Origin-Opener-Policy');
+    expect(serverSrc).toContain('Cross-Origin-Resource-Policy');
+    expect(serverSrc).toContain('Permissions-Policy');
+    expect(serverSrc).toContain('entity.parse.failed');
+    expect(serverSrc).toContain('memRssMb');
+  });
+
+  it('QA-10: AAA UX Polish — Tabular Numerals, Reduced-Motion & Keyboard Focus-Visible Gate', () => {
+    const css = fs.readFileSync(path.resolve('src/styles.css'), 'utf8');
+    expect(css).toContain('font-variant-numeric: tabular-nums');
+    expect(css).toContain('prefers-reduced-motion: reduce');
+    expect(css).toContain(':focus-visible');
+    expect(css).toContain('-webkit-touch-callout: none');
+  });
+
+  it('QA-11: Post-Elimination Spectate Preserves MatchResult & Cleanly Returns to Settlement', () => {
+    const engineSrc = fs.readFileSync(path.resolve('src/game/CombatEngine.ts'), 'utf8');
+    const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+    expect(engineSrc).toContain('preserveMatchResult = false');
+    expect(engineSrc).toContain('this.startSpectateMatch(matchId, focusId, true)');
+    expect(engineSrc).toContain('public exitPostEliminationSpectateToSummary()');
+    expect(appSrc).toContain('exitPostEliminationSpectateToSummary()');
+  });
+
+  it('QA-12: Room 3D Floor Baseboard Clamping & No-Ranked-With-AI Server Authority Gate', () => {
+    const engineSrc = fs.readFileSync(path.resolve('src/game/CombatEngine.ts'), 'utf8');
+    const store = new MultiplayerRoomStore();
+    const host = { accountId: 'qa_rank_h1', name: 'RankHost', elo: 1500, avatarColor: '#38bdf8' };
+    const room = store.createRoom(host, { mode: 'ranked' });
+    expect(room.mode).toBe('ranked');
+
+    // Adding an AI bot MUST auto-downgrade ranked -> normal and block switching back to ranked
+    const afterBot = store.addBotAtSeat(room.roomCode, host.accountId, 1, 'master');
+    expect(afterBot.mode).toBe('normal');
+    expect(() => store.updateSettings(room.roomCode, host.accountId, { mode: 'ranked' })).toThrow();
+
+    // 3D room baseboard clamp exists and is wired
+    expect(engineSrc).toContain('private clampRoomFloorPoint(');
+  });
+
+  it('QA-13: Frontend Resilience — Root ErrorBoundary & iOS Format-Detection Guard', () => {
+    const mainSrc = fs.readFileSync(path.resolve('src/main.tsx'), 'utf8');
+    const htmlSrc = fs.readFileSync(path.resolve('index.html'), 'utf8');
+    expect(mainSrc).toContain('<AppErrorBoundary>');
+    expect(htmlSrc).toContain('format-detection');
+    expect(htmlSrc).toContain('room_gathering_hall.jpg');
+  });
+
+  it('QA-14: React Rules-of-Hooks Anti-Crash Gate (Zero Hooks After Early Return — Prevents Error #300)', () => {
+    const uiDir = path.resolve('src/ui');
+    const tsxFiles = [
+      path.resolve('src/App.tsx'),
+      ...fs.readdirSync(uiDir).filter((f) => f.endsWith('.tsx')).map((f) => path.join(uiDir, f)),
+    ];
+    const violations: string[] = [];
+    for (const filePath of tsxFiles) {
+      const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+      let inComp = '';
+      let seenReturn = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        const m = l.match(/^(?:export\s+)?function\s+([A-Z]\w*)/);
+        if (m) {
+          inComp = m[1];
+          seenReturn = 0;
+        }
+        if (inComp && /^  (if\s*\([^)]*\)\s*return\b|return\s*(?:\(|null\b|<))/.test(l)) {
+          if (!seenReturn) seenReturn = i + 1;
+        }
+        if (
+          inComp &&
+          seenReturn &&
+          /^  (?:const|let|var)?\s*(?:[\[\{\w,\s]+\s*=\s*)?(?:React\.)?use[A-Z]\w*\s*\(/.test(l)
+        ) {
+          violations.push(`${path.basename(filePath)}:${i + 1} (${inComp}) hook after early return at L${seenReturn}`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('QA-15: Overtime Draw Both-Lose, Bot Streak Reset on Defeat, 4-Cost Fizz, 1-Cost Ranged No-Dash & Chunk Preload Recovery', () => {
+    const engineSrc = fs.readFileSync(path.resolve('src/game/CombatEngine.ts'), 'utf8');
+    const mainSrc = fs.readFileSync(path.resolve('src/main.tsx'), 'utf8');
+    const store = new MultiplayerRoomStore();
+    const host = { accountId: 'qa_draw_h1', name: 'DrawTester', elo: 1500, avatarColor: '#38bdf8' };
+    const room = store.createRoom(host);
+    store.toggleReady(room.roomCode, host.accountId);
+    store.fillBots(room.roomCode, host.accountId, 'master');
+    const { match } = store.startRoomMatch(room.roomCode, host.accountId);
+    const now0 = Date.now();
+    store.syncLiveMatchPlayer(match.matchId, host.accountId, { loadProgress: 100, readyForMatch: true }, now0);
+
+    // Seed a Bot with +6 win streak and verify PvB defeat immediately breaks Bot's streak!
+    const liveMatch = (store as unknown as {
+      matches: Map<string, { players: Map<string, { accountId: string; isHuman: boolean; hp: number; streak: number }> }>;
+    }).matches.get(match.matchId)!;
+    const bot = [...liveMatch.players.values()].find((p) => !p.isHuman)!;
+    bot.streak = 6;
+    const hpBefore = bot.hp;
+    store.syncLiveMatchPlayer(
+      match.matchId,
+      host.accountId,
+      {
+        battleReport: {
+          roundIndex: 3, // 2-1 PvP
+          opponentId: bot.accountId,
+          won: true,
+          survivingAllies: 3,
+          survivingEnemies: 0,
+          damageDealtToOpponent: 6,
+          damageTakenBySelf: 0,
+        },
+      },
+      now0 + 1000,
+    );
+    expect(bot.hp).toBe(hpBefore - 6);
+    expect(bot.streak).toBe(-1);
+
+    // Overtime draw MUST deduct HP from BOTH human and bot and reset both streaks to 0!
+    const human = liveMatch.players.get(host.accountId)!;
+    const humanHpBefore = human.hp;
+    const botHpBeforeDraw = bot.hp;
+    store.syncLiveMatchPlayer(
+      match.matchId,
+      host.accountId,
+      {
+        battleReport: {
+          roundIndex: 4, // 2-2 PvP
+          opponentId: bot.accountId,
+          won: false,
+          isDraw: true,
+          survivingAllies: 2,
+          survivingEnemies: 2,
+          damageDealtToOpponent: 5,
+          damageTakenBySelf: 5,
+        },
+      },
+      now0 + 2000,
+    );
+    expect(human.hp).toBe(humanHpBefore - 5);
+    expect(bot.hp).toBe(botHpBeforeDraw - 5);
+    expect(human.streak).toBe(0);
+    expect(bot.streak).toBe(0);
+
+    // 1-cost ranged guard, mind-control ownership preservation & Vite stale chunk auto-reload
+    expect(engineSrc).toContain('caster.state.config.cost === 1 && caster.state.config.stats.attackRange >= 2');
+    expect(engineSrc).toContain('restoreMindControlledUnits()');
+    expect(mainSrc).toContain('vite:preloadError');
+  });
+
+  it('QA-16: Technical SEO Infrastructure Gate (robots.txt, sitemap.xml, VideoGame JSON-LD & canonical)', () => {
+    const robots = fs.readFileSync(path.resolve('public/robots.txt'), 'utf8');
+    const sitemap = fs.readFileSync(path.resolve('public/sitemap.xml'), 'utf8');
+    const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+
+    expect(robots).toContain('Sitemap: https://bobochess.top/sitemap.xml');
+    expect(robots).toContain('Disallow: /admin');
+    expect(sitemap).toContain('<loc>https://bobochess.top/</loc>');
+    expect(sitemap).toContain('<loc>https://bobochess.top/official</loc>');
+    expect(html).toContain('rel="canonical"');
+    expect(html).toContain('"@type": "VideoGame"');
+    expect(html).toContain('<noscript>');
   });
 });
